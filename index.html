@@ -4054,6 +4054,9 @@ async function loadTheme(course,theme){
   loadedCatalogs.set(key,entries);
   return entries;
 }
+function isTheoryEntry(entry){
+  return entry.chapter==='Teoria adaptada';
+}
 function currentSessionText(course,group,theme){
   const name=courseCatalog.find(item=>item.id===course).themes.find(item=>item.id===theme)?.name??'Tema lliure';
   return (group==='4t ESO'?'4t ESO B':group)+' · '+name;
@@ -4070,7 +4073,7 @@ $('sessionForm').onsubmit=async event=>{
   try{
     const entries=theme==='free'?[]:await loadTheme(course,theme);
     ++importVersion;
-    setExerciseBank(entries,theme==='free'?'':currentSessionText(course,group,theme));
+    setExerciseBank(entries.filter(entry=>!isTheoryEntry(entry)),theme==='free'?'':currentSessionText(course,group,theme));
     if(!groups.has(group))groups.set(group,[]);
     if(wheelSettings.mode!=='6'){wheelSettings.mode='6';rounds.clear();}
     switchGroup(group);
@@ -4132,7 +4135,9 @@ function renderInsertMenu(tab){
     if(!clipboardEntries.length)list.textContent='El portapapers és buit. Selecciona un element i copia’l o talla’l.';
     return;
   }
-  const entries=boardTheory[selectedSession?.theme]??[];
+  const builtInTheory=boardTheory[selectedSession?.theme]??[];
+  const themeBank=selectedSession ? loadedCatalogs.get(selectedSession.course+'/'+selectedSession.theme)??[] : [];
+  const entries=[...builtInTheory,...themeBank.filter(isTheoryEntry).map(entry=>({...entry,title:entry.preview}))];
   for(const entry of entries){
     const details=document.createElement('details'),summary=document.createElement('summary'),preview=document.createElement('div');
     summary.textContent=entry.title+(entry.page?' · p. '+entry.page:'');
