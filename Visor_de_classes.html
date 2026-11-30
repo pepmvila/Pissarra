@@ -490,11 +490,16 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #replayBoard::backdrop{background:transparent}
 #replayControls{display:flex;gap:8px;align-items:center}
 #replaySeek{flex:1;min-width:0}
+#replayShortcuts{width:max-content;margin:0 2px 6px auto;color:#616b72;font-size:.75rem;line-height:1.3}
+#replayShortcuts kbd{display:inline-block;min-width:3em;text-align:right;margin-inline-end:.35em}
+@media(max-height:420px){#replayShortcuts{font-size:.65rem;line-height:1.12}}
+@media(max-width:500px){#replayControls{flex-wrap:wrap}#replaySeek{flex:1 1 calc(100% - 56px)}}
 #studentStart{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100vw - 30px));box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
 #studentStart h1{font-size:1.65rem;margin:0 0 10px}
 html[data-student] #header,html[data-student] #boardTabs,html[data-student] .projection-dock,html[data-student] #restoreBoardRecording{display:none!important}
 html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 .text-rainbow{background:linear-gradient(100deg,#ae203d,#a04b00,#676300,#08704f,#2451ab,#6d28a6);background-clip:text;color:transparent!important}
+.card.table .card-body,.card.cover .card-body{box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -610,7 +615,15 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 <dialog id="chooseClassAudio" aria-label="Grava la classe"><div class="actions">
 <button type="button" id="recordWithAudio">Grava amb micròfon</button><button type="button" id="recordWithoutAudio">Grava sense micròfon</button><button type="button" data-close aria-label="Cancel·la">×</button>
 </div></dialog><dialog id="recordingOptions" aria-label="Gravació de pissarra"><div class="actions"><button type="button" id="viewBoardRecording">Reprodueix la classe</button><button type="button" id="restoreBoardRecording">Obre la pissarra final</button><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
-<dialog id="replayBoard" aria-label="Reproducció de classe"><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+<dialog id="replayBoard" aria-label="Reproducció de classe"><aside id="replayShortcuts" aria-label="Dreceres de teclat">
+<div><kbd>Espai</kbd> Reprodueix o pausa</div>
+<div><kbd>←</kbd> Retrocedeix 10 s</div>
+<div><kbd>→</kbd> Avança 10 s</div>
+<div><kbd>↑</kbd> Apuja el volum</div>
+<div><kbd>↓</kbd> Abaixa el volum</div>
+<div><kbd>+</kbd> Augmenta la velocitat</div>
+<div><kbd>−</kbd> Redueix la velocitat</div>
+</aside><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
 <dialog id="zoomDialog"><h2>Zoom</h2><div class="actions"><button type="button" data-zoom="25">25 %</button><button type="button" data-zoom="50">50 %</button><button type="button" data-zoom="75">75 %</button><button type="button" data-zoom="100">100 %</button><button type="button" data-zoom="125">125 %</button><button type="button" data-zoom="150">150 %</button><button type="button" data-zoom="200">200 %</button><button type="button" data-zoom="400">400 %</button></div>
 <form id="zoomForm"><div class="actions"><input id="zoomInput" type="number" min="8" max="1000" required aria-label="Percentatge de zoom"> %
 <button type="submit" class="icon-button primary" title="Aplica" aria-label="Aplica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" class="icon-button" data-close aria-label="Tanca" title="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form></dialog>
@@ -1032,9 +1045,46 @@ function repaintInk(camera,strokes,text,dpr,width,height,resized){
   inkHasPreview=Boolean(live);
 }
 
+function replayFrameSize(frame){
+  const size=frame?.view?.viewport;
+  return size&&[size.width,size.height].every(value=>Number.isFinite(value)&&value>0&&value<=32768)?size:null;
+}
+function legacyReplaySize(frames){
+  let width=1024,height=576,items=[],strokes=[];
+  for(const frame of frames){
+    if(frame.reset){items=[];strokes=[];}
+    applyReplayDelta(items,frame.items);applyReplayDelta(strokes,frame.strokes);
+    const {x,y,zoom}=frame.view.camera;
+    const include=(right,bottom)=>{
+      if(Number.isFinite(right))width=Math.max(width,Math.min(32768,right*zoom+x+8));
+      if(Number.isFinite(bottom))height=Math.max(height,Math.min(32768,bottom*zoom+y+8));
+    };
+    for(const item of items)include(item.x+item.w,item.y+(item.h??80));
+    for(const stroke of strokes){
+      const bounds=boundsForStroke(stroke);
+      if(bounds)include(bounds[2]+(stroke.width??0),bounds[3]+(stroke.width??0));
+    }
+  }
+  return {width,height};
+}
+function replayLayout(camera){
+  const replay=boardReplay;
+  if(!replay)return {camera,clip:''};
+  const {width,height}=replay.view.viewport??replay.fallbackViewport;
+  const controls=$('replayBoard').getBoundingClientRect();
+  const availableHeight=Math.max(1,controls.top>0?controls.top-6:innerHeight);
+  const scale=Math.min(innerWidth/width,availableHeight/height);
+  const left=(innerWidth-width*scale)/2,top=(availableHeight-height*scale)/2;
+  const inset=[top,Math.max(0,innerWidth-left-width*scale),Math.max(0,innerHeight-top-height*scale),left];
+  return {camera:{x:camera.x*scale+left,y:camera.y*scale+top,zoom:camera.zoom*scale},
+    clip:'inset('+inset.map(value=>value+'px').join(' ')+')'};
+}
+
 function paint() {
   if(boardRecording)boardRecording.dirty=true;
-  const {camera,strokes,text} = current();
+  const {camera:sourceCamera,strokes,text} = current();
+  const {camera,clip}=replayLayout(sourceCamera);
+  board.style.clipPath=clip;
   world.style.transform = 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.zoom + ')';
   world.style.setProperty('--text-scale',text);
   $('coverLayer').style.transform=world.style.transform;
@@ -1189,7 +1239,8 @@ function shapeLineSVG(item){
       path+=`M${x} ${y}L${b.x} ${b.y}`;
     }
   }
-  picture.append(svg('path',{d:path,...figureStroke(picture,item),'data-outline':''}));
+  const style=figureStroke(picture,item);
+  appendFigureOutline(picture,svg('path',{d:path,'data-outline':''}),item,style);
   return picture;
 }
 function shapeOutline(item){
@@ -1248,8 +1299,9 @@ function shapeSVG(item) {
     triangle:['polygon',{points:'100,7 194,133 6,133'}]
   };
   const [tag,attributes] = shapes[item.shape] ?? shapes.rectangle;
-  const geometry=svg(tag,{...styles,...attributes});
+  const geometry=svg(tag,attributes);
   setShapeFill(picture,geometry,item);picture.append(geometry);
+  appendFigureOutline(picture,geometry,item,styles);
   return picture;
 }
 function tableDOM(item) {
@@ -1310,6 +1362,7 @@ function renderCards() {
       renderExerciseMath(text);
       body.append(text);card.style.setProperty('--card-scale',item.small ? '.8' : '1');
     }
+    if(['table','cover'].includes(item.kind)&&item.textStyle)rectangularBorder(body,item.textStyle);
     card.append(body);
     if (item.id === selected&&!lineItem(item)) {
       card.classList.add('selected');
@@ -1743,7 +1796,45 @@ function layoutExerciseParts(container){
   }
 }
 
+// Imported textbook systems retain the brace and rows in separate spans.
+function restoreExerciseSystems(container) {
+  let restored=false;
+  function rowLatex(node) {
+    if(node.nodeType===3){
+      return node.data.replace(/−/g,'-').replace(/…/g,'\\ldots ')
+        .replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/(\d),(?=\d)/g,'$1{,}');
+    }
+    const [top,bottom]=node.children;
+    if(node.matches('span') && node.childNodes.length===2 &&
+       top?.matches('span') && bottom?.matches('span')){
+      return '\\frac{'+rowLatex(top)+'}{'+rowLatex(bottom)+'}';
+    }
+    if(node.matches('sup,sub')){
+      return (node.matches('sup')?'^':'_')+'{'+[...node.childNodes].map(rowLatex).join('')+'}';
+    }
+    return [...node.childNodes].map(rowLatex).join('');
+  }
+  for(const system of container.querySelectorAll('span:has(> span + span)')){
+    if(system.children.length!==2)continue;
+    const [brace,group]=system.children;
+    if(!brace.matches('span') || brace.textContent.trim()!=='{' || !group.matches('span'))continue;
+    const rows=[...group.children];
+    if(rows.length<2 || rows.some(row=>!row.matches('span') || !/[=<>≤≥≠]/.test(row.textContent)))continue;
+    const formulas=rows.map(row=>[...row.childNodes].map(rowLatex).join('').trim()
+      .replace(/([=<>≤≥≠])/,'&$1'));
+    const source='\\left\\{\\begin{aligned}'+formulas.join('\\\\')+'\\end{aligned}\\right.';
+    const rendered=document.createElement('span');
+    try{
+      katex.render(source,rendered,{output:'mathml',trust:false,throwOnError:true,maxExpand:400,maxSize:24});
+    }catch{continue;}
+    system.replaceWith(rendered);
+    restored=true;
+  }
+  return restored;
+}
+
 function renderExerciseMath(container) {
+  restoreExerciseSystems(container);
   const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
   const sources=[];
   while(walker.nextNode()){
@@ -1846,7 +1937,14 @@ function updateExerciseResults() {
       for(const entry of entries){
         const button=document.createElement('button');
         button.type='button';
-        button.textContent=(entry.page?'p. '+entry.page+' · ':'')+entry.preview.replace(/\s+/g,' ').slice(0,185);
+        const reference=entry.page?'p. '+entry.page+' · ':'';
+        const preview=entry.markup && /<span>\s*\{\s*<\/span>/i.test(entry.markup)
+          ? cleanMarkup(entry.markup) : null;
+        if(preview && restoreExerciseSystems(preview)){
+          button.append(reference,preview);
+        }else{
+          button.textContent=reference+entry.preview.replace(/\s+/g,' ').slice(0,185);
+        }
         renderExerciseMath(button);
         button.onclick=()=>insertExercise(entry);list.append(button);
       }
@@ -2260,7 +2358,7 @@ function changeSelectedInk(change){
 }
 function figureStroke(picture,item){
   const style=shapeStrokeStyle(item);
-  if(item.rainbow){
+  if(item.rainbow&&item.outlineStyle!=='none'){
     const id='outline-gradient-'+item.id;
     const gradient=svg('linearGradient',{id});
     for(const [i,color] of ['#8a47cb','#266bd6','#1b9b77','#ed8628'].entries())gradient.append(svg('stop',{offset:i/3,'stop-color':color}));
@@ -2269,9 +2367,34 @@ function figureStroke(picture,item){
   }
   return style;
 }
+function appendFigureOutline(picture,geometry,item,style){
+  const outline=geometry.cloneNode(false);
+  outline.removeAttribute('data-fill-area');outline.removeAttribute('fill-opacity');
+  for(const [key,value] of Object.entries(style))outline.setAttribute(key,value);
+  if(item.outlineStyle==='double'){
+    const id='double-outline-'+item.id;
+    const mask=svg('mask',{id,maskUnits:'userSpaceOnUse',x:'-100%',y:'-100%',width:'300%',height:'300%'});
+    const middle=outline.cloneNode(false);
+    middle.setAttribute('stroke','black');middle.setAttribute('stroke-width',style['stroke-width']);
+    middle.setAttribute('stroke-dasharray','none');
+    mask.append(svg('rect',{x:'-100%',y:'-100%',width:'300%',height:'300%',fill:'white'}),middle);
+    const defs=svg('defs');defs.append(mask);picture.prepend(defs);
+    outline.setAttribute('stroke-width',style['stroke-width']*3);
+    outline.setAttribute('mask','url(#'+id+')');
+  }
+  picture.append(outline);
+}
+function rectangularBorder(node,style){
+  const color=style.color??'#111827';
+  const rgb=color.slice(1).match(/../g).map(channel=>Math.round(parseInt(channel,16)*.79));
+  const width=style.border==='double'?Math.max(3,style.width):style.width;
+  node.style.border=style.border==='none'?'none':width+'px '+style.border+' rgb('+rgb.join(',')+')';
+  if(style.rainbow&&style.border!=='none')node.style.borderColor='#ad2456 #8242bb #146f91 #22804e';
+}
+
 function shapeStrokeStyle(item){
   const width=item.outlineWidth??2.4;
-  return {fill:'none',stroke:item.color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',
+  return {fill:'none',stroke:item.outlineStyle==='none'?'none':item.color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',
     'stroke-dasharray':item.dashed?dashLengths(width,item.dashLevel).join(' '):'none','vector-effect':'non-scaling-stroke'};
 }
 function deleteBoardSelection(){
@@ -4111,11 +4234,11 @@ const textShiftRows=[
 const textNumberRows=['÷ × − +','7 8 9','4 5 6','1 2 3','0 , Intro'].map(row=>row.split(' '));
 let keyboardWidth=clamp(Number(readStore('pissarra-text-keyboard-width',780))||780,280,1050);
 function textAppearance(node,style){
-  const {font,size,color,align,bold,italic,underline,border,width}=style;
-  const rgb=color.slice(1).match(/../g).map(channel=>Math.round(parseInt(channel,16)*.79));
+  const {font,size,color,align,bold,italic,underline}=style;
   Object.assign(node.style,{fontFamily:font,fontSize:size+'px',color,textAlign:align,
     fontWeight:bold?'bold':'normal',fontStyle:italic?'italic':'normal',
-    textDecoration:underline?'underline':'none',border:border==='none'?'none':width+'px '+border+' rgb('+rgb.join(',')+')'});
+    textDecoration:underline?'underline':'none'});
+  rectangularBorder(node,style);
   node.classList.toggle('text-rainbow',Boolean(style.rainbow)&&node.tagName!=='TEXTAREA');
 }
 function armTextBox(){
@@ -4550,7 +4673,7 @@ function captureBoardFrame(){
       text:textDraft.input.value,textStyle:textDraft.style}]:sheet.items;
   const nextItems=changesIn(items,changedPage?[]:rec.items);
   const nextStrokes=changesIn(sheet.strokes,changedPage?[]:rec.strokes);
-  const view={camera:sheet.camera,text:sheet.text,name:sheet.name};
+  const view={camera:sheet.camera,text:sheet.text,name:sheet.name,viewport:{width:innerWidth,height:innerHeight}};
   const viewKey=JSON.stringify(view);
   if(!changedPage&&!nextItems.delta&&!nextStrokes.delta&&viewKey===rec.view)return;
   const frame=structuredClone({time:Math.round(performance.now()-rec.start),reset:changedPage,view,items:nextItems.delta,strokes:nextStrokes.delta});
@@ -4628,7 +4751,7 @@ function showReplayTime(time){
   while(state.index<state.frames.length&&state.frames[state.index].time<=time){
     const frame=state.frames[state.index++];
     if(frame.reset||!state.view)state.view=makeWindow(frame.view.name);
-    Object.assign(state.view,frame.view);
+    Object.assign(state.view,frame.view,{viewport:replayFrameSize(frame)});
     applyReplayDelta(state.view.items,frame.items);applyReplayDelta(state.view.strokes,frame.strokes);
     changed=true;
   }
@@ -4653,12 +4776,15 @@ $('replayPlay').onclick=()=>{
   const audio=$('replayAudio'),hasAudio=audio.hasAttribute('src');
   if(hasAudio){
     audio.currentTime=state.time/1000;
+    audio.playbackRate=state.rate;
     audio.play().catch(()=>{});
   }
-  const start=performance.now()-state.time;
+  state.tickTime=performance.now();
   $('replayPlay').textContent='Ⅱ';$('replayPlay').setAttribute('aria-label','Pausa');
   const tick=now=>{
-    const timing=hasAudio&&!audio.paused&&!audio.ended?audio.currentTime*1000:now-start;
+    const elapsed=Math.max(0,now-state.tickTime);
+    state.tickTime=now;
+    const timing=hasAudio&&!audio.paused&&!audio.ended?audio.currentTime*1000:state.time+elapsed*state.rate;
     const time=clamp(Math.max(state.time,timing),0,state.duration);
     showReplayTime(time);
     if(time>=state.duration){pauseBoardReplay();return;}
@@ -4666,8 +4792,30 @@ $('replayPlay').onclick=()=>{
   };
   state.animation=requestAnimationFrame(tick);
 };
-$('replaySeek').oninput=event=>{pauseBoardReplay();showReplayTime(Number(event.target.value));
-  if($('replayAudio').hasAttribute('src'))$('replayAudio').currentTime=boardReplay.time/1000;};
+function seekBoardReplay(time){
+  if(!boardReplay)return;
+  pauseBoardReplay();
+  showReplayTime(clamp(time,0,boardReplay.duration));
+  if($('replayAudio').hasAttribute('src'))$('replayAudio').currentTime=boardReplay.time/1000;
+}
+$('replaySeek').oninput=event=>seekBoardReplay(Number(event.target.value));
+$('replayBoard').addEventListener('keydown',event=>{
+  if(!boardReplay||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(event.target.closest('select')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key))return;
+  const audio=$('replayAudio'),speed=$('replaySpeed');
+  switch(event.key){
+    case ' ':if(!event.repeat)$('replayPlay').click();break;
+    case 'ArrowLeft':seekBoardReplay(boardReplay.time-10000);break;
+    case 'ArrowRight':seekBoardReplay(boardReplay.time+10000);break;
+    case 'ArrowUp':audio.volume=clamp(audio.volume+.1,0,1);break;
+    case 'ArrowDown':audio.volume=clamp(audio.volume-.1,0,1);break;
+    case '+':case '-':case '−':
+      speed.selectedIndex=clamp(speed.selectedIndex+(event.key==='+'?1:-1),0,speed.options.length-1);
+      speed.onchange();break;
+    default:return;
+  }
+  event.preventDefault();event.stopPropagation();
+});
 $('viewBoardRecording').onclick=()=>{
   if(boardRecording||action||pinch){paintNotice('Atura la gravació abans de reproduir-ne una altra.');$('recordingOptions').close();return;}
   const {frames,duration}=openedRecording.recording;
@@ -4677,14 +4825,66 @@ $('viewBoardRecording').onclick=()=>{
   if(openedRecording.audio)$('replayAudio').src=URL.createObjectURL(openedRecording.audio);
   if(textDraft)finishTextDraft(true);
   selected=null;clearExtraSelection();
-  boardReplay={frames,duration,index:0,view:null,time:0,animation:null};
+  const fallbackViewport=frames.every(replayFrameSize)?null:legacyReplaySize(frames);
+  boardReplay={frames,duration,fallbackViewport,index:0,view:null,time:0,animation:null,rate:Number($('replaySpeed').value)};
   $('replaySeek').max=duration;showReplayTime(0);
-  $('replayBoard').showModal();
+  $('replayBoard').showModal();requestPaint();
 };
 $('restoreBoardRecording').onclick=()=>{$('recordingOptions').close();importBoardSheets(openedRecording);};
 $('replayBoard').addEventListener('close',()=>{
   pauseBoardReplay();releaseReplayAudio();boardReplay=null;invalidateInk();renderCards();requestPaint();
 });
+
+$('replaySpeed').onchange=()=>{
+  if(!boardReplay)return;
+  boardReplay.rate=Number($('replaySpeed').value);
+  $('replayAudio').playbackRate=boardReplay.rate;
+};
+async function saveReplaySnapshot(){
+  const state=boardReplay;
+  if(!state)return;
+  pauseBoardReplay();paint();
+  const width=board.clientWidth||innerWidth,height=board.clientHeight||innerHeight;
+  const frame=document.createElement('div');
+  frame.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+  frame.style.cssText='position:relative;overflow:hidden;background:white;width:'+width+'px;height:'+height+'px';
+  const style=document.createElement('style');
+  style.textContent=document.querySelector('head style').textContent;
+  frame.append(style);
+  frame.style.clipPath=board.style.clipPath;
+  for(const id of ['timerWatermark','studentWatermark','world','ink','coverLayer']){
+    const original=$(id);
+    if(!original||original.hidden)continue;
+    if(id==='ink'){
+      const image=document.createElement('img');image.id=id;image.src=original.toDataURL();
+      image.style.cssText='width:100%;height:100%';frame.append(image);
+    }else{
+      const copy=original.cloneNode(true);
+      for(const image of copy.querySelectorAll('img,svg image')){
+        const source=image.getAttribute('src')??image.getAttribute('href')??image.getAttribute('xlink:href')??'';
+        if(!source.startsWith('data:'))image.remove();
+      }
+      frame.append(copy);
+    }
+  }
+  const picture=svg('svg',{width,height,viewBox:'0 0 '+width+' '+height});
+  const content=svg('foreignObject',{width,height});content.append(frame);picture.append(content);
+  picture.setAttribute('font-family','system-ui, sans-serif');
+  const vector=new Blob([new XMLSerializer().serializeToString(picture)],{type:'image/svg+xml;charset=utf-8'});
+  const stamp=Math.floor(state.time/1000),name='classe-'+Math.floor(stamp/60)+'m-'+String(stamp%60).padStart(2,'0')+'s';
+  const image=new Image(),url=URL.createObjectURL(vector);
+  try{
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});
+    const canvas=document.createElement('canvas'),scale=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!png)throw new Error('PNG');
+    downloadBlob(png,name+'.png');
+  }catch{downloadBlob(vector,name+'.svg');}
+  finally{URL.revokeObjectURL(url);}
+}
+$('replaySnapshot').onclick=()=>saveReplaySnapshot().catch(()=>alert('No s’ha pogut desar la instantània.'));
 
 $('replayMute').onclick=()=>{
   const audio=$('replayAudio');audio.muted=!audio.muted;
