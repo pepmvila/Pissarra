@@ -1,0 +1,34 @@
+PISSARRA AMB CATÀLEG AUTOMÀTIC PER A GITHUB PAGES
+
+Configuració inicial
+1. Descomprimeix el paquet. Incorpora’n el contingut a l’arrel del repositori
+   a la branca main. Inclou la carpeta .github, que alguns exploradors amaguen.
+   Si puges els fitxers des de la web i no pots pujar .github, crea-hi el fitxer
+   .github/workflows/pages.yml i copia-hi el contingut del que ve al paquet.
+2. A Settings → Pages → Build and deployment → Source, tria GitHub Actions.
+3. A Actions, obre «Publica la pissarra i el catàleg» i prem Run workflow si la
+   primera publicació encara no s’ha executat. L’enllaç apareix a Settings → Pages.
+   Si la branca de publicació té un altre nom, ajusta branches al workflow.
+
+Afegir o canviar un tema
+Puja el banc .js a temes/1r/, temes/3r/, temes/4t/ o temes/bx/ (1r de batxillerat).
+Cada publicació regenera el menú. En eliminar un banc, desapareix del menú.
+El fitxer .js ha de ser un banc de la pissarra. Un HTML d’apunts s’ha de
+convertir abans si el vols incorporar al catàleg permanent.
+
+Exemple per a temes/1r/fraccions.js:
+
+// Tema: Fraccions
+receivePissarraBank("fraccions", [
+  {"text":"Simplifica 12/18.","preview":"Simplifica 12/18.","chapter":"Simplificació","page":"1"}
+]);
+
+El comentari de títol és opcional. L’identificador ha de coincidir amb el nom
+del fitxer sense .js. Usa minúscules, números i guionets per als noms de fitxer.
+
+Per fer servir el paquet en local, obre index.html amb les carpetes al costat.
+El catàleg inicial ja ve generat. Després d’afegir un fitxer en local, si vols
+veure el canvi abans de publicar, executa python3 genera_cataleg.py a l’arrel.
+
+Les llistes i els pesos de la ruleta venen carregats a index.html.
+Pots editar els grups des d’Opcions de la ruleta.
