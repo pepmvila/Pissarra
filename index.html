@@ -512,6 +512,13 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 .math-array{padding:3px;border:1px solid #809a96}
 #figureFormat{display:flex;flex:none}
 #figureFormat button,#shapeDialog #newFigureBorder,#shapeDialog #newFigureWidth{width:34px}
+#classMarkerTools{display:flex;gap:3px;padding-inline-end:5px;border-inline-end:1px solid #b9cdd0;flex:none}
+#classMarkerTools .icon-button{width:29px;min-width:29px;min-height:29px;height:29px;padding:1px;font-size:18px;color:var(--marker-color)}
+#classMarkerTools .icon-button[aria-pressed=true]{background:#dfecee;outline:1px solid var(--marker-color)}
+#board.placing-class-marker{cursor:crosshair}
+.card.classMarker .card-body{display:flex;align-items:center;gap:.4em;padding:.2em .45em;border-left:.28em solid var(--marker-color);border-radius:.2em;background:#fff;color:var(--marker-color);font-size:calc(var(--marker-height,53px) * .34);overflow:hidden;line-height:1.1}
+.card.classMarker span{font-size:1.6em;flex:none}
+#replayMarkers{max-width:min(210px,48vw)}
 </style>
 </head>
 <body>
@@ -519,7 +526,7 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
  <h1>Visor de classes</h1><p>Obre el fitxer ZIP de la classe per reproduir-la.</p>
  <button type="button" class="primary" id="studentOpen">Obre la classe</button>
 </section>
-<header id="header"><div class="session-bar"><div id="boardFileTools" role="group" aria-label="Fitxers i gravació">
+<header id="header"><div class="session-bar"><div id="classMarkerTools" role="group" aria-label="Marcadors de classe"></div><div id="boardFileTools" role="group" aria-label="Fitxers i gravació">
 <button id="exportBoard" class="icon-button" type="button" title="Desa la pissarra" aria-label="Desa la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M7 20v-6h10v6"/></svg></button>
 <button id="openBoardFile" class="icon-button" type="button" title="Obre una pissarra o gravació" aria-label="Obre una pissarra o gravació"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h7l2 2h9v3M3 19l4-8h15l-4 8Z"/></svg></button>
 <button id="recordBoard" class="icon-button" type="button" aria-pressed="false" title="Grava la pissarra" aria-label="Grava la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></button><button id="pauseRecording" class="icon-button" type="button" title="Pausa la gravació" aria-label="Pausa la gravació" aria-pressed="false" hidden>Ⅱ</button>
@@ -635,7 +642,7 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 <div><kbd>↓</kbd> Abaixa el volum</div>
 <div><kbd>+</kbd> Augmenta la velocitat</div>
 <div><kbd>−</kbd> Redueix la velocitat</div>
-</aside><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+</aside><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><select id="replayMarkers" aria-label="Ves a un marcador" hidden></select><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
 <dialog id="zoomDialog"><h2>Zoom</h2><div class="actions"><button type="button" data-zoom="25">25 %</button><button type="button" data-zoom="50">50 %</button><button type="button" data-zoom="75">75 %</button><button type="button" data-zoom="100">100 %</button><button type="button" data-zoom="125">125 %</button><button type="button" data-zoom="150">150 %</button><button type="button" data-zoom="200">200 %</button><button type="button" data-zoom="400">400 %</button></div>
 <form id="zoomForm"><div class="actions"><input id="zoomInput" type="number" min="8" max="1000" required aria-label="Percentatge de zoom"> %
 <button type="submit" class="icon-button primary" title="Aplica" aria-label="Aplica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" class="icon-button" data-close aria-label="Tanca" title="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form></dialog>
@@ -760,6 +767,36 @@ let pendingTextBox=false,textDraft=null,shiftTextKey=false,pendingTextAccent='',
 const defaultTextStyle={font:'Verdana',size:24,color:'#111827',align:'left',bold:false,italic:false,underline:false,border:'none',width:1};
 let selected = null;
 let action = null;
+const classMarkerTypes={
+  correct:['✓','Deures per corregir','#a63f32'],
+  section:['§','Apartat','#245cb3'],
+  theory:['▤','Teoria','#08766b'],
+  practice:['✦','Exemples / Exercicis','#a04b13'],
+  definition:['▤','Teoria · Definició','#08766b'],
+  formula:['ƒ','Teoria · Fórmula','#7546a6'],
+  steps:['≡','Teoria · Passos','#835500'],
+  example:['✦','Exemples','#a04b13'],
+  exercise:['✎','Exercicis','#a22f70'],
+  homework:['⌂','Deures per fer','#43772a']
+};
+function paintClassMarker(item,body){
+  const [icon,label,color]=classMarkerTypes[item.markerType]??classMarkerTypes.section;
+  body.style.setProperty('--marker-color',color);
+  const badge=document.createElement('span');badge.textContent=icon;badge.setAttribute('aria-hidden','true');
+  const title=document.createElement('strong');title.textContent=label;
+  body.append(badge,title);
+}
+function loadReplayMarkers(markers,duration){
+  const select=$('replayMarkers');
+  select.replaceChildren(new Option('Marcadors',''));
+  for(const {type,time} of markers??[]){
+    if(!Object.hasOwn(classMarkerTypes,type)||!Number.isFinite(time)||time<0||time>duration)continue;
+    const [icon,label]=classMarkerTypes[type],seconds=Math.floor(time/1000);
+    select.append(new Option(icon+' '+label+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'),String(time)));
+  }
+  select.hidden=select.options.length===1;
+}
+
 const markKinds={
   key:{label:'Idea clau'},definition:{label:'Definició'},list:{label:'Llista'},steps:{label:'Passos'},
   title:{label:'Títol'},example:{label:'Exemple'},exercise:{label:'Exercici'}
@@ -1337,6 +1374,7 @@ function renderCards() {
       body.textContent=item.text;textAppearance(body,{...defaultTextStyle,...item.textStyle});
       body.onclick=()=>{if(tool==='select'&&!textDraft&&item.textStyle?.manualSize)setSelected(item.id);};
     }
+    if(item.kind==='classMarker')paintClassMarker(item,body);
     if(item.kind==='lessonMark'){
       card.dataset.markKind=item.markKind;
       lessonMarkBody(item,body);
@@ -1386,6 +1424,7 @@ function positionCard(item) {
   const style = nodes.get(item.id).style;
   style.left=item.x+'px';style.top=item.y+'px';style.width=item.w+'px';
   style.height=item.kind==='exercise'?'auto':item.h+'px';
+  if(item.kind==='classMarker')style.setProperty('--marker-height',item.h+'px');
   const card=nodes.get(item.id);
   if(item.kind==='lessonMark'&&card?.isConnected)fitLessonMark(card,item);
   if(item.kind==='textBox'&&card?.isConnected)fitTextBox(card.firstElementChild,{...defaultTextStyle,...item.textStyle});
@@ -2555,6 +2594,7 @@ function startPalmErase(event){
 board.addEventListener('pointerdown',event=>{
   if(event.button!==0 || event.target.closest('.card-controls,#selectionTools,#selectionActions,#lineControls,.cover-toggle,#textBoxInput'))return;
   if(action?.palm)return;
+  if(pendingClassMarker&&!action&&!pointers.size&&!isPalmContact(event)){placeClassMarker(event.clientX,event.clientY);return;}
   if(!textDraft&&!dropperActive&&!pendingTextBox&&isPalmContact(event)){
     if(!action&&!pointers.size&&!pinch)startPalmErase(event);
     return;
@@ -4887,6 +4927,7 @@ async function startClassCapture(withAudio){
     const mimeType=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type));
     const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);
     const chunks=[];
+    const partialAudio=()=>chunks.length?new Blob(chunks,{type:recorder.mimeType||chunks[0].type||'audio/webm'}):null;
     let audioBytes=0;
     const result=new Promise(resolve=>{
       recorder.ondataavailable=event=>{
@@ -4897,11 +4938,11 @@ async function startClassCapture(withAudio){
           void stopBoardRecording();
         }
       };
-      recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||'audio/webm'}));
+      recorder.onstop=()=>resolve(partialAudio());
       recorder.onerror=()=>resolve(null);
     });
     recorder.start(1000);
-    startBoardRecording({recorder,stream,result});
+    startBoardRecording({recorder,stream,result,partialAudio});
   }catch{
     stream?.getTracks().forEach(track=>track.stop());
     alert('No s’ha pogut activar el micròfon. Revisa’n el permís o grava sense micròfon.');
@@ -4936,7 +4977,7 @@ $('exportBoard').onclick=()=>{
 $('openBoardFile').onclick=()=>$('boardImport').click();
 function validCamera(camera){return camera&&[camera.x,camera.y,camera.zoom].every(Number.isFinite)&&camera.zoom>=.08&&camera.zoom<=10;}
 function validItem(item){
-  return item&&typeof item.id==='string'&&['shape','cover','textBox','lessonMark','graph','table','image','exercise'].includes(item.kind)
+  return item&&typeof item.id==='string'&&['shape','cover','textBox','lessonMark','graph','table','image','exercise','classMarker'].includes(item.kind)
     &&[item.x,item.y,item.w].every(Number.isFinite)
     &&(item.kind==='exercise'||Number.isFinite(item.h));
 }
@@ -4977,6 +5018,58 @@ function changesIn(entries,previous){
   }
   return {keys,delta:values.length||keys.length!==previous.length?{length:keys.length,values}:null};
 }
+let pendingClassMarker=null;
+function chooseClassMarker(type){
+  pendingClassMarker=type;
+  board.classList.toggle('placing-class-marker',Boolean(type));
+  for(const button of $('classMarkerTools').children){
+    button.setAttribute('aria-pressed',String(button.dataset.markerType===type));
+  }
+}
+for(const type of ['correct','section','theory','practice','homework']){
+  const [icon,label,color]=classMarkerTypes[type];
+  const button=document.createElement('button');
+  button.type='button';button.className='icon-button';button.dataset.markerType=type;
+  button.textContent=icon;button.title=label;button.setAttribute('aria-label',label);
+  button.setAttribute('aria-pressed','false');button.style.setProperty('--marker-color',color);
+  button.onclick=()=>{
+    if(textDraft)finishTextDraft(true);
+    chooseClassMarker(pendingClassMarker===type?null:type);
+    if(pendingClassMarker)paintNotice('Toca la pissarra per posar el marcador.');
+  };
+  $('classMarkerTools').append(button);
+}
+function placeClassMarker(clientX,clientY){
+  const type=pendingClassMarker;
+  chooseClassMarker(null);
+  const before=snapshot(),{x,y}=toWorld(clientX,clientY),zoom=current().camera.zoom;
+  current().items.push({id:makeId(),kind:'classMarker',markerType:type,x,y,w:270/zoom,h:53/zoom});
+  renderCards();commit(before);requestPaint();
+  const rec=boardRecording;
+  if(rec){
+    if(rec.pausedAt==null){rec.markers.push({type,time:recordedClassTime(rec)});captureBoardFrame();}
+    else rec.pausedMarkers.push(type);
+  }
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&pendingClassMarker)chooseClassMarker(null);});
+function checkpointClass(rec){
+  if(boardRecording!==rec||rec.checkpoint||finalizingClass)return;
+  if(rec.pausedAt==null){
+    captureBoardFrame();
+    if(boardRecording!==rec)return;
+  }
+  const time=recordedClassTime(rec);
+  const audio=rec.audio?.partialAudio()??null;
+  const recording={startedAt:rec.startedAt,duration:time,frames:rec.frames,
+    markers:rec.markers,checkpoint:true};
+  const data=structuredClone(rec.pausedBoard?{...rec.pausedBoard,recording}:boardFile(recording));
+  const backup={data,audio};
+  rec.checkpoint=classRecoveryStore('readwrite',backup).then(saved=>{
+    if(saved)lastClassRecovery=backup;
+    else if(!rec.checkpointWarning){rec.checkpointWarning=true;paintNotice('El navegador no ha pogut guardar la còpia periòdica.');}
+  }).finally(()=>{rec.checkpoint=null;});
+}
+
 function recordedClassTime(rec){
   return Math.round((rec.pausedAt??performance.now())-rec.start-rec.pausedDuration);
 }
@@ -4997,6 +5090,7 @@ $('pauseRecording').onclick=()=>{
     if(recorder?.state==='paused')recorder.resume();
     rec.pausedDuration+=performance.now()-rec.pausedAt;
     rec.pausedAt=null;rec.pausedBoard=null;
+    for(const type of rec.pausedMarkers.splice(0))rec.markers.push({type,time:recordedClassTime(rec)});
     captureBoardFrame();
   }else{
     if(textDraft)finishTextDraft(true);
@@ -5005,6 +5099,7 @@ $('pauseRecording').onclick=()=>{
     if(recorder?.state==='recording')recorder.pause();
     rec.pausedAt=performance.now();
     rec.pausedBoard=structuredClone(boardFile());
+    checkpointClass(rec);
   }
   syncRecordingPause();
 };
@@ -5033,10 +5128,10 @@ async function stopBoardRecording(capture=true){
   if(capture)captureBoardFrame();
   const rec=boardRecording;
   if(!rec)return;
-  boardRecording=null;finalizingClass=true;clearInterval(rec.timer);syncRecordingPause();
+  boardRecording=null;finalizingClass=true;clearInterval(rec.timer);clearInterval(rec.checkpointTimer);syncRecordingPause();
   const button=$('recordBoard');
   button.setAttribute('aria-pressed','false');button.title='Grava la pissarra';button.setAttribute('aria-label',button.title);
-  const recording={startedAt:rec.startedAt,duration:recordedClassTime(rec),frames:rec.frames};
+  const recording={startedAt:rec.startedAt,duration:recordedClassTime(rec),frames:rec.frames,markers:rec.markers};
   const data=rec.pausedBoard?{...rec.pausedBoard,recording}:structuredClone(boardFile(recording));
   try{
   let audio=null;
@@ -5047,6 +5142,7 @@ async function stopBoardRecording(capture=true){
     audio=await result;
     if(!audio?.size)paintNotice('S’ha desat la pissarra. El micròfon no ha produït àudio.');
   }
+  await rec.checkpoint;
   lastClassRecovery={data,audio};
   const persistent=await classRecoveryStore('readwrite',lastClassRecovery);
   try{
@@ -5065,11 +5161,15 @@ $('recordBoard').onclick=()=>{
   if(!microphonePending&&!finalizingClass)$('chooseClassAudio').showModal();
 };
 function startBoardRecording(audio=null){
-  boardRecording={start:performance.now(),startedAt:Date.now(),frames:[],bytes:0,dirty:true,draftId:makeId(),audio,pausedAt:null,pausedDuration:0,pausedBoard:null};
+  boardRecording={start:performance.now(),startedAt:Date.now(),frames:[],bytes:0,dirty:true,draftId:makeId(),audio,pausedAt:null,pausedDuration:0,pausedBoard:null,markers:[],pausedMarkers:[]};
   syncRecordingPause();
   const button=$('recordBoard');
   button.setAttribute('aria-pressed','true');button.title='Atura i desa la gravació';button.setAttribute('aria-label',button.title);
   captureBoardFrame();
+  if(boardRecording){
+    const rec=boardRecording;
+    rec.checkpointTimer=setInterval(()=>checkpointClass(rec),15000);
+  }
   if(boardRecording)boardRecording.timer=setInterval(()=>{
     if(!boardRecording?.dirty||boardRecording.pausedAt!=null)return;
     boardRecording.dirty=false;captureBoardFrame();
@@ -5153,6 +5253,11 @@ function seekBoardReplay(time){
   if($('replayAudio').hasAttribute('src'))$('replayAudio').currentTime=boardReplay.time/1000;
 }
 $('replaySeek').oninput=event=>seekBoardReplay(Number(event.target.value));
+$('replayMarkers').onchange=event=>{
+  if(event.target.value!=='')seekBoardReplay(Number(event.target.value));
+  event.target.value='';
+};
+
 $('replayBoard').addEventListener('keydown',event=>{
   if(!boardReplay||event.altKey||event.ctrlKey||event.metaKey)return;
   if(event.target.closest('select')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key))return;
@@ -5172,7 +5277,8 @@ $('replayBoard').addEventListener('keydown',event=>{
 });
 $('viewBoardRecording').onclick=()=>{
   if(boardRecording||action||pinch){paintNotice('Atura la gravació abans de reproduir-ne una altra.');$('recordingOptions').close();return;}
-  const {frames,duration}=openedRecording.recording;
+  const {frames,duration,markers}=openedRecording.recording;
+  loadReplayMarkers(Array.isArray(markers)?markers:[],duration);
   if($('recordingOptions').open)$('recordingOptions').close();
   releaseReplayAudio();
   $('replayMute').hidden=!openedRecording.audio;

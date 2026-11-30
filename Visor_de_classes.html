@@ -500,6 +500,13 @@ html[data-student] #header,html[data-student] #boardTabs,html[data-student] .pro
 html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 .text-rainbow{background:linear-gradient(100deg,#ae203d,#a04b00,#676300,#08704f,#2451ab,#6d28a6);background-clip:text;color:transparent!important}
 .card.table .card-body,.card.cover .card-body{box-sizing:border-box}
+#classMarkerTools{display:flex;gap:3px;padding-inline-end:5px;border-inline-end:1px solid #b9cdd0;flex:none}
+#classMarkerTools .icon-button{width:29px;min-width:29px;min-height:29px;height:29px;padding:1px;font-size:18px;color:var(--marker-color)}
+#classMarkerTools .icon-button[aria-pressed=true]{background:#dfecee;outline:1px solid var(--marker-color)}
+#board.placing-class-marker{cursor:crosshair}
+.card.classMarker .card-body{display:flex;align-items:center;gap:.4em;padding:.2em .45em;border-left:.28em solid var(--marker-color);border-radius:.2em;background:#fff;color:var(--marker-color);font-size:calc(var(--marker-height,53px) * .34);overflow:hidden;line-height:1.1}
+.card.classMarker span{font-size:1.6em;flex:none}
+#replayMarkers{max-width:min(210px,48vw)}
 </style>
 </head>
 <body>
@@ -623,7 +630,7 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 <div><kbd>↓</kbd> Abaixa el volum</div>
 <div><kbd>+</kbd> Augmenta la velocitat</div>
 <div><kbd>−</kbd> Redueix la velocitat</div>
-</aside><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+</aside><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><select id="replayMarkers" aria-label="Ves a un marcador" hidden></select><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
 <dialog id="zoomDialog"><h2>Zoom</h2><div class="actions"><button type="button" data-zoom="25">25 %</button><button type="button" data-zoom="50">50 %</button><button type="button" data-zoom="75">75 %</button><button type="button" data-zoom="100">100 %</button><button type="button" data-zoom="125">125 %</button><button type="button" data-zoom="150">150 %</button><button type="button" data-zoom="200">200 %</button><button type="button" data-zoom="400">400 %</button></div>
 <form id="zoomForm"><div class="actions"><input id="zoomInput" type="number" min="8" max="1000" required aria-label="Percentatge de zoom"> %
 <button type="submit" class="icon-button primary" title="Aplica" aria-label="Aplica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" class="icon-button" data-close aria-label="Tanca" title="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form></dialog>
@@ -763,6 +770,36 @@ let pendingTextBox=false,textDraft=null,shiftTextKey=false,pendingTextAccent='';
 const defaultTextStyle={font:'Verdana',size:24,color:'#111827',align:'left',bold:false,italic:false,underline:false,border:'none',width:1};
 let selected = null;
 let action = null;
+const classMarkerTypes={
+  correct:['✓','Deures per corregir','#a63f32'],
+  section:['§','Apartat','#245cb3'],
+  theory:['▤','Teoria','#08766b'],
+  practice:['✦','Exemples / Exercicis','#a04b13'],
+  definition:['▤','Teoria · Definició','#08766b'],
+  formula:['ƒ','Teoria · Fórmula','#7546a6'],
+  steps:['≡','Teoria · Passos','#835500'],
+  example:['✦','Exemples','#a04b13'],
+  exercise:['✎','Exercicis','#a22f70'],
+  homework:['⌂','Deures per fer','#43772a']
+};
+function paintClassMarker(item,body){
+  const [icon,label,color]=classMarkerTypes[item.markerType]??classMarkerTypes.section;
+  body.style.setProperty('--marker-color',color);
+  const badge=document.createElement('span');badge.textContent=icon;badge.setAttribute('aria-hidden','true');
+  const title=document.createElement('strong');title.textContent=label;
+  body.append(badge,title);
+}
+function loadReplayMarkers(markers,duration){
+  const select=$('replayMarkers');
+  select.replaceChildren(new Option('Marcadors',''));
+  for(const {type,time} of markers??[]){
+    if(!Object.hasOwn(classMarkerTypes,type)||!Number.isFinite(time)||time<0||time>duration)continue;
+    const [icon,label]=classMarkerTypes[type],seconds=Math.floor(time/1000);
+    select.append(new Option(icon+' '+label+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'),String(time)));
+  }
+  select.hidden=select.options.length===1;
+}
+
 const markKinds={
   key:{label:'Idea clau'},definition:{label:'Definició'},list:{label:'Llista'},steps:{label:'Passos'},
   title:{label:'Títol'},example:{label:'Exemple'},exercise:{label:'Exercici'}
@@ -1340,6 +1377,7 @@ function renderCards() {
       body.textContent=item.text;textAppearance(body,{...defaultTextStyle,...item.textStyle});
       body.onclick=()=>{if(tool==='select'&&!textDraft&&item.textStyle?.manualSize)setSelected(item.id);};
     }
+    if(item.kind==='classMarker')paintClassMarker(item,body);
     if(item.kind==='lessonMark'){
       card.dataset.markKind=item.markKind;
       lessonMarkBody(item,body);
@@ -1389,6 +1427,7 @@ function positionCard(item) {
   const style = nodes.get(item.id).style;
   style.left=item.x+'px';style.top=item.y+'px';style.width=item.w+'px';
   style.height=item.kind==='exercise'?'auto':item.h+'px';
+  if(item.kind==='classMarker')style.setProperty('--marker-height',item.h+'px');
   const card=nodes.get(item.id);
   if(item.kind==='lessonMark'&&card?.isConnected)fitLessonMark(card,item);
   if(item.kind==='textBox'&&card?.isConnected)fitTextBox(card.firstElementChild,{...defaultTextStyle,...item.textStyle});
@@ -4623,7 +4662,7 @@ $('exportBoard').onclick=()=>{
 $('openBoardFile').onclick=()=>$('boardImport').click();
 function validCamera(camera){return camera&&[camera.x,camera.y,camera.zoom].every(Number.isFinite)&&camera.zoom>=.08&&camera.zoom<=10;}
 function validItem(item){
-  return item&&typeof item.id==='string'&&['shape','cover','textBox','lessonMark','graph','table','image','exercise'].includes(item.kind)
+  return item&&typeof item.id==='string'&&['shape','cover','textBox','lessonMark','graph','table','image','exercise','classMarker'].includes(item.kind)
     &&[item.x,item.y,item.w].every(Number.isFinite)
     &&(item.kind==='exercise'||Number.isFinite(item.h));
 }
@@ -4799,6 +4838,11 @@ function seekBoardReplay(time){
   if($('replayAudio').hasAttribute('src'))$('replayAudio').currentTime=boardReplay.time/1000;
 }
 $('replaySeek').oninput=event=>seekBoardReplay(Number(event.target.value));
+$('replayMarkers').onchange=event=>{
+  if(event.target.value!=='')seekBoardReplay(Number(event.target.value));
+  event.target.value='';
+};
+
 $('replayBoard').addEventListener('keydown',event=>{
   if(!boardReplay||event.altKey||event.ctrlKey||event.metaKey)return;
   if(event.target.closest('select')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key))return;
@@ -4818,7 +4862,8 @@ $('replayBoard').addEventListener('keydown',event=>{
 });
 $('viewBoardRecording').onclick=()=>{
   if(boardRecording||action||pinch){paintNotice('Atura la gravació abans de reproduir-ne una altra.');$('recordingOptions').close();return;}
-  const {frames,duration}=openedRecording.recording;
+  const {frames,duration,markers}=openedRecording.recording;
+  loadReplayMarkers(Array.isArray(markers)?markers:[],duration);
   if($('recordingOptions').open)$('recordingOptions').close();
   releaseReplayAudio();
   $('replayMute').hidden=!openedRecording.audio;
