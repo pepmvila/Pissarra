@@ -1737,7 +1737,45 @@ function layoutExerciseParts(container){
   }
 }
 
+// Imported textbook systems retain the brace and rows in separate spans.
+function restoreExerciseSystems(container) {
+  let restored=false;
+  function rowLatex(node) {
+    if(node.nodeType===3){
+      return node.data.replace(/−/g,'-').replace(/…/g,'\\ldots ')
+        .replace(/²/g,'^{2}').replace(/³/g,'^{3}').replace(/(\d),(?=\d)/g,'$1{,}');
+    }
+    const [top,bottom]=node.children;
+    if(node.matches('span') && node.childNodes.length===2 &&
+       top?.matches('span') && bottom?.matches('span')){
+      return '\\frac{'+rowLatex(top)+'}{'+rowLatex(bottom)+'}';
+    }
+    if(node.matches('sup,sub')){
+      return (node.matches('sup')?'^':'_')+'{'+[...node.childNodes].map(rowLatex).join('')+'}';
+    }
+    return [...node.childNodes].map(rowLatex).join('');
+  }
+  for(const system of container.querySelectorAll('span:has(> span + span)')){
+    if(system.children.length!==2)continue;
+    const [brace,group]=system.children;
+    if(!brace.matches('span') || brace.textContent.trim()!=='{' || !group.matches('span'))continue;
+    const rows=[...group.children];
+    if(rows.length<2 || rows.some(row=>!row.matches('span') || !/[=<>≤≥≠]/.test(row.textContent)))continue;
+    const formulas=rows.map(row=>[...row.childNodes].map(rowLatex).join('').trim()
+      .replace(/([=<>≤≥≠])/,'&$1'));
+    const source='\\left\\{\\begin{aligned}'+formulas.join('\\\\')+'\\end{aligned}\\right.';
+    const rendered=document.createElement('span');
+    try{
+      katex.render(source,rendered,{output:'mathml',trust:false,throwOnError:true,maxExpand:400,maxSize:24});
+    }catch{continue;}
+    system.replaceWith(rendered);
+    restored=true;
+  }
+  return restored;
+}
+
 function renderExerciseMath(container) {
+  restoreExerciseSystems(container);
   const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
   const sources=[];
   while(walker.nextNode()){
@@ -1840,7 +1878,14 @@ function updateExerciseResults() {
       for(const entry of entries){
         const button=document.createElement('button');
         button.type='button';
-        button.textContent=(entry.page?'p. '+entry.page+' · ':'')+entry.preview.replace(/\s+/g,' ').slice(0,185);
+        const reference=entry.page?'p. '+entry.page+' · ':'';
+        const preview=entry.markup && /<span>\s*\{\s*<\/span>/i.test(entry.markup)
+          ? cleanMarkup(entry.markup) : null;
+        if(preview && restoreExerciseSystems(preview)){
+          button.append(reference,preview);
+        }else{
+          button.textContent=reference+entry.preview.replace(/\s+/g,' ').slice(0,185);
+        }
         renderExerciseMath(button);
         button.onclick=()=>insertExercise(entry);list.append(button);
       }
