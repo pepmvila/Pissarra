@@ -28,7 +28,7 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 #timerButton.finished{background:#a71935;color:white}
 #board{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-touch-callout:none}
 #board[data-tool=pan]{cursor:grab}
-#board[data-tool=pen],#board[data-tool=highlighter],#board[data-tool=eraser]{cursor:crosshair}
+
 #world,#ink{position:absolute;inset:0;pointer-events:none}
 #world{transform-origin:0 0}
 .card{position:absolute;pointer-events:auto;overflow-wrap:anywhere;color:#1b2933}
@@ -204,7 +204,7 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
   #wheelDock .icon-button{width:29px;height:29px;min-height:29px}
 }
 @media(max-width:370px){.tool-section .icon-button,.tool-section button:not(.icon-button){width:28px}.tool-section .icon-button svg{width:18px;height:18px}.insert-design{grid-template-columns:1fr}.insert-preview svg{max-height:175px}}
-#board[data-tool=paint]{cursor:crosshair}
+
 #board[data-tool=paint] .card.shape{pointer-events:auto}
 @media(max-width:600px){#inkOptions{left:0;right:auto}}
 #board[data-tool=select] .card.shape,#board[data-tool=select] .card.shape .card-body{pointer-events:none}
@@ -251,7 +251,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .color-picker:focus-within{outline:2px solid #177e9c}
 .color-picker svg{width:19px;height:19px;stroke:currentColor;fill:none}
 #customSwatch{position:absolute;right:2px;bottom:2px;width:8px;height:8px}
-#board.eyedropper-active{cursor:crosshair}
+
 .card.image .card-body>img{width:100%;height:100%;display:block;object-fit:contain}
 .resize[data-resize]{width:15px;height:15px;top:auto;left:auto;right:auto;bottom:auto;transform:translate(-50%,-50%);z-index:2;touch-action:none}
 .resize[data-resize="nw"]{left:0;top:0;cursor:nwse-resize}.resize[data-resize="n"]{left:50%;top:0;cursor:ns-resize}.resize[data-resize="ne"]{left:100%;top:0;cursor:nesw-resize}
@@ -456,6 +456,11 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
  background:color-mix(in srgb,var(--mark) var(--mark-tint),white);
  border-color:color-mix(in srgb,var(--mark) calc(var(--mark-tint) + 30%),white)
 }
+#board[data-tool=pen]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%2027l2-8L22%203l6%206-16%2016-8%202Zm2-8%206%206M19%206l6%206%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2027l2-8L22%203l6%206-16%2016-8%202Zm2-8%206%206M19%206l6%206%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 4 27, default}
+#board[data-tool=highlighter]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%2025l4-6%203%203-3%205H4Zm4-6%203-5L22%203l7%207-11%2011-7%201-3-3Zm3-5%207%207%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2025l4-6%203%203-3%205H4Zm4-6%203-5L22%203l7%207-11%2011-7%201-3-3Zm3-5%207%207%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 4 26, default}
+#board[data-tool=eraser]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%2020%2017%205q2-2%204%200l7%207q2%202%200%204L17%2027h-6l-7-7Zm6-7%2013%2010%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2020%2017%205q2-2%204%200l7%207q2%202%200%204L17%2027h-6l-7-7Zm6-7%2013%2010%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 10 25, default}
+#board[data-tool=paint]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%2016%2014%205l12%2012-10%2010H11L4%2020Zm10-11-3-3m-7%2014h22m1%203q6%207%201%208-4%200-1-8Z%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2016%2014%205l12%2012-10%2010H11L4%2020Zm10-11-3-3m-7%2014h22m1%203q6%207%201%208-4%200-1-8Z%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 14 26, default}
+#board.eyedropper-active{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22m4%2028%202-7L22%205q3-3%206%200t0%206L12%2027l-8%201Zm13-16%206%206%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m4%2028%202-7L22%205q3-3%206%200t0%206L12%2027l-8%201Zm13-16%206%206%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 4 28, default}
 #board.is-sizing-text{cursor:crosshair}
 .card.textBox .card-body{height:100%;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;line-height:1.2;padding:.3em .42em;box-sizing:border-box}
 #textEditor{width:min(var(--keyboard-width,780px),calc(100vw - 12px));max-width:calc(100vw - 12px);padding:8px;max-height:calc(100dvh - 12px);box-sizing:border-box}
@@ -512,7 +517,8 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 .math-array{padding:3px;border:1px solid #809a96}
 #figureFormat{display:flex;flex:none}
 #figureFormat button,#shapeDialog #newFigureBorder,#shapeDialog #newFigureWidth{width:34px}
-#classMarkerTools{display:flex;gap:3px;padding-inline-end:5px;border-inline-end:1px solid #b9cdd0;flex:none}
+#classMarkerTools{display:flex;align-items:center;gap:3px;margin-inline-end:8px;padding-inline-end:9px;border-inline-end:1px solid #b9cdd0;flex:none}
+#classMarkerLabel{font-size:.68rem;color:#566770;margin-inline-end:4px;white-space:nowrap}
 #classMarkerTools .icon-button{width:29px;min-width:29px;min-height:29px;height:29px;padding:1px;font-size:18px;color:var(--marker-color)}
 #classMarkerTools .icon-button[aria-pressed=true]{background:#dfecee;outline:1px solid var(--marker-color)}
 #board.placing-class-marker{cursor:crosshair}
@@ -526,7 +532,7 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
  <h1>Visor de classes</h1><p>Obre el fitxer ZIP de la classe per reproduir-la.</p>
  <button type="button" class="primary" id="studentOpen">Obre la classe</button>
 </section>
-<header id="header"><div class="session-bar"><div id="classMarkerTools" role="group" aria-label="Marcadors de classe"></div><div id="boardFileTools" role="group" aria-label="Fitxers i gravació">
+<header id="header"><div class="session-bar"><div id="classMarkerTools" role="group" aria-labelledby="classMarkerLabel"><span id="classMarkerLabel">Marcadors</span></div><div id="boardFileTools" role="group" aria-label="Fitxers i gravació">
 <button id="exportBoard" class="icon-button" type="button" title="Desa la pissarra" aria-label="Desa la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M7 20v-6h10v6"/></svg></button>
 <button id="openBoardFile" class="icon-button" type="button" title="Obre una pissarra o gravació" aria-label="Obre una pissarra o gravació"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h7l2 2h9v3M3 19l4-8h15l-4 8Z"/></svg></button>
 <button id="recordBoard" class="icon-button" type="button" aria-pressed="false" title="Grava la pissarra" aria-label="Grava la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></button><button id="pauseRecording" class="icon-button" type="button" title="Pausa la gravació" aria-label="Pausa la gravació" aria-pressed="false" hidden>Ⅱ</button>
@@ -2556,6 +2562,8 @@ function scheduleStraightStroke(active,x,y){
   },530);
 }
 
+const contextualHoldMs=900;
+let lastBoardTouch=null;
 function cancelHold() {if(hold)clearTimeout(hold.timer);hold=null;}
 function showContext(x,y) {
   insertion=toWorld(x,y);
@@ -2564,10 +2572,14 @@ function showContext(x,y) {
   menu.style.top=clamp(y,$('header').offsetHeight+3,Math.max($('header').offsetHeight+3,innerHeight-menu.offsetHeight-5))+'px';
 }
 function closeContext() {$('context').hidden=true;}
-document.addEventListener('pointerdown',event=>{if(!event.target.closest('#context'))closeContext();},true);
+
 board.addEventListener('contextmenu',event=>{
   if(event.target.id==='textBoxInput')return;
-  event.preventDefault();cancelHold();finishAction(true);
+  event.preventDefault();
+  const recentTouch=lastBoardTouch&&performance.now()-lastBoardTouch.time<1400
+    &&Math.hypot(event.clientX-lastBoardTouch.x,event.clientY-lastBoardTouch.y)<20;
+  if(event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents||(!event.pointerType&&recentTouch))return;
+  cancelHold();finishAction(true);
   insertion=toWorld(event.clientX,event.clientY);closeContext();openExercises();
 });
 function midpoint() {
@@ -2579,16 +2591,22 @@ function capturePointer(event) {
 }
 function isPalmContact(event){
   const {width,height}=event;
-  return event.pointerType==='touch'&&Math.min(width,height)>=18&&Math.max(width,height)>=36&&width*height>=700;
+  return event.pointerType==='touch'&&Math.min(width,height)>=8&&Math.max(width,height)>=26&&width*height>=320;
 }
-function startPalmErase(event){
-  const {pointerId:id,clientX:x,clientY:y,width,height}=event;
-  pointers.set(id,{x,y});
+function palmCenter(ids){
+  let x=0,y=0;
+  for(const id of ids){const point=pointers.get(id);x+=point.x;y+=point.y;}
+  return {x:x/ids.size,y:y/ids.size};
+}
+function startPalmErase(event,ids=null){
+  const {pointerId:id,clientX,clientY,width,height}=event;
+  pointers.set(id,{x:clientX,y:clientY,type:event.pointerType});
+  const {x,y}=ids?palmCenter(ids):{x:clientX,y:clientY};
   const drawIndex=current().strokes.length;
-  const size=clamp(Math.max(width,height),38,100)/(current().camera.zoom*current().text);
+  const size=(ids?58:clamp(Math.max(width,height),38,100))/(current().camera.zoom*current().text);
   const stroke={kind:'eraser',color:'#000000',width:size,points:[toWorld(x,y)]};
   current().strokes.push(stroke);
-  action={id,type:'draw',stroke,drawIndex,palm:true};
+  action={id,type:'draw',stroke,drawIndex,palm:true,palmIds:ids};
   capturePointer(event);requestPaint();
 }
 board.addEventListener('pointerdown',event=>{
@@ -2606,7 +2624,11 @@ board.addEventListener('pointerdown',event=>{
   if(dropperActive){event.preventDefault();sampleBoardColor(event);return;}
   if(textDraft){finishTextDraft(true);return;}
   const {clientX:x,clientY:y,pointerId:id}=event;
-  pointers.set(id,{x,y});
+  pointers.set(id,{x,y,type:event.pointerType});
+  if(pointers.size===3&&!pendingTextBox&&[...pointers.values()].every(point=>point.type==='touch')){
+    cancelHold();finishAction(true);pinch=null;
+    startPalmErase(event,new Set(pointers.keys()));return;
+  }
   if(pointers.size===2) {
     cancelHold();finishAction(true);
     const pair=midpoint();
@@ -2619,9 +2641,10 @@ board.addEventListener('pointerdown',event=>{
     action={id,type:'textSize',mode:'rectangle',start,end:start};
     capturePointer(event);requestPaint();return;
   }
+  if(event.pointerType==='touch')lastBoardTouch={x,y,time:performance.now()};
   if(event.pointerType==='touch') hold={x,y,id,timer:setTimeout(()=>{
     cancelHold();finishAction(true);insertion=toWorld(x,y);openExercises();
-  },530)};
+  },contextualHoldMs)};
   const card=event.target.closest('.card');
   const item=current().items.find(entry=>entry.id===card?.dataset.id);
   if(tool==='select' && item?.kind==='graph' && clickGraphPoint(event,item,card)){cancelHold();return;}
@@ -2661,7 +2684,16 @@ board.addEventListener('pointerdown',event=>{
 board.addEventListener('pointermove',event=>{
   const {pointerId:id,clientX:x,clientY:y}=event;
   if(!pointers.has(id))return;
-  pointers.set(id,{x,y});
+  Object.assign(pointers.get(id),{x,y});
+  if(action?.palmIds?.has(id)){
+    const center=palmCenter(action.palmIds);
+    const point=toWorld(center.x,center.y),points=action.stroke.points,last=points.at(-1);
+    if(Math.hypot(point.x-last.x,point.y-last.y)>=.35/current().camera.zoom)points.push(point);
+    requestPaint();return;
+  }
+  if(action?.id===id&&action.type==='draw'&&!action.palm&&['pen','highlighter'].includes(action.stroke.kind)&&isPalmContact(event)){
+    cancelHold();finishAction(true);startPalmErase(event);return;
+  }
   if(hold?.id===id && Math.hypot(x-hold.x,y-hold.y)>7)cancelHold();
   if(pinch && pointers.size>=2){
     const pair=midpoint(),ratio=pair.distance/pinch.distance;
@@ -2730,7 +2762,10 @@ function finishAction(cancel=false) {
 }
 for(const name of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(name,event=>{
   if(hold?.id===event.pointerId)cancelHold();
-  if(action?.id===event.pointerId)finishAction(name!=='pointerup');
+  if(action?.id===event.pointerId||action?.palmIds?.has(event.pointerId)){
+    const keep=action.palm&&action.stroke.points.length>1;
+    finishAction(name!=='pointerup'&&!keep);
+  }
   const tracked=pointers.delete(event.pointerId);
   if(tracked && pinch && pointers.size<2){pinch=null;scheduleSave();}
 });
@@ -3300,11 +3335,14 @@ function closeOnBackdrop(dialog){
     return event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom;
   };
   let beganOutside=false;
-  dialog.addEventListener('pointerdown',event=>{beganOutside=outside(event);});
-  dialog.addEventListener('click',event=>{if(beganOutside&&outside(event))dialog.close();beganOutside=false;});
+  dialog.addEventListener('pointerdown',event=>{beganOutside=event.button===0&&outside(event);});
+  dialog.addEventListener('pointercancel',()=>{beganOutside=false;});
+  dialog.addEventListener('click',event=>{
+    if(beganOutside&&outside(event)&&dialog.open&&dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
+    beganOutside=false;
+  });
 }
-closeOnBackdrop($('widthDialog'));
-closeOnBackdrop($('colorDialog'));
+document.querySelectorAll('dialog:not(#replayBoard)').forEach(closeOnBackdrop);
 
 const suggestionDefaults=['#111827','#2563eb','#16885b','#d72e45','#f97316','#7c3aed','#0891b2','#c02673','#ca8a04','#64748b'];
 const usedColorStats=new Map(Object.entries(readStore('pissarra-blanca-colors-v1',{})??{}).filter(([key,value])=>/^#[\da-f]{6}$/i.test(key)&&value&&Number.isFinite(value.count)));
@@ -3481,7 +3519,14 @@ function setShapesPopover(open){
   refreshInkOptions();
 }
 document.addEventListener('pointerdown',event=>{
-  if(!$('shapeDialog').hidden&&!event.target.closest('#shapeDialog,#insertShapes'))setShapesPopover(false);
+  const target=event.target;
+  let dismissed=false;
+  if(!$('context').hidden&&!target.closest('#context')){closeContext();dismissed=true;}
+  if(!$('shapeDialog').hidden&&!target.closest('#shapeDialog,#insertShapes')){setShapesPopover(false);dismissed=true;}
+  if(insertionRailMode&&!target.closest('#insertRail,#insertButton')){renderInsertionRail(null);dismissed=true;}
+  if(dismissed&&target.closest('#board')&&!target.closest('#selectionActions,#lineControls,.card-controls')){
+    event.preventDefault();event.stopPropagation();
+  }
 },true);
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){
@@ -5022,7 +5067,7 @@ let pendingClassMarker=null;
 function chooseClassMarker(type){
   pendingClassMarker=type;
   board.classList.toggle('placing-class-marker',Boolean(type));
-  for(const button of $('classMarkerTools').children){
+  for(const button of $('classMarkerTools').querySelectorAll('button')){
     button.setAttribute('aria-pressed',String(button.dataset.markerType===type));
   }
 }

@@ -490,7 +490,8 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #replayBoard::backdrop{background:transparent}
 #replayControls{display:flex;gap:8px;align-items:center}
 #replaySeek{flex:1;min-width:0}
-#replayShortcuts{width:max-content;margin:0 2px 6px auto;color:#616b72;font-size:.75rem;line-height:1.3}
+#replayBoard{overflow:visible}
+#replayShortcuts{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;width:max-content;margin:0;color:#616b72;font-size:.75rem;line-height:1.3;pointer-events:none}
 #replayShortcuts kbd{display:inline-block;min-width:3em;text-align:right;margin-inline-end:.35em}
 @media(max-height:420px){#replayShortcuts{font-size:.65rem;line-height:1.12}}
 @media(max-width:500px){#replayControls{flex-wrap:wrap}#replaySeek{flex:1 1 calc(100% - 56px)}}
@@ -506,7 +507,9 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 #board.placing-class-marker{cursor:crosshair}
 .card.classMarker .card-body{display:flex;align-items:center;gap:.4em;padding:.2em .45em;border-left:.28em solid var(--marker-color);border-radius:.2em;background:#fff;color:var(--marker-color);font-size:calc(var(--marker-height,53px) * .34);overflow:hidden;line-height:1.1}
 .card.classMarker span{font-size:1.6em;flex:none}
-#replayMarkers{max-width:min(210px,48vw)}
+#replayMarkers{position:fixed;inset:auto auto max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-width:min(245px,50vw);background:rgba(44,50,56,.79);color:#fff;border-color:#53595e;border-radius:8px;color-scheme:dark}
+#replayMarkers option{background:#343a40;color:#fff}
+@media(max-width:1050px){#replayMarkers,#replayShortcuts{bottom:calc(var(--replay-floor,69px) + 7px)}}
 </style>
 </head>
 <body>
@@ -622,7 +625,7 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 <dialog id="chooseClassAudio" aria-label="Grava la classe"><div class="actions">
 <button type="button" id="recordWithAudio">Grava amb micròfon</button><button type="button" id="recordWithoutAudio">Grava sense micròfon</button><button type="button" data-close aria-label="Cancel·la">×</button>
 </div></dialog><dialog id="recordingOptions" aria-label="Gravació de pissarra"><div class="actions"><button type="button" id="viewBoardRecording">Reprodueix la classe</button><button type="button" id="restoreBoardRecording">Obre la pissarra final</button><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
-<dialog id="replayBoard" aria-label="Reproducció de classe"><aside id="replayShortcuts" aria-label="Dreceres de teclat">
+<dialog id="replayBoard" aria-label="Reproducció de classe"><select id="replayMarkers" aria-label="Salta a un punt de la classe" hidden></select><aside id="replayShortcuts" aria-label="Dreceres de teclat">
 <div><kbd>Espai</kbd> Reprodueix o pausa</div>
 <div><kbd>←</kbd> Retrocedeix 10 s</div>
 <div><kbd>→</kbd> Avança 10 s</div>
@@ -630,7 +633,7 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 <div><kbd>↓</kbd> Abaixa el volum</div>
 <div><kbd>+</kbd> Augmenta la velocitat</div>
 <div><kbd>−</kbd> Redueix la velocitat</div>
-</aside><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><select id="replayMarkers" aria-label="Ves a un marcador" hidden></select><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+</aside><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
 <dialog id="zoomDialog"><h2>Zoom</h2><div class="actions"><button type="button" data-zoom="25">25 %</button><button type="button" data-zoom="50">50 %</button><button type="button" data-zoom="75">75 %</button><button type="button" data-zoom="100">100 %</button><button type="button" data-zoom="125">125 %</button><button type="button" data-zoom="150">150 %</button><button type="button" data-zoom="200">200 %</button><button type="button" data-zoom="400">400 %</button></div>
 <form id="zoomForm"><div class="actions"><input id="zoomInput" type="number" min="8" max="1000" required aria-label="Percentatge de zoom"> %
 <button type="submit" class="icon-button primary" title="Aplica" aria-label="Aplica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" class="icon-button" data-close aria-label="Tanca" title="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form></dialog>
@@ -791,7 +794,7 @@ function paintClassMarker(item,body){
 }
 function loadReplayMarkers(markers,duration){
   const select=$('replayMarkers');
-  select.replaceChildren(new Option('Marcadors',''));
+  select.replaceChildren(new Option('Salta a…',''));
   for(const {type,time} of markers??[]){
     if(!Object.hasOwn(classMarkerTypes,type)||!Number.isFinite(time)||time<0||time>duration)continue;
     const [icon,label]=classMarkerTypes[type],seconds=Math.floor(time/1000);
@@ -3248,11 +3251,14 @@ function closeOnBackdrop(dialog){
     return event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom;
   };
   let beganOutside=false;
-  dialog.addEventListener('pointerdown',event=>{beganOutside=outside(event);});
-  dialog.addEventListener('click',event=>{if(beganOutside&&outside(event))dialog.close();beganOutside=false;});
+  dialog.addEventListener('pointerdown',event=>{beganOutside=event.button===0&&outside(event);});
+  dialog.addEventListener('pointercancel',()=>{beganOutside=false;});
+  dialog.addEventListener('click',event=>{
+    if(beganOutside&&outside(event)&&dialog.open&&dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
+    beganOutside=false;
+  });
 }
-closeOnBackdrop($('widthDialog'));
-closeOnBackdrop($('colorDialog'));
+document.querySelectorAll('dialog:not(#replayBoard)').forEach(closeOnBackdrop);
 
 const suggestionDefaults=['#111827','#2563eb','#16885b','#d72e45','#f97316','#7c3aed','#0891b2','#c02673','#ca8a04','#64748b'];
 const usedColorStats=new Map(Object.entries(readStore('pissarra-blanca-colors-v1',{})??{}).filter(([key,value])=>/^#[\da-f]{6}$/i.test(key)&&value&&Number.isFinite(value.count)));
@@ -4801,6 +4807,11 @@ function showReplayTime(time){
   const seconds=Math.floor(time/1000);
   $('replayTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
+function positionReplayOverlays(){
+  const player=$('replayBoard');
+  if(player.open)player.style.setProperty('--replay-floor',Math.max(0,innerHeight-player.getBoundingClientRect().top)+'px');
+}
+window.addEventListener('resize',positionReplayOverlays);
 function pauseBoardReplay(){
   if(!boardReplay)return;
   cancelAnimationFrame(boardReplay.animation);boardReplay.animation=null;
@@ -4874,6 +4885,7 @@ $('viewBoardRecording').onclick=()=>{
   boardReplay={frames,duration,fallbackViewport,index:0,view:null,time:0,animation:null,rate:Number($('replaySpeed').value)};
   $('replaySeek').max=duration;showReplayTime(0);
   $('replayBoard').showModal();requestPaint();
+  positionReplayOverlays();
 };
 $('restoreBoardRecording').onclick=()=>{$('recordingOptions').close();importBoardSheets(openedRecording);};
 $('replayBoard').addEventListener('close',()=>{
