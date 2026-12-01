@@ -461,7 +461,11 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #board[data-tool=eraser]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%2020%2017%205q2-2%204%200l7%207q2%202%200%204L17%2027h-6l-7-7Zm6-7%2013%2010%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2020%2017%205q2-2%204%200l7%207q2%202%200%204L17%2027h-6l-7-7Zm6-7%2013%2010%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 10 25, default}
 #board[data-tool=paint]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%2016%2014%205l12%2012-10%2010H11L4%2020Zm10-11-3-3m-7%2014h22m1%203q6%207%201%208-4%200-1-8Z%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2016%2014%205l12%2012-10%2010H11L4%2020Zm10-11-3-3m-7%2014h22m1%203q6%207%201%208-4%200-1-8Z%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 14 26, default}
 #board.eyedropper-active{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22m4%2028%202-7L22%205q3-3%206%200t0%206L12%2027l-8%201Zm13-16%206%206%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m4%2028%202-7L22%205q3-3%206%200t0%206L12%2027l-8%201Zm13-16%206%206%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 4 28, default}
-#board.is-sizing-text{cursor:crosshair}
+#textBoxResize{position:absolute;z-index:6;pointer-events:auto;touch-action:none;
+  width:24px;height:24px;padding:0;display:grid;place-items:center;cursor:nwse-resize;
+  transform-origin:top left;transform:scale(var(--inverse-board-zoom,1)) translate(-50%,-50%);
+  color:#fff;background:#1682a2;border:1px solid #fff;border-radius:6px}
+#textBoxResize svg,#toggleTextKeyboard svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75}
 .card.textBox .card-body{height:100%;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;line-height:1.2;padding:.3em .42em;box-sizing:border-box}
 #textEditor{width:min(var(--keyboard-width,780px),calc(100vw - 12px));max-width:calc(100vw - 12px);padding:8px;max-height:calc(100dvh - 12px);box-sizing:border-box}
 #textEditor{position:fixed;z-index:60;left:0;top:0;padding:4px 8px 22px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 6px 24px #12334837;overflow:auto}
@@ -636,6 +640,7 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
   <button id="textColors" type="button" title="Color del text" aria-label="Color del text" aria-expanded="false"><span></span></button>
  <div id="textPalette" hidden></div>
   <button id="textBorder" type="button"></button><button id="textBorderWidth" type="button"></button>
+  <button id="toggleTextKeyboard" class="icon-button" type="button" aria-controls="textEditor" aria-pressed="false" aria-label="Teclat flotant" title="Mostra o amaga el teclat flotant" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg></button>
   <button id="saveTextBox" class="primary" type="button" title="Desa el text" aria-label="Desa el text">✓</button><button type="button" id="cancelTextBox" title="Cancel·la" aria-label="Cancel·la">×</button>
  </div>
 <section id="textEditor" aria-label="Teclat flotant" hidden>
@@ -785,7 +790,7 @@ let nextWindow = Math.max(windows.length + 1,Number(saved.nextWindow) || 2);
 const histories = new WeakMap();
 let tool = 'pen';
 let toolBeforeEraser = tool;
-let pendingTextBox=false,textDraft=null,shiftTextKey=false,pendingTextAccent='',lastTextFormatItem=null;
+let textDraft=null,shiftTextKey=false,pendingTextAccent='',lastTextFormatItem=null;
 const defaultTextStyle={font:'Verdana',size:24,color:'#111827',align:'left',bold:false,italic:false,underline:false,border:'none',width:1};
 let selected = null;
 let action = null;
@@ -1149,6 +1154,7 @@ function paint() {
   board.style.clipPath=clip;
   world.style.transform = 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.zoom + ')';
   world.style.setProperty('--text-scale',text);
+  world.style.setProperty('--inverse-board-zoom',1/camera.zoom);
   $('coverLayer').style.transform=world.style.transform;
   const dpr = devicePixelRatio || 1;
   const width = Math.round(innerWidth * dpr), height = Math.round(innerHeight * dpr);
@@ -2396,7 +2402,7 @@ function updateSelectionOverlay(){
   let outline=brushSelection.map(stroke=>tracePath(stroke.points)).join(' ');
   outline+=shapeSelection.map(item=>tracePath(item.kind==='shape'?shapeOutline(item):boxPolygon(item,{x:item.x+item.w,y:item.y+(nodes.get(item.id)?.offsetHeight||item.h||0)}),item.kind!=='shape')).join(' ');
   path.setAttribute('d',outline);
-  const area=['area','textSize'].includes(action?.type)?action:null;
+  const area=action?.type==='area'?action:null;
   $('selectionArea').setAttribute('d',area?tracePath(area.mode==='rectangle'?boxPolygon(area.start,area.end):area.path,true):'');
   const line=tool==='select'?selectedLine():null;
   $('lineControls').hidden=!line;
@@ -2632,10 +2638,10 @@ function startPalmErase(event,ids=null){
   capturePointer(event);requestPaint();
 }
 board.addEventListener('pointerdown',event=>{
-  if(event.button!==0 || event.target.closest('.card-controls,#selectionTools,#selectionActions,#lineControls,.cover-toggle,#textBoxInput'))return;
+  if(event.button!==0 || event.target.closest('.card-controls,#selectionTools,#selectionActions,#lineControls,.cover-toggle,#textBoxInput,#textBoxResize'))return;
   if(action?.palm)return;
   if(pendingClassMarker&&!action&&!pointers.size&&!isPalmContact(event)){placeClassMarker(event.clientX,event.clientY);return;}
-  if(!textDraft&&!dropperActive&&!pendingTextBox&&isPalmContact(event)){
+  if(!textDraft&&!dropperActive&&isPalmContact(event)){
     if(!action&&!pointers.size&&!pinch)startPalmErase(event);
     return;
   }
@@ -2647,7 +2653,7 @@ board.addEventListener('pointerdown',event=>{
   if(textDraft){finishTextDraft(true);return;}
   const {clientX:x,clientY:y,pointerId:id}=event;
   pointers.set(id,{x,y,type:event.pointerType});
-  if(pointers.size===3&&!pendingTextBox&&[...pointers.values()].every(point=>point.type==='touch')){
+  if(pointers.size===3&&[...pointers.values()].every(point=>point.type==='touch')){
     cancelHold();finishAction(true);pinch=null;
     startPalmErase(event,new Set(pointers.keys()));return;
   }
@@ -2658,11 +2664,6 @@ board.addEventListener('pointerdown',event=>{
     capturePointer(event);return;
   }
   if(pointers.size>2)return;
-  if(pendingTextBox){
-    const start=toWorld(x,y);
-    action={id,type:'textSize',mode:'rectangle',start,end:start};
-    capturePointer(event);requestPaint();return;
-  }
   if(event.pointerType==='touch')lastBoardTouch={x,y,time:performance.now()};
   if(event.pointerType==='touch') hold={x,y,id,timer:setTimeout(()=>{
     cancelHold();finishAction(true);insertion=toWorld(x,y);openExercises();
@@ -2741,7 +2742,7 @@ board.addEventListener('pointermove',event=>{
       }
       if(!action.palm)scheduleStraightStroke(action,x,y);
     }
-  }else if(action.type==='area'||action.type==='textSize'){
+  }else if(action.type==='area'){
     action.end=canvasPoint;
     if(action.mode==='lasso'&&Math.hypot(canvasPoint.x-action.path.at(-1).x,canvasPoint.y-action.path.at(-1).y)*current().camera.zoom>=2)action.path.push(canvasPoint);
   }else if(action.type==='lineEdit'){
@@ -2775,7 +2776,6 @@ function finishAction(cancel=false) {
     else {if(!previous.stroke.rainbow&&previous.stroke.kind!=='eraser')noteUsedColor(previous.stroke.color);commit({drawIndex:previous.drawIndex});}
     requestPaint();return;
   }
-  if(type==='textSize'){if(!cancel)completeTextBox(previous);else requestPaint();return;}
   if(type==='area'){if(!cancel)applyAreaSelection(previous);else requestPaint();return;}
   if(type==='fill'){if(!cancel)paintRegion(x,y,item,event);return;}
   if(before && cancel)restore(before);
@@ -2840,12 +2840,11 @@ function handleBoardShortcut(event){
     }else if(Object.hasOwn(insertionShortcuts,key)){
       action=()=>{
         if(key!=='6'&&!$('shapeDialog').hidden)setShapesPopover(false);
-        if(key!=='9'&&pendingTextBox)disarmTextBox();
         $(insertionShortcuts[key]).click();
       };
     }else if(!$('shapeDialog').hidden&&key.length===1&&shapeKeys.includes(key)){
       action=()=>shapeShortcuts[shapeKeys.indexOf(key)].click();
-    }else if(!$('inkOptions').hidden&&['pen','highlighter'].includes(tool)&&!pendingTextBox){
+    }else if(!$('inkOptions').hidden&&['pen','highlighter'].includes(tool)){
       if(key.length===1&&'qwer'.includes(key))action=()=>colorButtons['qwer'.indexOf(key)].click();
       if(key==='t')action=()=>$('rainbowColor').click();
       if(key==='enter'&&!event.target.closest('button:focus-visible,a:focus-visible,[role=button]:focus-visible'))action=()=>$('inkRgb').click();
@@ -4527,9 +4526,8 @@ function prepareVisualMath(latex){
 
 for(const button of document.querySelectorAll('button[data-tool]'))button.addEventListener('click',()=>{
   if(insertionRailMode)renderInsertionRail(null);
-  if(pendingTextBox)disarmTextBox();
 },true);
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(insertionRailMode)renderInsertionRail(null);if(pendingTextBox)disarmTextBox();}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&insertionRailMode)renderInsertionRail(null);});
 
 const textKeyRows=[
   '1 2 3 4 5 6 7 8 9 0 - = ⌫'.split(' '),
@@ -4555,24 +4553,13 @@ function textAppearance(node,style){
   rectangularBorder(node,style);
   node.classList.toggle('text-rainbow',Boolean(style.rainbow)&&node.tagName!=='TEXTAREA');
 }
-function armTextBox(){
+function insertTextBox(){
   if(textDraft)finishTextDraft(true);
-  pendingTextBox=true;
-  renderInsertionRail(null);
-  board.classList.add('is-sizing-text');
-  paintNotice('Arrossega per definir el requadre de text.');
-}
-function disarmTextBox(){pendingTextBox=false;board.classList.remove('is-sizing-text');}
-function completeTextBox(draw){
+  setShapesPopover(false);
   const zoom=current().camera.zoom;
-  const dx=Math.abs(draw.end.x-draw.start.x),dy=Math.abs(draw.end.y-draw.start.y);
-  const tap=Math.hypot(dx,dy)*zoom<7;
-  const x=Math.min(draw.start.x,draw.end.x),y=Math.min(draw.start.y,draw.end.y);
-  disarmTextBox();
-  insertion={x,y};
-  placeItem({kind:'textBox',text:'',x,y,w:tap?Math.min(340,innerWidth*.72)/zoom:Math.max(45/zoom,dx),
-    h:tap?115/zoom:Math.max(35/zoom,dy),textStyle:{...defaultTextStyle,size:Math.max(1,24/zoom)}});
-  insertion=null;
+  const point=toWorld(innerWidth*.28,Math.max($('header').offsetHeight+45,innerHeight*.24));
+  openTextBox({kind:'textBox',text:'',...point,w:Math.min(340,innerWidth*.62)/zoom,
+    h:115/zoom,textStyle:{...defaultTextStyle,size:Math.max(1,24/zoom)}});
 }
 function fitTextBox(node,style){
   node.style.fontSize=style.size+'px';
@@ -4597,11 +4584,53 @@ function fitTextBox(node,style){
 }
 function attachTextDraft(){
   if(!textDraft||textDraft.sheet!==current())return;
-  const {item,input,style}=textDraft;
+  const {item,input,grip,style}=textDraft;
   nodes.get(item.id)?.classList.add('text-being-edited');
-  world.append(input);
-  Object.assign(input.style,{left:item.x+'px',top:item.y+'px',width:item.w+'px',height:item.h+'px'});
-  textAppearance(input,style);fitTextBox(input,style);
+  world.append(input,grip);
+  Object.assign(input.style,{left:item.x+'px',top:item.y+'px'});
+  textAppearance(input,style);layoutTextDraft();
+}
+function layoutTextDraft(){
+  const {item,input,grip,style,w,h}=textDraft;
+  Object.assign(input.style,{width:w+'px',height:h+'px'});
+  Object.assign(grip.style,{left:(item.x+w)+'px',top:(item.y+h)+'px'});
+  fitTextBox(input,style);
+}
+function makeTextBoxGrip(){
+  const grip=document.createElement('button');
+  grip.type='button';grip.id='textBoxResize';
+  grip.title='Arrossega o fes servir les fletxes per redimensionar';
+  grip.setAttribute('aria-label','Mida del requadre de text');
+  grip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7m-6 0h6v6M7 11v6h6"/></svg>';
+  function resize(w,h){
+    const zoom=current().camera.zoom;
+    textDraft.w=Math.max(45/zoom,w);textDraft.h=Math.max(35/zoom,h);
+    layoutTextDraft();positionTextKeyboard();
+    if(boardRecording)boardRecording.dirty=true;
+  }
+  let drag=null;
+  grip.onpointerdown=event=>{
+    if(event.button!==0||drag)return;
+    const point=toWorld(event.clientX,event.clientY);
+    drag={id:event.pointerId,point,w:textDraft.w,h:textDraft.h};
+    grip.setPointerCapture(event.pointerId);event.preventDefault();
+  };
+  grip.onpointermove=event=>{
+    if(drag?.id!==event.pointerId)return;
+    const point=toWorld(event.clientX,event.clientY);
+    resize(drag.w+point.x-drag.point.x,drag.h+point.y-drag.point.y);
+  };
+  grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=event=>{
+    if(drag?.id===event.pointerId)drag=null;
+  };
+  grip.onkeydown=event=>{
+    const deltas={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if(!Object.hasOwn(deltas,event.key))return;
+    const [dx,dy]=deltas[event.key],step=10/current().camera.zoom;
+    event.preventDefault();
+    resize(textDraft.w+dx*step,textDraft.h+dy*step);
+  };
+  return grip;
 }
 function openTextBox(item){
   if(textDraft)finishTextDraft(true);
@@ -4610,26 +4639,42 @@ function openTextBox(item){
   input.id='textBoxInput';input.inputMode='none';input.maxLength=12000;input.spellcheck=false;
   input.setAttribute('aria-label','Text del requadre');input.value=item.text;
   input.oninput=renderTextFormat;
-  textDraft={item,input,sheet:current(),style:{...defaultTextStyle,...item.textStyle}};
+  textDraft={item,input,grip:makeTextBoxGrip(),w:item.w,h:item.h,sheet:current(),style:{...defaultTextStyle,...item.textStyle}};
   shiftTextKey=false;pendingTextAccent='';
   $('textPalette').hidden=true;$('textColors').setAttribute('aria-expanded','false');
-  $('textFormat').hidden=false;$('textEditor').hidden=false;
-  attachTextDraft();renderTextFormat();renderTextKeyboard();positionTextKeyboard();requestPaint();
+  $('textFormat').hidden=false;
+  attachTextDraft();renderTextFormat();renderTextKeyboard();syncTextKeyboard();requestPaint();
   input.focus({preventScroll:true});input.setSelectionRange(item.text.length,item.text.length);
 }
 function finishTextDraft(save){
   if(!textDraft)return;
-  const {item,input,sheet,style}=textDraft,text=input.value;
-  textDraft=null;input.remove();nodes.get(item.id)?.classList.remove('text-being-edited');
-  $('textEditor').hidden=true;syncTextFormat();requestPaint();
+  const {item,input,grip,sheet,style,w,h}=textDraft,text=input.value;
+  textDraft=null;input.remove();grip.remove();nodes.get(item.id)?.classList.remove('text-being-edited');
+  syncTextKeyboard();syncTextFormat();requestPaint();
   if(!save||sheet!==current())return;
-  if(item.text===text&&JSON.stringify({...defaultTextStyle,...item.textStyle})===JSON.stringify(style))return;
+  if(!item.id&&!text.trim())return;
+  if(item.text===text&&item.w===w&&item.h===h&&JSON.stringify({...defaultTextStyle,...item.textStyle})===JSON.stringify(style))return;
   const before=snapshot();
-  Object.assign(item,{text,textStyle:style});
+  Object.assign(item,{text,w,h,textStyle:style});
   if(item.id){renderCards();commit(before);requestPaint();return;}
   insertion={x:item.x,y:item.y};placeItem(item,before);insertion=null;
 }
 let keyboardPosition=null;
+let showTextKeyboard=true;
+function syncTextKeyboard(){
+  const visible=Boolean(textDraft)&&showTextKeyboard;
+  $('textEditor').hidden=!visible;
+  const toggle=$('toggleTextKeyboard');
+  toggle.hidden=!textDraft;
+  toggle.setAttribute('aria-pressed',String(visible));
+  if(visible)positionTextKeyboard();
+}
+$('toggleTextKeyboard').onclick=()=>{
+  if(!textDraft)return;
+  showTextKeyboard=!showTextKeyboard;
+  syncTextKeyboard();
+  textDraft.input.focus({preventScroll:true});
+};
 function positionTextKeyboard(){
   const editor=$('textEditor');
   if(editor.hidden)return;
@@ -4820,7 +4865,7 @@ function showTextColorEditor(initial){
   if(!item)return;
   showObjectColorEditor(initial??(textDraft?.style??item.textStyle)?.color??defaultTextStyle.color,setTextColor);
 }
-$('insertTextBox').onclick=armTextBox;
+$('insertTextBox').onclick=insertTextBox;
 
 $('textFont').onchange=event=>applyTextStyle(style=>{style.font=event.target.value;});
 $('textColors').onclick=openTextPalette;
@@ -5227,7 +5272,7 @@ function captureBoardFrame(){
   const sheet=windows[active], changedPage=rec.page!==sheet;
   const items=textDraft?.sheet===sheet?
     [...sheet.items.filter(item=>item!==textDraft.item),{...textDraft.item,id:textDraft.item.id??rec.draftId,
-      text:textDraft.input.value,textStyle:textDraft.style}]:sheet.items;
+      w:textDraft.w,h:textDraft.h,text:textDraft.input.value,textStyle:textDraft.style}]:sheet.items;
   const nextItems=changesIn(items,changedPage?[]:rec.items);
   const nextStrokes=changesIn(sheet.strokes,changedPage?[]:rec.strokes);
   const view={camera:sheet.camera,text:sheet.text,name:sheet.name,viewport:{width:innerWidth,height:innerHeight}};
