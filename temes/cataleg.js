@@ -46,6 +46,10 @@ globalThis.pissarraCourseCatalog = [
         "name": "Equacions no lineals"
       },
       {
+        "id": "funcions-elementals",
+        "name": "Funcions elementals"
+      },
+      {
         "id": "inequacions-batx",
         "name": "Inequacions"
       },
