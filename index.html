@@ -230,7 +230,7 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #lineAngleValue{position:absolute;transform:translate(-50%,-50%);padding:3px 7px;border:1px solid #a9cad5;
   border-radius:6px;background:#fff;color:#06485e;font:600 14px/1.2 system-ui,sans-serif;pointer-events:none}
 #selectionLayer{position:absolute;inset:0;pointer-events:none;z-index:2}
-#selectionFrame{position:absolute;border:1px solid #1682a2;box-sizing:border-box;touch-action:none}
+#selectionFrame{position:absolute;box-shadow:inset 0 0 0 1px #1682a2;box-sizing:border-box;touch-action:none}
 #selectionFrame[data-group]{pointer-events:auto;cursor:move}
 #selectionFrame [data-grip]{position:absolute;width:18px;height:18px;min-height:0;padding:0;border:0;
   background:transparent;box-shadow:none;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none}
@@ -504,7 +504,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
   transform-origin:top left;transform:scale(var(--inverse-board-zoom,1)) translate(-50%,-50%);
   color:#fff;background:#1682a2;border:1px solid #fff;border-radius:6px}
 #textBoxResize svg,#toggleTextKeyboard svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75}
-.card.textBox .card-body{height:100%;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;line-height:1.2;padding:.3em .42em;box-sizing:border-box}
+.card.textBox .card-body{height:100%;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;line-height:1.2;padding:max(3px,.3em) max(4px,.42em);box-sizing:border-box}
 #textEditor{width:min(var(--keyboard-width,780px),calc(100vw - 12px));max-width:calc(100vw - 12px);padding:8px;max-height:calc(100dvh - 12px);box-sizing:border-box}
 #textEditor{position:fixed;z-index:60;left:0;top:0;padding:4px 8px 22px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 6px 24px #12334837;overflow:auto}
 #textEditorHandle{display:block;width:100%;height:24px;padding:0;margin-bottom:3px;cursor:grab;touch-action:none;background:#edf5f1}
@@ -525,7 +525,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #textFormat button,#textPalette button{min-width:30px;min-height:32px;padding:3px 5px}
 #textColors span{display:block;height:16px;width:16px;border-radius:50%;border:1px solid #aaa}
 #textPalette button{width:30px;border:1px solid #a1aaa9}
-#textBoxInput{position:absolute;z-index:5;pointer-events:auto;box-sizing:border-box;display:block;resize:none;line-height:1.2;padding:.3em .42em;outline:2px solid #1682a2;background:#fff;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;min-height:0;margin:0}
+#textBoxInput{position:absolute;z-index:5;pointer-events:auto;box-sizing:border-box;display:block;resize:none;line-height:1.2;padding:max(3px,.3em) max(4px,.42em);outline:2px solid #1682a2;background:#fff;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;min-height:0;margin:0}
 #textBoxInput.text-scrollable,.card.textBox .card-body.text-scrollable{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .card.textBox .card-body.text-scrollable{pointer-events:auto}
 #board:is([data-tool=pen],[data-tool=highlighter],[data-tool=eraser],[data-tool=pan]) .card.textBox .text-scrollable{pointer-events:none}
@@ -1269,7 +1269,7 @@ function graphTicks(min,max) {
 function graphSVG(item) {
   const metrics=graphMetrics(item);
   const {width,height,margin,side,x,y,xMin,xMax,yMin,yMax}=metrics;
-  const picture=svg('svg',{viewBox:'0 0 '+width+' '+height,role:'img',
+  const picture=svg('svg',{viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',role:'img',
     'aria-label':'Gràfica de X '+xMin+' a '+xMax+' i Y '+yMin+' a '+yMax});
   picture.append(svg('rect',{width,height,fill:'#fff'}));
   const edge=margin+side;
@@ -1593,7 +1593,7 @@ function deleteSelected() {
 }
 function placeItem(item,before=snapshot()) {
   const target = insertion ?? toWorld(innerWidth * .28,Math.max($('header').offsetHeight + 45,innerHeight * .24));
-  Object.assign(item,{id:makeId(),x:item.x ?? target.x,y:target.y});
+  Object.assign(item,{id:makeId(),x:item.x ?? target.x,y:item.y ?? target.y});
   current().items.push(item);
   changeTool('select');selected=item.id;graphPointTarget=null;renderCards();syncSelectionSettings();commit(before);requestPaint();
 }
@@ -1606,20 +1606,26 @@ document.querySelectorAll('[data-shape]').forEach(button => {button.onclick = ()
   const w = Math.min(235,innerWidth * .53) / current().camera.zoom;
   placeItem({kind:'shape',shape,...newFigureStyle,color:newFigureStyle.color??$('inkColor').value,w,h:equal ? w : w * .7});setShapesPopover(false);
 };});
-$('addGraph').onclick = () => {
-  const w = Math.min(400,innerWidth * .64) / current().camera.zoom;
-  const config=insertGraphConfig();
-  if(!validInsertGraph(config))return;
-  placeItem({kind:'graph',w,h:w,...config});
+function insertSizedItem(kind,rectangle){
+  const zoom=current().camera.zoom;
+  if(kind==='graph'){
+    const config=insertGraphConfig();
+    if(!validInsertGraph(config)){
+      paintNotice('Revisa els límits dels eixos de la gràfica.');
+      return;
+    }
+    const w=Math.min(400,innerWidth*.64)/zoom;
+    placeItem({kind,w,h:w,...config,...rectangle});
+  }else{
+    const rows=inputInt('tableY',1,20,3);
+    const w=Math.min(440,innerWidth*.65)/zoom;
+    const h=Math.min(innerHeight*.56,Math.max(110,rows*39))/zoom;
+    placeItem({kind,w,h,columns:inputInt('tableX',1,20,3),rows,cells:[],...rectangle});
+  }
   renderInsertionRail(null);
-};
-$('addTable').onclick = () => {
-  const w = Math.min(440,innerWidth * .65) / current().camera.zoom;
-  const rows = inputInt('tableY',1,20,3);
-  placeItem({kind:'table',w,h:Math.min(innerHeight * .56,Math.max(110,rows * 39)) / current().camera.zoom,
-    columns:inputInt('tableX',1,20,3),rows,cells:[]});
-  renderInsertionRail(null);
-};
+}
+$('addGraph').onclick=()=>insertSizedItem('graph');
+$('addTable').onclick=()=>insertSizedItem('table');
 let editingTable = null;
 function openTableEditor(item) {
   editingTable=item;
@@ -2693,7 +2699,7 @@ function updateSelectionOverlay(){
   let outline=brushSelection.map(stroke=>tracePath(stroke.points)).join(' ');
   outline+=shapeSelection.map(item=>tracePath(item.kind==='shape'?shapeOutline(item):boxPolygon(item,{x:item.x+item.w,y:item.y+(nodes.get(item.id)?.offsetHeight||item.h||0)}),item.kind!=='shape')).join(' ');
   path.setAttribute('d',outline);
-  const area=['area','textBox'].includes(action?.type)?action:null;
+  const area=['area','textBox','insertSized'].includes(action?.type)?action:null;
   $('selectionArea').setAttribute('d',area?tracePath(area.mode==='rectangle'?boxPolygon(area.start,area.end):area.path,true):'');
   const line=tool==='select'?selectedLine():null;
   const anglePoints=action?.type==='draw'&&action.straight?action.stroke.points:line?.points;
@@ -2970,7 +2976,7 @@ board.addEventListener('pointerdown',event=>{
     if(!action&&!pointers.size&&!pinch)startPalmErase(event);
     return;
   }
-  if(event.pointerType==='touch'){
+  if(event.pointerType==='touch'&&!insertionRailMode){
     const scroller=event.target.closest('.card.textBox .text-scrollable');
     if(scroller&&scroller.scrollHeight>scroller.clientHeight)return;
   }
@@ -2993,16 +2999,19 @@ board.addEventListener('pointerdown',event=>{
   }
   if(pointers.size>2)return;
   if(event.pointerType==='touch')lastBoardTouch={x,y,time:performance.now()};
-  if(event.pointerType==='touch'&&tool!=='text') hold={x,y,id,timer:setTimeout(()=>{
+  if(event.pointerType==='touch'&&tool!=='text'&&!insertionRailMode) hold={x,y,id,timer:setTimeout(()=>{
     cancelHold();
     if(hasGestureProgress())return;
     finishAction(true);insertion=toWorld(x,y);openExercises();
   },contextualHoldMs)};
   const card=event.target.closest('.card');
   const item=current().items.find(entry=>entry.id===card?.dataset.id);
-  if(tool==='select' && item?.kind==='graph' && clickGraphPoint(event,item,card)){cancelHold();return;}
+  if(!insertionRailMode&&tool==='select' && item?.kind==='graph' && clickGraphPoint(event,item,card)){cancelHold();return;}
   const start=toWorld(x,y);
-  if(tool==='select'){
+  if(insertionRailMode){
+    event.preventDefault();
+    action={id,type:'insertSized',kind:insertionRailMode,mode:'rectangle',start,end:start};
+  }else if(tool==='select'){
     const grip=event.target.closest('.resize')?.dataset.resize;
     const resizing=Boolean(grip);
     const hit=resizing?{item}:selectAtPoint(start,item);
@@ -3079,7 +3088,7 @@ window.addEventListener('pointermove',event=>{
       appendInkPoint(action,canvasPoint);
       if(!action.palm)scheduleStraightStroke(action,x,y);
     }
-  }else if(action.type==='area'||action.type==='textBox'){
+  }else if(['area','textBox','insertSized'].includes(action.type)){
     action.end=canvasPoint;
     if(action.mode==='lasso'&&Math.hypot(canvasPoint.x-action.path.at(-1).x,canvasPoint.y-action.path.at(-1).y)*current().camera.zoom>=2)action.path.push(canvasPoint);
   }else if(action.type==='lineEdit'){
@@ -3126,6 +3135,14 @@ function finishAction(cancel=false) {
     requestPaint();return;
   }
   if(type==='area'){if(!cancel)applyAreaSelection(previous);else requestPaint();return;}
+  if(type==='insertSized'){
+    const {start,end,kind}=previous,zoom=current().camera.zoom;
+    const w=Math.abs(end.x-start.x),h=Math.abs(end.y-start.y);
+    if(!cancel&&kind===insertionRailMode&&w*zoom>=8&&h*zoom>=8){
+      insertSizedItem(kind,{x:Math.min(start.x,end.x),y:Math.min(start.y,end.y),w,h});
+    }
+    requestPaint();return;
+  }
   if(type==='textBox'){
     if(!cancel)openDrawnTextBox(previous.start,previous.end);
     requestPaint();return;
@@ -3140,7 +3157,7 @@ function finishPointer(event,released){
   if(hold?.id===id)cancelHold();
   if(action?.id===id||action?.palmIds?.has(id)){
     const keep=hasGestureProgress()||(action.type==='draw'&&!action.palm&&event.pointerType!=='touch');
-    if(released&&action.type==='textBox')action.end=toWorld(event.clientX,event.clientY);
+    if(released&&['textBox','insertSized'].includes(action.type))action.end=toWorld(event.clientX,event.clientY);
     if(released&&action.type==='draw'&&!action.palm){
       appendInkPoint(action,toWorld(event.clientX,event.clientY));
     }
@@ -3999,7 +4016,7 @@ document.addEventListener('pointerdown',event=>{
   let dismissed=false;
   if(!$('context').hidden&&!target.closest('#context')){closeContext();dismissed=true;}
   if(!$('shapeDialog').hidden&&!target.closest('#shapeDialog,#insertShapes')){setShapesPopover(false);dismissed=true;}
-  if(insertionRailMode&&!target.closest('#insertRail,#insertButton')){renderInsertionRail(null);dismissed=true;}
+  if(insertionRailMode&&!target.closest('#insertRail,#insertButton,#board')){renderInsertionRail(null);dismissed=true;}
   if(dismissed&&!['pen','highlighter','eraser'].includes(tool)&&target.closest('#board')&&!target.closest('#selectionActions,#selectionFrame,#lineControls,.card-controls')){
     event.preventDefault();event.stopPropagation();
   }
@@ -4630,8 +4647,10 @@ function selectionBounds(items){
   }
   for(const item of items){
     const height=item.kind==='exercise'?nodes.get(item.id)?.offsetHeight:item.h;
-    const inset=item.kind==='shape'?(item.outlineWidth??2.4)/2:0;
-    include(item.x-inset,item.y-inset,item.x+item.w+inset,item.y+(height||1)+inset);
+    if(item.kind==='shape'){
+      const radius=item.outlineStyle==='none'?0:(item.outlineWidth??2.4)*(item.outlineStyle==='double'?1.5:.5);
+      for(const {x,y} of shapeOutline(item))include(x-radius,y-radius,x+radius,y+radius);
+    }else include(item.x,item.y,item.x+item.w,item.y+(height||1));
   }
   return {left,top,right,bottom};
 }
@@ -4642,8 +4661,8 @@ function positionSelectionFrame(){
   frame.toggleAttribute('data-group',!selected||brushSelection.length>0);
   const {left,top,right,bottom}=selectionBounds(items);
   const a=selectionScreen({x:left,y:top}),b=selectionScreen({x:right,y:bottom});
-  Object.assign(frame.style,{left:(a.x-8)+'px',top:(a.y-8)+'px',
-    width:(b.x-a.x+16)+'px',height:(b.y-a.y+16)+'px'});
+  Object.assign(frame.style,{left:a.x+'px',top:a.y+'px',
+    width:(b.x-a.x)+'px',height:(b.y-a.y)+'px'});
 }
 function selectionResizeState(items){
   return {
