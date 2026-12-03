@@ -35,7 +35,6 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 .card{position:absolute;pointer-events:auto;overflow-wrap:anywhere;color:#1b2933}
 .card:not(.selected){pointer-events:none}
 #board[data-tool=select] .card{pointer-events:auto;cursor:move}
-.card.selected{outline:2px solid #1682a2}
 .card-body{height:100%}
 .card svg{width:100%;height:100%;display:block}
 .card.exercise{font:calc(22px * var(--text-scale,1) * var(--card-scale,1))/1.43 Georgia,serif;padding:5px 10px}
@@ -46,7 +45,6 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 .source{font:bold .65em system-ui;color:#146781;white-space:nowrap}
 .card-controls{position:absolute;right:0;bottom:100%;display:flex;gap:4px}
 .card-controls button{min-height:31px;background:#f4fbfd}
-.resize{position:absolute;bottom:-9px;right:-9px;width:19px;height:19px;border-radius:5px;background:#157492;cursor:nwse-resize;border:2px solid white}
 .cell-table{border-collapse:collapse;table-layout:fixed;width:100%;height:100%;background:white}
 .cell-table td{border:1px solid #65808e;padding:4px;vertical-align:middle;text-align:center;overflow-wrap:anywhere}
 #status{position:fixed;bottom:8px;left:9px;z-index:2;padding:4px 8px;background:#f2f7f9e9;border-radius:8px;color:#49606d;pointer-events:none}
@@ -83,8 +81,7 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #graphEntry:not([data-mode=point]) .point-entry,#graphEntry:not([data-mode=function]) .function-entry,
 #graphEntry:not([data-mode=piecewise]) .piecewise-entry,
 #graphEntry:not([data-mode=settings]) .settings-entry,
-#graphEntry:not([data-mode=interpolation]) .interpolation-entry,
-#graphEntry:is([data-mode=settings],[data-mode=interpolation]) #mathKeys,
+#graphEntry[data-mode=settings] #mathKeys,
 #graphEntry[data-mode=point] [data-kind=function]{visibility:hidden}
 .math-keys{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .math-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1 1 168px;max-width:245px}
@@ -140,6 +137,13 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #wheelStudent{max-width:100%;overflow-wrap:anywhere}
 #context{display:flex;gap:4px}
 #context .icon-button{padding:4px}
+#context:has(#graphCurveTools:not([hidden])){display:block;max-width:calc(100vw - 10px)}
+#graphCurveTools{display:grid;gap:6px}
+.curve-tool-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.curve-tool-row .icon-button{width:33px;height:33px;min-height:33px}
+.curve-tool-row [aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
+.curve-tool-row .curve-swatch{display:block;background:var(--swatch);width:18px;height:18px;border-radius:50%;border:1px solid #20304044}
+.curve-tool-actions{border-top:1px solid var(--line);padding-top:5px}
 #inkColor{width:41px;height:38px;padding:3px}
 .card-controls .icon-button{width:34px;height:34px;min-height:34px}
 .card-controls .icon-button svg{width:18px;height:18px}
@@ -222,9 +226,8 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #board[data-tool=paint] .card.shape{pointer-events:auto}
 @media(max-width:600px){#inkOptions{left:0;right:auto}}
 #board[data-tool=select] .card.shape,#board[data-tool=select] .card.shape .card-body{pointer-events:none}
-#board[data-tool=select] .card.shape .resize,#board[data-tool=select] .card.shape .card-controls{pointer-events:auto}
+#board[data-tool=select] .card.shape .card-controls{pointer-events:auto}
 .card.shape svg{overflow:visible}
-.card.shape.selected:has([data-outline]){outline:none}
 #lineAngleGuide{fill:none;stroke:#086987;stroke-width:1.6;pointer-events:none}
 #lineAngleBase{stroke-dasharray:4 3}
 #lineAngleValue{position:absolute;transform:translate(-50%,-50%);padding:3px 7px;border:1px solid #a9cad5;
@@ -285,10 +288,6 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #customSwatch{position:absolute;right:2px;bottom:2px;width:8px;height:8px}
 
 .card.image .card-body>img{width:100%;height:100%;display:block;object-fit:contain}
-.resize[data-resize]{width:15px;height:15px;top:auto;left:auto;right:auto;bottom:auto;transform:translate(-50%,-50%);z-index:2;touch-action:none}
-.resize[data-resize="nw"]{left:0;top:0;cursor:nwse-resize}.resize[data-resize="n"]{left:50%;top:0;cursor:ns-resize}.resize[data-resize="ne"]{left:100%;top:0;cursor:nesw-resize}
-.resize[data-resize="w"]{left:0;top:50%;cursor:ew-resize}.resize[data-resize="e"]{left:100%;top:50%;cursor:ew-resize}
-.resize[data-resize="sw"]{left:0;top:100%;cursor:nesw-resize}.resize[data-resize="s"]{left:50%;top:100%;cursor:ns-resize}.resize[data-resize="se"]{left:100%;top:100%;cursor:nwse-resize}
 #filePreview img{display:block;max-width:100%;max-height:54dvh;margin:8px auto;object-fit:contain}
 #filePages{display:flex;align-items:center;justify-content:center;gap:5px}
 #selectionTools{bottom:105px}
@@ -610,14 +609,19 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
 </main>
 
 <div id="context" hidden>
-  <button id="graphCurveEdit" type="button" hidden>Edita</button>
-  <button id="graphCurveColor" type="button" hidden>Canvia el color</button>
-  <button id="graphCurveDelete" type="button" hidden>Elimina el tros</button>
+  <div id="graphCurveTools" role="group" aria-label="Estil de la corba" hidden>
+    <div class="curve-tool-row" id="graphCurvePalette"></div>
+    <div class="curve-tool-row" id="graphCurveLineChoices" hidden></div>
+    <div class="curve-tool-row curve-tool-actions">
+      <button id="graphCurveEdit" type="button">Edita</button>
+      <button id="graphCurveDelete" type="button">Suprimeix</button>
+    </div>
+  </div>
   <button id="contextExercise" class="icon-button" type="button" title="Insereix un enunciat" aria-label="Insereix un enunciat" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h9l5 5v13H5z M14 3v5h5 M8 12h8m-8 4h8"/></svg></button><button id="contextInsert" class="icon-button" type="button" title="Insereix formes, gràfiques o taules" aria-label="Insereix formes, gràfiques o taules" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h8v8H3z M15 13l6 8H9Z"/></svg></button><button class="icon-button" type="button" id="contextFile" title="Insereix imatge o PDF" aria-label="Insereix imatge o PDF" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z M14 3v5h5M8 17l3-3 2 2 2-2 2 3"/></svg></button>
 </div>
 <div class="wheel-overlay" id="wheelOverlay" hidden><div class="wheel-disc"><canvas id="wheelCanvas" width="720" height="720"></canvas><span id="wheelWinner" hidden></span></div></div>
 <div class="projection-dock"><div class="wheel-row"><div id="wheelDock" hidden><output id="wheelStudent" aria-live="polite"></output><button id="spin" class="icon-button primary" type="button" title="Gira la ruleta" aria-label="Gira la ruleta" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 4 12 8-12 8z"/></svg></button><button type="button" class="icon-button" data-feedback="good" title="Resposta correcta" aria-label="Resposta correcta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" class="icon-button" data-feedback="bad" title="Resposta incorrecta" aria-label="Resposta incorrecta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button type="button" id="spinAgain" class="icon-button" title="Torna a tirar" aria-label="Torna a tirar" data-feedback="pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button><button type="button" id="removeWinner" class="icon-button" title="Retira de la ronda" aria-label="Retira de la ronda" data-feedback="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/></svg></button><button id="wheelOptions" class="icon-button" type="button" title="Opcions de la ruleta" aria-label="Opcions de la ruleta" ><svg viewBox="0 0 24 25" aria-hidden="true" focusable="false"><path d="M10 2h4l.7 2.7 1.4.6 2.4-1.4 2.8 2.8-1.4 2.4.6 1.4 2.5.7v3.4l-2.5.7-.6 1.4 1.4 2.4-2.8 2.8-2.4-1.4-1.4.6-.7 2.1h-4l-.7-2.1-1.4-.6-2.4 1.4-2.8-2.8 1.4-2.4-.6-1.4-2.5-.7v-3.4l2.5-.7.6-1.4-1.4-2.4L5.5 3.9l2.4 1.4 1.4-.6Z M15.5 12.9a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z"/></svg></button></div><button id="wheelToggle" class="icon-button" type="button" title="Mostra o amaga la ruleta" aria-label="Mostra o amaga la ruleta" aria-pressed="false" aria-controls="wheelDock" aria-expanded="false"><svg class="wheel-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="#151c25" stroke-width="1.05"><path d="M9 18h6l1 3h2v2H6v-2h2Z" fill="#708096"/><path d="M12 10.9L8.56 2.59A9 9 0 0 1 15.44 2.59Z" fill="#ffe46c"/><path d="M12 10.9L15.44 2.59A9 9 0 0 1 20.31 7.46Z" fill="#2dd4c5"/><path d="M12 10.9L20.31 7.46A9 9 0 0 1 20.31 14.34Z" fill="#ff496e"/><path d="M12 10.9L20.31 14.34A9 9 0 0 1 15.44 19.21Z" fill="#ffe46c"/><path d="M12 10.9L15.44 19.21A9 9 0 0 1 8.56 19.21Z" fill="#2dd4c5"/><path d="M12 10.9L8.56 19.21A9 9 0 0 1 3.69 14.34Z" fill="#ff496e"/><path d="M12 10.9L3.69 14.34A9 9 0 0 1 3.69 7.46Z" fill="#ffe46c"/><path d="M12 10.9L3.69 7.46A9 9 0 0 1 8.56 2.59Z" fill="#2dd4c5"/><circle cx="12" cy="10.9" r="2" fill="#d4d8df"/><path d="M10.8 1h2.4v4.2L12 6.4l-1.2-1.2Z" fill="#708096"/></g></svg></button></div><div id="graphTools" role="group" aria-label="Eines de la gràfica" hidden></div>
-<div class="projection-controls" aria-label="Eines de la pissarra"><div class="tool-section" data-section="navegació" role="group" aria-label="Navegació"><button type="button" class="icon-button" data-tool="pan" title="Desplaça la pissarra" aria-label="Desplaça la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.3a1.6 1.6 0 0 1 2.5-2Z"/></svg></button><button type="button" class="icon-button" data-tool="select" title="Selecciona i mou objectes" aria-label="Selecciona i mou objectes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v16l4-4 3 6 3-1.5-3-6h5L4 3Z" fill="currentColor" stroke="none"/><rect class="select-rectangle" x="14" y="2.5" width="8" height="7" rx="1" stroke-width="1.5" stroke-dasharray="2 1.4"/><path class="select-lasso" d="M16 8c-3-1-2-5 2-5 4 0 5 3 2 4.5-2 1-4 .5-4 .5-2 1-2 3 0 3 1 0 2-1 0-3Z" stroke-width="1.5"/></svg></button></div><div class="tool-section" data-section="traç" role="group" aria-label="Traç"><button type="button" class="icon-button" data-tool="pen" title="Llapis" aria-label="Llapis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4"/></svg></button><button type="button" class="icon-button" data-tool="highlighter" title="Subratllador" aria-label="Subratllador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 13 10-10 4 4-10 10H7zm0 0-3 4v3h4l3-3M3 22h12"/></svg></button><button type="button" id="paintTool" class="icon-button" title="Pot de pintura" aria-label="Pot de pintura" data-tool="paint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 7-7 9 9-7 7a2 2 0 0 1-3 0L4 12a2 2 0 0 1 0-3Zm-1 3h15m2 2s-2 3-2 4a2 2 0 1 0 4 0c0-1-2-4-2-4Z M8 2l4 4"/></svg></button><button type="button" class="icon-button" data-tool="eraser" title="Goma" aria-label="Goma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 14 9-10a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-8 9H8l-4-4a1.5 1.5 0 0 1 0-2Zm4-5 8 8m-5 3h10"/></svg></button><div id="inkOptions" hidden role="group" aria-label="Opcions del traç"><input id="inkWidth" type="hidden" value="4"><input id="fillStyle" type="hidden" value="solid"><input id="fillOpacity" type="hidden" value="36"><div class="palette-group" role="group" aria-label="Gruix" data-ink-tools="pen highlighter eraser"><button type="button" class="icon-button" id="widthSlot0" title="Gruix" aria-label="Gruix" data-width-slot="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot1" title="Gruix" aria-label="Gruix" data-width-slot="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot2" title="Gruix" aria-label="Gruix" data-width-slot="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button></div><div class="palette-group" role="group" aria-label="Estil de traç" data-ink-tools="pen highlighter"><button type="button" class="icon-button" id="lineStyle" title="Canvia el patró del traç" aria-label="Canvia el patró del traç" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4 0 3-8 8-8s4 8 10 3" stroke-linecap="round"/></svg></button></div><div class="palette-group" role="group" aria-label="Farciment" data-ink-tools="paint"><button class="icon-button" type="button"  title="Farciment opac" aria-label="Farciment opac" data-fill-mode="solid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg></button><button class="icon-button" type="button"  title="Farciment transparent" aria-label="Farciment transparent" data-fill-mode="transparent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".28"/><path d="M8 8h8v8H8z"/></svg></button><button class="icon-button" type="button"  title="Ombrejat de llapis" aria-label="Ombrejat de llapis" data-fill-mode="pencil" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 11l7-7m-7 13L17 4m-9 16L20 8m-6 12 6-6"/></svg></button><button class="icon-button" type="button"  title="Gra de llapis de color" aria-label="Gra de llapis de color" data-fill-mode="grain" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M7 8h.1m4 3h.1m3-4h.1m3 6h.1m-7 4h.1m5 1h.1M7 14h.1"/></svg></button></div><div class="palette-group" id="fillAlpha" role="group" aria-label="Opacitat" data-ink-tools="paint"><button class="icon-button" type="button"  title="Opacitat 20 %" aria-label="Opacitat 20 %" data-fill-alpha="20" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.2"/></svg></button><button class="icon-button" type="button"  title="Opacitat 36 %" aria-label="Opacitat 36 %" data-fill-alpha="36" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.36"/></svg></button><button class="icon-button" type="button"  title="Opacitat 65 %" aria-label="Opacitat 65 %" data-fill-alpha="65" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.65"/></svg></button></div><div class="palette-group" role="group" aria-label="Color" data-ink-tools="pen highlighter paint"><button class="icon-button" type="button"  title="Negre" aria-label="Negre" data-color-slot="0" aria-pressed="false"><span class="swatch" style="--swatch:#111827"></span></button><button class="icon-button" type="button"  title="Blau" aria-label="Blau" data-color-slot="1" aria-pressed="false"><span class="swatch" style="--swatch:#2563eb"></span></button><button class="icon-button" type="button"  title="Verd" aria-label="Verd" data-color-slot="2" aria-pressed="false"><span class="swatch" style="--swatch:#16885b"></span></button><button class="icon-button" type="button"  title="Vermell" aria-label="Vermell" data-color-slot="3" aria-pressed="false"><span class="swatch" style="--swatch:#d72e45"></span></button><button class="icon-button" type="button"  title="Taronja" aria-label="Taronja" data-color-slot="4" aria-pressed="false"><span class="swatch" style="--swatch:#f97316"></span></button><button type="button" class="icon-button" id="inkRgb" title="Selector de color RGB" aria-label="Selector de color RGB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button class="icon-button" type="button" id="rainbowColor" title="Multicolor gradual" aria-label="Multicolor gradual" aria-pressed="false"><span class="swatch swatch-rainbow"></span></button><input type="hidden" id="inkColor" value="#111827"></div></div></div><div class="tool-section" data-section="inserció" role="group" aria-label="Inserció"><button type="button" aria-expanded="false" aria-controls="shapeDialog" id="insertShapes" class="icon-button" title="Insereix formes" aria-label="Insereix formes" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9v9H3z M16 12l6 8H10z"/></svg></button><div id="shapeDialog" role="group" aria-label="Figures" hidden><button type="button" class="icon-button" id="figureRgb" title="Color RGB de la figura" aria-label="Color RGB de la figura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button id="newFigureRainbow" type="button" class="icon-button" title="Vora multicolor" aria-label="Vora multicolor" aria-pressed="false">◉</button><button id="newFigureBorder" type="button" class="icon-button"></button><button id="newFigureWidth" type="button" class="icon-button"></button><button type="button" class="icon-button" data-shape="line" title="Segment" aria-label="Segment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4"/></svg></button><button type="button" class="icon-button" data-shape="arrow" title="Fletxa" aria-label="Fletxa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4 M12 4h8v8"/></svg></button><button type="button" class="icon-button" data-shape="rectangle" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v12H3z"/></svg></button><button type="button" class="icon-button" data-shape="square" title="Quadrat" aria-label="Quadrat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v14H5z"/></svg></button><button type="button" class="icon-button" data-shape="ellipse" title="El·lipse" aria-label="El·lipse"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button><button type="button" class="icon-button" data-shape="circle" title="Cercle" aria-label="Cercle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/></svg></button><button type="button" class="icon-button" data-shape="triangle" title="Triangle" aria-label="Triangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 21 20H3z"/></svg></button></div><button type="button" id="insertButton" class="icon-button" title="Insereix gràfiques i taules" aria-label="Alterna entre gràfica i taula" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 12h16m-8-8v16M5 17l4-3m5-5 5-4"/></svg></button><button type="button" class="icon-button" id="insertFormula" title="Insereix una fórmula" aria-label="Insereix una fórmula" >ƒx</button><button type="button" class="icon-button" id="insertTextBox" title="Insereix text arrossegant un requadre" aria-label="Insereix text arrossegant un requadre" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14m-4 0h8"/></svg></button></div><div class="tool-section" data-section="mida" role="group" aria-label="Mida de la lletra i del traç"><button id="textLarger" aria-label="Augmenta la lletra i els traços">A+</button><button id="textSmaller" aria-label="Disminueix la lletra i els traços">A−</button></div><div class="tool-section" data-section="historial" role="group" aria-label="Historial"><button id="redo" class="icon-button" type="button" title="Refés" aria-label="Refés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 6 5 5-5 5 m5-5H9a4 4 0 0 0 0 8h2"/></svg></button><button id="undo" class="icon-button" type="button" title="Desfés" aria-label="Desfés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6 3 11l5 5 M3 11h12a4 4 0 0 1 0 8h-2"/></svg></button></div><div class="tool-section" data-section="vista" role="group" aria-label="Vista"><button type="button" id="zoomValue" class="icon-button" title="Canvia el zoom" aria-label="Canvia el zoom" aria-haspopup="dialog">100 %</button><button id="fullscreen" class="icon-button" type="button" title="Pantalla completa" aria-label="Pantalla completa" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div></div></div>
+<div class="projection-controls" aria-label="Eines de la pissarra"><div class="tool-section" data-section="navegació" role="group" aria-label="Navegació"><button type="button" class="icon-button" data-tool="pan" title="Desplaça la pissarra" aria-label="Desplaça la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.3a1.6 1.6 0 0 1 2.5-2Z"/></svg></button><button type="button" class="icon-button" data-tool="select" title="Selecciona i mou objectes" aria-label="Selecciona i mou objectes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v16l4-4 3 6 3-1.5-3-6h5L4 3Z" fill="currentColor" stroke="none"/><rect class="select-rectangle" x="14" y="2.5" width="8" height="7" rx="1" stroke-width="1.5" stroke-dasharray="2 1.4"/><path class="select-lasso" d="M16 8c-3-1-2-5 2-5 4 0 5 3 2 4.5-2 1-4 .5-4 .5-2 1-2 3 0 3 1 0 2-1 0-3Z" stroke-width="1.5"/></svg></button></div><div class="tool-section" data-section="traç" role="group" aria-label="Traç"><button type="button" class="icon-button" data-tool="pen" title="Llapis" aria-label="Llapis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4"/></svg></button><button type="button" class="icon-button" data-tool="highlighter" title="Subratllador" aria-label="Subratllador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 13 10-10 4 4-10 10H7zm0 0-3 4v3h4l3-3M3 22h12"/></svg></button><button type="button" id="paintTool" class="icon-button" title="Pot de pintura" aria-label="Pot de pintura" data-tool="paint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 7-7 9 9-7 7a2 2 0 0 1-3 0L4 12a2 2 0 0 1 0-3Zm-1 3h15m2 2s-2 3-2 4a2 2 0 1 0 4 0c0-1-2-4-2-4Z M8 2l4 4"/></svg></button><button type="button" class="icon-button" data-tool="eraser" title="Goma" aria-label="Goma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 14 9-10a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-8 9H8l-4-4a1.5 1.5 0 0 1 0-2Zm4-5 8 8m-5 3h10"/></svg></button><div id="inkOptions" hidden role="group" aria-label="Opcions del traç"><input id="inkWidth" type="hidden" value="4"><input id="fillStyle" type="hidden" value="solid"><input id="fillOpacity" type="hidden" value="36"><div class="palette-group" role="group" aria-label="Gruix" data-ink-tools="pen highlighter eraser"><button type="button" class="icon-button" id="widthSlot0" title="Gruix" aria-label="Gruix" data-width-slot="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot1" title="Gruix" aria-label="Gruix" data-width-slot="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot2" title="Gruix" aria-label="Gruix" data-width-slot="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button></div><div class="palette-group" role="group" aria-label="Estil de traç" data-ink-tools="pen highlighter"><button type="button" class="icon-button" id="lineStyle" title="Canvia el patró del traç" aria-label="Canvia el patró del traç" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4 0 3-8 8-8s4 8 10 3" stroke-linecap="round"/></svg></button></div><div class="palette-group" role="group" aria-label="Farciment" data-ink-tools="paint"><button class="icon-button" type="button"  title="Farciment opac" aria-label="Farciment opac" data-fill-mode="solid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg></button><button class="icon-button" type="button"  title="Farciment transparent" aria-label="Farciment transparent" data-fill-mode="transparent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".28"/><path d="M8 8h8v8H8z"/></svg></button><button class="icon-button" type="button"  title="Ombrejat de llapis" aria-label="Ombrejat de llapis" data-fill-mode="pencil" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 11l7-7m-7 13L17 4m-9 16L20 8m-6 12 6-6"/></svg></button><button class="icon-button" type="button"  title="Gra de llapis de color" aria-label="Gra de llapis de color" data-fill-mode="grain" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M7 8h.1m4 3h.1m3-4h.1m3 6h.1m-7 4h.1m5 1h.1M7 14h.1"/></svg></button></div><div class="palette-group" id="fillAlpha" role="group" aria-label="Opacitat" data-ink-tools="paint"><button class="icon-button" type="button"  title="Opacitat 20 %" aria-label="Opacitat 20 %" data-fill-alpha="20" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.2"/></svg></button><button class="icon-button" type="button"  title="Opacitat 36 %" aria-label="Opacitat 36 %" data-fill-alpha="36" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.36"/></svg></button><button class="icon-button" type="button"  title="Opacitat 65 %" aria-label="Opacitat 65 %" data-fill-alpha="65" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.65"/></svg></button></div><div class="palette-group" role="group" aria-label="Color" data-ink-tools="pen highlighter paint"><button class="icon-button" type="button"  title="Negre" aria-label="Negre" data-color-slot="0" aria-pressed="false"><span class="swatch" style="--swatch:#111827"></span></button><button class="icon-button" type="button"  title="Blau" aria-label="Blau" data-color-slot="1" aria-pressed="false"><span class="swatch" style="--swatch:#2563eb"></span></button><button class="icon-button" type="button"  title="Verd" aria-label="Verd" data-color-slot="2" aria-pressed="false"><span class="swatch" style="--swatch:#16885b"></span></button><button class="icon-button" type="button"  title="Vermell" aria-label="Vermell" data-color-slot="3" aria-pressed="false"><span class="swatch" style="--swatch:#d72e45"></span></button><button class="icon-button" type="button"  title="Taronja" aria-label="Taronja" data-color-slot="4" aria-pressed="false"><span class="swatch" style="--swatch:#f97316"></span></button><button type="button" class="icon-button" id="inkRgb" title="Selector de color RGB" aria-label="Selector de color RGB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button class="icon-button" type="button" id="rainbowColor" title="Multicolor gradual" aria-label="Multicolor gradual" aria-pressed="false"><span class="swatch swatch-rainbow"></span></button><input type="hidden" id="inkColor" value="#111827"></div></div></div><div class="tool-section" data-section="inserció" role="group" aria-label="Inserció"><button type="button" aria-expanded="false" aria-controls="shapeDialog" id="insertShapes" class="icon-button" title="Insereix formes" aria-label="Insereix formes" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9v9H3z M16 12l6 8H10z"/></svg></button><div id="shapeDialog" role="group" aria-label="Figures" hidden><button type="button" class="icon-button" id="figureRgb" title="Color RGB de la figura" aria-label="Color RGB de la figura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button id="newFigureRainbow" type="button" class="icon-button" title="Vora multicolor" aria-label="Vora multicolor" aria-pressed="false">◉</button><button id="newFigureBorder" type="button" class="icon-button"></button><button id="newFigureWidth" type="button" class="icon-button"></button><button type="button" class="icon-button" data-shape="line" title="Segment" aria-label="Segment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4"/></svg></button><button type="button" class="icon-button" data-shape="arrow" title="Fletxa" aria-label="Fletxa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4 M12 4h8v8"/></svg></button><button type="button" class="icon-button" data-shape="rectangle" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v12H3z"/></svg></button><button type="button" class="icon-button" data-shape="square" title="Quadrat" aria-label="Quadrat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v14H5z"/></svg></button><button type="button" class="icon-button" data-shape="ellipse" title="El·lipse" aria-label="El·lipse"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button><button type="button" class="icon-button" data-shape="circle" title="Cercle" aria-label="Cercle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/></svg></button><button type="button" class="icon-button" data-shape="triangle" title="Triangle" aria-label="Triangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 21 20H3z"/></svg></button></div><button type="button" id="insertButton" class="icon-button" title="Insereix gràfiques i taules" aria-label="Alterna entre gràfica i taula" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 12h16m-8-8v16M5 17l4-3m5-5 5-4"/></svg></button><button type="button" class="icon-button" id="insertFormula" title="Insereix una fórmula" aria-label="Insereix una fórmula" >ƒx</button><button type="button" class="icon-button" id="insertTextBox" title="Insereix text arrossegant un requadre" aria-label="Insereix text arrossegant un requadre" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14m-4 0h8"/></svg></button></div><div class="tool-section" data-section="mida" role="group" aria-label="Mida de la lletra i del traç"><button id="textLarger" aria-label="Augmenta la lletra i els traços">A+</button><button id="textSmaller" aria-label="Disminueix la lletra i els traços">A−</button></div><div class="tool-section" data-section="historial" role="group" aria-label="Historial"><button id="undo" class="icon-button" type="button" title="Desfés" aria-label="Desfés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6 3 11l5 5 M3 11h12a4 4 0 0 1 0 8h-2"/></svg></button><button id="redo" class="icon-button" type="button" title="Refés" aria-label="Refés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 6 5 5-5 5 m5-5H9a4 4 0 0 0 0 8h2"/></svg></button></div><div class="tool-section" data-section="vista" role="group" aria-label="Vista"><button type="button" id="zoomValue" class="icon-button" title="Canvia el zoom" aria-label="Canvia el zoom" aria-haspopup="dialog">100 %</button><button id="fullscreen" class="icon-button" type="button" title="Pantalla completa" aria-label="Pantalla completa" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div></div></div>
 <dialog id="widthDialog"><h2>Gruix del botó</h2><div class="width-editor"><div class="width-editor-controls">
 <input id="widthSlider" type="range" min=".1" max="48" step=".05" aria-label="Gruix del traç"><div class="width-ticks" aria-hidden="true"><i style="left:3.0100%"></i><i style="left:6.3545%"></i><i style="left:9.6990%"></i><i style="left:13.0435%"></i><i style="left:16.3880%"></i><i style="left:19.7324%"></i><i style="left:23.0769%"></i><i style="left:26.4214%"></i><i style="left:29.7659%"></i><i style="left:33.1104%"></i><i style="left:36.4548%"></i><i style="left:39.7993%"></i><i style="left:43.1438%"></i><i style="left:46.4883%"></i><i style="left:49.8328%"></i><i style="left:53.1773%"></i><i style="left:56.5217%"></i><i style="left:59.8662%"></i><i style="left:63.2107%"></i><i style="left:66.5552%"></i><i style="left:69.8997%"></i><i style="left:73.2441%"></i><i style="left:76.5886%"></i><i style="left:79.9331%"></i><i style="left:83.2776%"></i><i style="left:86.6221%"></i><i style="left:89.9666%"></i><i style="left:93.3110%"></i><i style="left:96.6555%"></i><i style="left:100.0000%"></i></div></div><svg id="widthPreview" viewBox="0 0 110 68" role="img" aria-label="Mostra corba del gruix">
 <defs><linearGradient id="widthPreviewRainbow">
@@ -760,7 +764,6 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
   <div class="function-entry"><label>Expressió o equació <input id="graphExpression" type="text" maxlength="160" placeholder="2x + 1 o x² + y² = 2" autocomplete="off"></label>
     <label>Domini <input id="graphDomain" type="text" maxlength="160" placeholder="ℝ (tots els reals)" autocomplete="off"></label></div>
   <div class="piecewise-entry"><div id="graphPieces"></div><button id="addGraphPiece" type="button">Afegeix un tros</button></div>
-  <p class="interpolation-entry" id="interpolationSummary"></p>
   <div class="settings-entry">
 <div id="graphPresets" role="group" aria-label="Mides de la gràfica"><button type="button" class="icon-button" data-graph-preset="5" aria-pressed="false" title="Petita · −5 a 5" aria-label="Petita, de menys 5 a 5 als dos eixos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M12 7v10M7 12h10"/></svg></button><button type="button" class="icon-button" data-graph-preset="10" aria-pressed="false" title="Mitjana · −10 a 10" aria-label="Mitjana, de menys 10 a 10 als dos eixos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1"/><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="icon-button" data-graph-preset="15" aria-pressed="false" title="Gran · −15 a 15" aria-label="Gran, de menys 15 a 15 als dos eixos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="1"/><path d="M12 2v20M2 12h20"/></svg></button></div>
 <div class="graph-range" role="group" aria-label="Límits dels eixos">
@@ -1305,8 +1308,9 @@ function graphSVG(item) {
     svg('path',{d:`M${axisY-4} ${margin-5}l4-7 4 7`,fill:'none',stroke:'#244457'}),label('y',axisY+7,margin-13));
   if(xVisible&&yVisible)picture.append(label('0',axisY+5,axisX+13));
   const plot=svg('svg',{x:margin,y:margin,width:side,height:side,viewBox:[margin,margin,side,side].join(' '),overflow:'hidden'});
+  const curveLabels=[];
   for(const [index,curve] of item.functions.entries()){
-    const {expression,color,interpolation,domain}=curveDetails(curve,index);
+    const {expression,color,interpolation,domain,strokeWidth=2.3,strokeMode=0}=curveDetails(curve,index);
     try{
       const {calculate,implicit}=interpolation
         ? {calculate:interpolationPolynomial(interpolation),implicit:false}
@@ -1324,8 +1328,9 @@ function graphSVG(item) {
         plot.append(clip);group.setAttribute('clip-path','url(#'+id+')');
       }
       const attrs={d:path,fill:'none','vector-effect':'non-scaling-stroke'};
-      group.append(svg('path',{...attrs,stroke:color,'stroke-width':2.3}),
-        svg('path',{...attrs,stroke:'transparent','stroke-width':12,'pointer-events':'stroke'}));
+      const visible=svg('path',{...attrs,stroke:color,'stroke-width':strokeWidth,'stroke-linecap':'round','stroke-linejoin':'round'});
+      if(strokeMode)visible.setAttribute('stroke-dasharray',dashLengths(strokeWidth,strokeMode-1).join(' '));
+      group.append(visible,svg('path',{...attrs,stroke:'transparent','stroke-width':Math.max(12,strokeWidth+6),'pointer-events':'stroke'}));
       if(!implicit)for(const {lo,hi,loClosed,hiClosed} of intervals){
         for(const [endpoint,closed] of [[lo,loClosed],[hi,hiClosed]]){
           if(endpoint<xMin||endpoint>xMax)continue;
@@ -1335,6 +1340,20 @@ function graphSVG(item) {
         }
       }
       plot.append(group);
+      const caption=interpolation?interpolationLabel(interpolation):graphEquationLabel(expression);
+      const candidates=[...path.matchAll(/[ML](-?\d+\.\d+) (-?\d+\.\d+)/g)]
+        .map(([,px,py])=>[Number(px),Number(py)]).filter(([px,py])=>px>=margin&&px<=edge&&py>=margin&&py<=edge);
+      if(candidates.length){
+        const [px,py]=candidates[Math.floor(candidates.length*.66)];
+        const fontSize=Math.min(11,(side-8)/Math.max(1,caption.length*.63));
+        const width=caption.length*.63*fontSize,anchor=px>margin+side*.55?'end':'start';
+        const labelX=anchor==='end'?clamp(px,margin+4+width,edge-4):clamp(px,margin+4,edge-4-width);
+        const label=svg('text',{x:labelX,y:py<margin+16?py+13:py-7,
+          'text-anchor':anchor,'font-size':fontSize,fill:color,
+          stroke:'white','stroke-width':3,'paint-order':'stroke','stroke-linejoin':'round','pointer-events':'none'});
+        label.textContent=caption;
+        curveLabels.push(label);
+      }
     }catch{}
   }
   for(const [index,point] of item.points.entries()){
@@ -1342,7 +1361,12 @@ function graphSVG(item) {
     plot.append(svg('circle',{cx:x(point.x),cy:y(point.y),r:12,fill:'transparent','data-point':index}),
       svg('circle',{cx:x(point.x),cy:y(point.y),r:4.7,fill:point.color??'#2464d7',stroke:'white','data-point':index,'stroke-width':1}));
   }
-  picture.append(plot);
+  plot.append(graphAnalysisOverlay(item,metrics));
+  picture.append(plot,...curveLabels);
+  if(interpolationDraft?.item===item){
+    const preview=svg('g',{'data-interpolation-preview':'','pointer-events':'none'});
+    plot.append(preview);paintInterpolationPreview(item,preview);
+  }
   return picture;
 }
 function functionPath(calculate,{xMin,xSpan,ySpan,side,x,y},{lo,hi}){
@@ -1496,7 +1520,10 @@ function tableDOM(item) {
   }
   return table;
 }
-const cardIcons={"Trossos":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h6l3-9m4 2h5"/><circle cx="13" cy="8" r="1.5"/><circle cx="16" cy="12" r="1.5"/></svg>',"Interpolació":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19C9 19 10 5 21 5"/><circle cx="4" cy="19" r="1.5"/><circle cx="11" cy="12" r="1.5"/><circle cx="20" cy="5" r="1.5"/></svg>',"Punt": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 19h16M6 21V4m6 8h.1 M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z\"/></svg>", "Funció": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 19h16M6 21V4m2 12c5 0 3-9 7-9h3\"/></svg>", "⚙": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 2h4l.7 2.7 1.4.6 2.4-1.4 2.8 2.8-1.4 2.4.6 1.4 2.5.7v3.4l-2.5.7-.6 1.4 1.4 2.4-2.8 2.8-2.4-1.4-1.4.6-.7 2.1h-4l-.7-2.1-1.4-.6-2.4 1.4-2.8-2.8 1.4-2.4-.6-1.4-2.5-.7v-3.4l2.5-.7.6-1.4-1.4-2.4L5.5 3.9l2.4 1.4 1.4-.6Z M15.5 12.9a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z\"/></svg>", "Edita": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4\"/></svg>", "⌫": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7\"/></svg>", "×": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m6 6 12 12M18 6 6 18\"/></svg>"};
+const cardIcons={
+  'Fet':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>',
+  'Interseccions':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 21 5M3 5l18 14"/><circle cx="12" cy="12" r="3" fill="white"/></svg>',
+  'Punt mòbil':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20c8 0 3-16 18-16M3 20h18M3 20V4"/><circle cx="11" cy="10" r="3" fill="white"/></svg>',"Trossos":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h6l3-9m4 2h5"/><circle cx="13" cy="8" r="1.5"/><circle cx="16" cy="12" r="1.5"/></svg>',"Interpolació":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19C9 19 10 5 21 5"/><circle cx="4" cy="19" r="1.5"/><circle cx="11" cy="12" r="1.5"/><circle cx="20" cy="5" r="1.5"/></svg>',"Punt": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 19h16M6 21V4m6 8h.1 M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z\"/></svg>", "Funció": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 19h16M6 21V4m2 12c5 0 3-9 7-9h3\"/></svg>", "⚙": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 2h4l.7 2.7 1.4.6 2.4-1.4 2.8 2.8-1.4 2.4.6 1.4 2.5.7v3.4l-2.5.7-.6 1.4 1.4 2.4-2.8 2.8-2.4-1.4-1.4.6-.7 2.1h-4l-.7-2.1-1.4-.6-2.4 1.4-2.8-2.8 1.4-2.4-.6-1.4-2.5-.7v-3.4l2.5-.7.6-1.4-1.4-2.4L5.5 3.9l2.4 1.4 1.4-.6Z M15.5 12.9a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z\"/></svg>", "Edita": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4\"/></svg>", "⌫": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7\"/></svg>", "×": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m6 6 12 12M18 6 6 18\"/></svg>"};
 function control(container,label,title,handler) {
   const button = document.createElement('button');
   button.type = 'button';button.title = title;
@@ -1558,8 +1585,7 @@ function renderCards() {
       if(item.kind==='textBox')control(toolbar,'✎','Edita el text',()=>openTextBox(item));
       if (item.kind === 'table') control(toolbar,'Edita','Edita les cel·les',() => openTableEditor(item));
       if(item.kind!=='shape')control(toolbar,'⌫','Esborra l’objecte',deleteSelected);
-      const grips=['shape','graph','image','cover','lessonMark','textBox'].includes(item.kind)?['nw','n','ne','w','e','sw','s','se']:['se'];
-      card.append(toolbar,...grips.map(createResizeHandle));
+      card.append(toolbar);
     }
     nodes.set(item.id,card);positionCard(item);(item.kind==='cover'?$('coverLayer'):world).append(card);
     if(item.kind==='lessonMark')fitLessonMark(card,item);
@@ -1726,7 +1752,7 @@ function parseGraphDomain(source=''){
     return {lo,hi,loClosed:first==='[',hiClosed:last===']'};
   });
 }
-function interpolationPolynomial(points){
+function interpolationDifferences(points){
   if(points.length<2)throw Error('Afegeix almenys dos punts a la gràfica.');
   const xs=points.map(point=>point.x),coefficients=points.map(point=>point.y);
   if(new Set(xs).size!==xs.length)throw Error('Cada punt ha de tenir una coordenada x diferent.');
@@ -1736,17 +1762,256 @@ function interpolationPolynomial(points){
     }
   }
   if(!coefficients.every(Number.isFinite))throw Error('No s’ha pogut calcular el polinomi amb aquestes coordenades.');
+  return {xs,coefficients};
+}
+function interpolationPolynomial(points){
+  const {xs,coefficients}=interpolationDifferences(points);
   return x=>{
     let y=coefficients.at(-1);
     for(let i=xs.length-2;i>=0;i--)y=coefficients[i]+(x-xs[i])*y;
     return y;
   };
 }
+function interpolationLabel(points){
+  const {xs,coefficients}=interpolationDifferences(points);
+  let expanded=[coefficients.at(-1)];
+  for(let i=xs.length-2;i>=0;i--){
+    const next=Array(expanded.length+1).fill(0);
+    for(const [power,value] of expanded.entries()){
+      next[power]-=xs[i]*value;next[power+1]+=value;
+    }
+    next[0]+=coefficients[i];expanded=next;
+  }
+  const terms=[];
+  const rounded=expanded.map(coefficient=>Math.round(coefficient*10)/10);
+  const approximate=expanded.some((value,i)=>Math.abs(value-rounded[i])>1e-10);
+  for(let power=rounded.length-1;power>=0;power--){
+    const coefficient=rounded[power];
+    if(!coefficient)continue;
+    const magnitude=Math.abs(coefficient);
+    const value=power&&magnitude===1?'':magnitude.toLocaleString('ca',{maximumFractionDigits:1,useGrouping:false});
+    terms.push((coefficient<0?(terms.length?' − ':'−'):(terms.length?' + ':''))+value+
+      (power?'x'+(power>1?'⁰¹²³⁴⁵⁶⁷⁸⁹'[power]??'^'+power:''):''));
+  }
+  return (approximate?'y ≈ ':'y = ')+(terms.join('')||'0');
+}
+function graphEquationLabel(expression){
+  return expression.includes('=')?expression:('y = '+expression);
+}
 function nextGraphCurveColor(item){
   const used=new Set(item.functions.map((curve,index)=>curveDetails(curve,index).color));
   let index=0;
   while(used.has(curveColor(index)))index++;
   return curveColor(index);
+}
+const graphAnalysis=new WeakMap();
+let interpolationDraft=null;
+function interpolationAtCursor(item,clientX,clientY){
+  const plot=graphPlotRect(item);
+  if(!plot)return null;
+  const u=(clientX-plot.left)/plot.width,v=(clientY-plot.top)/plot.height;
+  if(u<0||u>1||v<0||v>1)return null;
+  const {xMin,xMax,yMin,yMax}=graphBounds(item),w=xMax-xMin,h=yMax-yMin;
+  const x=xMin+u*w,y=yMax-v*h;
+  let nearest=null,distance=11;
+  for(const point of [...item.points,...interpolationDraft.added]){
+    if(point.x<xMin||point.x>xMax||point.y<yMin||point.y>yMax)continue;
+    const delta=Math.hypot((point.x-x)*plot.width/w,(point.y-y)*plot.height/h);
+    if(delta<distance){nearest=point;distance=delta;}
+  }
+  return nearest??{x:Number(x.toPrecision(13)),y:Number(y.toPrecision(13)),color:'#2464d7'};
+}
+function paintInterpolationPreview(item,group){
+  group??=nodes.get(item.id)?.querySelector('[data-interpolation-preview]');
+  if(!group)return;
+  group.replaceChildren();
+  const {points,hover,color}=interpolationDraft,metrics=graphMetrics(item);
+  const {x,y}=metrics;
+  const canExtend=hover&&points.length<6&&!points.some(point=>point.x===hover.x);
+  const candidate=canExtend?[...points,hover]:points;
+  if(candidate.length>=2){
+    try{
+      const xs=candidate.map(point=>point.x);
+      const d=functionPath(interpolationPolynomial(candidate),metrics,{lo:Math.min(...xs),hi:Math.max(...xs)});
+      group.append(svg('path',{d,fill:'none',stroke:color,opacity:.48,'stroke-width':2,'vector-effect':'non-scaling-stroke'}));
+    }catch{}
+  }
+  for(const point of points)group.append(svg('circle',{cx:x(point.x),cy:y(point.y),r:5,fill:color,stroke:'white','stroke-width':1.4}));
+  if(canExtend)group.append(svg('circle',{cx:x(hover.x),cy:y(hover.y),r:4,fill:'white',stroke:color,'stroke-width':1.4,opacity:.75}));
+}
+function updateInterpolationStatus(){
+  if(!interpolationDraft)return;
+  const n=interpolationDraft.points.length;
+  $('status').textContent=n===6?'Sis punts seleccionats. Prem Fet o clica fora de la gràfica.':
+    n===0?'Clica el primer punt de la interpolació.':`${n}/6 punts. Clica per afegir-ne un o prem Fet.`;
+}
+function finishGraphInterpolation(){
+  if(!interpolationDraft)return;
+  const {item,points,added,color}=interpolationDraft;
+  interpolationDraft=null;$('finishGraphInterpolation').hidden=true;$('status').textContent='';
+  if(!current().items.includes(item))return;
+  if(added.length||points.length>=2){
+    const before=snapshot();item.points.push(...added);
+    if(points.length>=2){
+      const interpolation=points.map(({x,y})=>({x,y}));
+      item.functions.push({expression:interpolationLabel(interpolation),interpolation,color});
+    }
+    commit(before);
+  }
+  refreshGraphPicture(item);requestPaint();
+}
+function startGraphInterpolation(item){
+  finishGraphInterpolation();
+  graphPointTarget=null;
+  interpolationDraft={item,points:[],added:[],hover:null,color:nextGraphCurveColor(item)};
+  $('finishGraphInterpolation').hidden=false;
+  refreshGraphPicture(item);updateInterpolationStatus();
+}
+function addInterpolationPoint(event){
+  const draft=interpolationDraft;
+  if(draft.points.length>=6)return;
+  const point=interpolationAtCursor(draft.item,event.clientX,event.clientY);
+  if(!point)return;
+  if(draft.points.some(existing=>existing.x===point.x)){
+    $('status').textContent='Tria una coordenada x diferent de les que ja has marcat.';
+    return;
+  }
+  if(draft.points.length){
+    try{interpolationDifferences([...draft.points,point]);}
+    catch(error){$('status').textContent=error.message;return;}
+  }
+  if(!draft.item.points.includes(point)&&!draft.added.includes(point))draft.added.push(point);
+  draft.points.push(point);draft.hover=null;
+  paintInterpolationPreview(draft.item);updateInterpolationStatus();
+}
+document.addEventListener('pointerdown',event=>{
+  if(!interpolationDraft||event.button!==0||event.target.closest('#finishGraphInterpolation'))return;
+  if(event.target.closest('.card')?.dataset.id!==interpolationDraft.item.id){
+    finishGraphInterpolation();return;
+  }
+  event.preventDefault();event.stopPropagation();addInterpolationPoint(event);
+},true);
+window.addEventListener('pointermove',event=>{
+  if(!interpolationDraft)return;
+  const draft=interpolationDraft;
+  draft.hover=interpolationAtCursor(draft.item,event.clientX,event.clientY);
+  paintInterpolationPreview(draft.item);
+});
+document.addEventListener('keydown',event=>{
+  if(interpolationDraft&&event.key==='Escape')finishGraphInterpolation();
+},true);
+function graphExplicitCurves(item){
+  return item.functions.flatMap((curve,index)=>{
+    const {expression,color,domain,interpolation}=curveDetails(curve,index);
+    try{
+      const compiled=interpolation?{calculate:interpolationPolynomial(interpolation)}:compileGraphExpression(expression);
+      if(compiled.implicit)return [];
+      const intervals=parseGraphDomain(domain);
+      return [{color,index,intervals,value:x=>intervals.some(({lo,hi,loClosed,hiClosed})=>
+        (x>lo||x===lo&&loClosed)&&(x<hi||x===hi&&hiClosed))?compiled.calculate(x):NaN}];
+    }catch{return [];}
+  });
+}
+function graphIntersections(curves,metrics){
+  const {xMin,xMax,xSpan,ySpan}=metrics,points=[];
+  const tolerance=Math.max(ySpan*1e-8,1e-12);
+  for(let i=0;i<curves.length;i++)for(let j=i+1;j<curves.length;j++){
+    const a=curves[i],b=curves[j],difference=x=>a.value(x)-b.value(x);
+    for(const first of a.intervals)for(const second of b.intervals){
+      const left=Math.max(xMin,first.lo,second.lo),right=Math.min(xMax,first.hi,second.hi);
+      if(left>right)continue;
+      const add=x=>{
+        const y=a.value(x);
+        if(Number.isFinite(y)&&Math.abs(difference(x))<tolerance&&!points.some(p=>
+          Math.abs(p.x-x)<xSpan/1500&&Math.abs(p.y-y)<ySpan/1500))points.push({x,y});
+      };
+      if(left===right){add(left);continue;}
+      const count=Math.max(16,Math.ceil(480*(right-left)/xSpan));
+      const samples=Array.from({length:count+1},(_,k)=>{
+        const x=k===count?right:left+(right-left)*k/count;
+        return {x,d:difference(x)};
+      });
+      if(samples.every(({d})=>!Number.isFinite(d)||Math.abs(d)<tolerance))continue;
+      for(let k=0;k<samples.length;k++){
+        const current=samples[k],previous=samples[k-1],next=samples[k+1];
+        if(Math.abs(current.d)<tolerance)add(current.x);
+        if(previous&&Number.isFinite(previous.d)&&Number.isFinite(current.d)&&Math.sign(previous.d)!==Math.sign(current.d)){
+          let lo=previous.x,hi=current.x,dLo=previous.d;
+          for(let step=0;step<40;step++){
+            const mid=(lo+hi)/2,d=difference(mid);
+            if(Math.sign(d)===Math.sign(dLo)){lo=mid;dLo=d;}else hi=mid;
+          }
+          add((lo+hi)/2);
+        }else if(previous&&next&&Math.abs(current.d)<Math.min(Math.abs(previous.d),Math.abs(next.d))){
+          let lo=previous.x,hi=next.x;
+          for(let step=0;step<36;step++){
+            const u=(2*lo+hi)/3,v=(lo+2*hi)/3;
+            if(Math.abs(difference(u))<Math.abs(difference(v)))hi=v;else lo=u;
+          }
+          add((lo+hi)/2);
+        }
+      }
+    }
+  }
+  return points;
+}
+function graphAnalysisOverlay(item,metrics){
+  const group=svg('g',{'pointer-events':'none'}),state=graphAnalysis.get(item);
+  if(!state)return group;
+  const {x,y,xMin,xMax,yMin,yMax}=metrics,curves=graphExplicitCurves(item);
+  const number=value=>Number(value.toPrecision(5)).toLocaleString('ca',{maximumSignificantDigits:5});
+  const mark=(px,py,color,probe=false)=>{
+    if(!Number.isFinite(py)||px<xMin||px>xMax||py<yMin||py>yMax)return;
+    const cx=x(px),cy=y(py),label='('+number(px)+'; '+number(py)+')';
+    const dot=svg('circle',{cx,cy,r:probe?5:3.8,fill:color,stroke:'white','stroke-width':1.4});
+    if(probe){
+      const horizontal=line(x(Math.max(xMin,Math.min(xMax,0))),cy,cx,cy,color);
+      const vertical=line(cx,y(Math.max(yMin,Math.min(yMax,0))),cx,cy,color);
+      for(const guide of [horizontal,vertical])guide.setAttribute('stroke-dasharray','4 3');
+      group.append(horizontal,vertical);
+      dot.setAttribute('data-graph-probe','');dot.setAttribute('pointer-events','all');
+      dot.style.cursor='ew-resize';
+      group.append(svg('circle',{cx,cy,r:11,fill:'transparent','pointer-events':'all','data-graph-probe':''}));
+    }
+    const labelOnLeft=cx>metrics.margin+metrics.side*.66;
+    const text=svg('text',{x:cx+(labelOnLeft?-7:7),y:cy+(cy<metrics.margin+16?15:-8),
+      'text-anchor':labelOnLeft?'end':'start','font-size':11,fill:color,stroke:'white','stroke-width':3,'paint-order':'stroke'});
+    text.textContent=label;group.append(dot,text);
+  };
+  if(state.intersections)for(const point of graphIntersections(curves,metrics))mark(point.x,point.y,'#9b2867');
+  if(state.probe){
+    const curve=curves.find(entry=>entry.index===state.probe.index);
+    if(curve)mark(state.probe.x,curve.value(state.probe.x),curve.color,true);
+  }
+  return group;
+}
+function graphUnder(target){
+  const item=insertionRailMode?null:selectedGraph();
+  return item&&target.closest('.card')?.dataset.id===item.id?item:null;
+}
+function refreshGraphPicture(item){
+  nodes.get(item.id)?.querySelector('.card-body')?.replaceChildren(graphSVG(item));
+}
+function graphPlotRect(item){
+  const box=nodes.get(item.id)?.querySelector('.card-body > svg')?.getBoundingClientRect();
+  if(!box?.width||!box.height)return null;
+  const {margin,side,width,height}=graphMetrics(item);
+  return {left:box.left+box.width*margin/width,top:box.top+box.height*margin/height,
+    width:box.width*side/width,height:box.height*side/height};
+}
+function navigateGraph(item,from,to,factor,record){
+  const plot=graphPlotRect(item);
+  if(!plot)return;
+  const bounds=graphBounds(item),w=bounds.xMax-bounds.xMin,h=bounds.yMax-bounds.yMin;
+  factor=clamp(factor,Math.min(1,1e-8/Math.min(w,h)),Math.max(1,1e10/Math.max(w,h)));
+  const xMin=bounds.xMin+w*((from.x-plot.left)-factor*(to.x-plot.left))/plot.width;
+  const yMax=bounds.yMax-h*((from.y-plot.top)-factor*(to.y-plot.top))/plot.height;
+  const next={xMin,xMax:xMin+w*factor,yMin:yMax-h*factor,yMax};
+  if(!Object.values(next).every(Number.isFinite)||next.xMin>=next.xMax||next.yMin>=next.yMax)return;
+  const before=record?snapshot():null;
+  Object.assign(item,next);refreshGraphPicture(item);
+  if(before){commit(before);return before;}
+  scheduleSave();
 }
 function selectedGraph(){
   if(tool!=='select'||boardReplay||textDraft)return null;
@@ -1756,9 +2021,38 @@ for(const [icon,label,mode] of [['Funció','Insereix una funció o una relació'
   ['Trossos','Insereix una funció a trossos','piecewise'],['Interpolació','Interpola els punts de la gràfica','interpolation']]){
   control($('graphTools'),icon,label,()=>{
     const item=selectedGraph();
-    if(item)openGraphEditor(item,mode);
+    if(item){if(mode==='interpolation')startGraphInterpolation(item);else openGraphEditor(item,mode);}
   });
 }
+for(const [name,title] of [['Interseccions','Mostra o amaga les interseccions'],['Punt mòbil','Mostra o amaga el punt mòbil']]){
+  control($('graphTools'),name,title,()=>{
+    const item=selectedGraph();
+    if(!item)return;
+    const state=graphAnalysis.get(item)??{};
+    const curves=graphExplicitCurves(item),metrics=graphMetrics(item);
+    if(name==='Interseccions'){
+      if(curves.length<2)return paintNotice('Afegeix dues funcions de x per trobar-ne les interseccions.');
+      state.intersections=!state.intersections;
+      if(state.intersections&&!graphIntersections(curves,metrics).some(p=>p.y>=metrics.yMin&&p.y<=metrics.yMax))
+        paintNotice('No s’han trobat interseccions a la vista actual.');
+    }else{
+      if(state.probe)state.probe=null;
+      else{
+        const {xMin,xSpan,yMin,yMax}=metrics;
+        for(let i=0;i<=100&&!state.probe;i++){
+          const offset=Math.ceil(i/2)*(i%2?-1:1);
+          const x=xMin+xSpan*(.5+offset/100);
+          const curve=curves.find(entry=>{const y=entry.value(x);return y>=yMin&&y<=yMax;});
+          if(curve)state.probe={index:curve.index,x};
+        }
+        if(!state.probe)return paintNotice('Afegeix una funció de x visible a la gràfica.');
+      }
+    }
+    graphAnalysis.set(item,state);refreshGraphPicture(item);
+  });
+}
+const finishInterpolationButton=control($('graphTools'),'Fet','Acaba la interpolació',finishGraphInterpolation);
+finishInterpolationButton.id='finishGraphInterpolation';finishInterpolationButton.hidden=true;
 let editingGraph = null;
 let editingCurveIndex = -1;
 let graphPointTarget = null;
@@ -1825,7 +2119,7 @@ function openGraphEditor(item,mode,index=-1) {
   if(curve)mode='function';
   $('graphEntry').dataset.mode=mode;
   $('graphEntry').removeAttribute('data-domain-focus');
-  $('graphTitle').textContent={point:index<0?'Insereix un punt':'Edita el punt',function:'Insereix una funció o una relació',piecewise:'Insereix una funció a trossos',interpolation:'Interpolació per punts',settings:'Opcions de la gràfica'}[mode];
+  $('graphTitle').textContent={point:index<0?'Insereix un punt':'Edita el punt',function:'Insereix una funció o una relació',piecewise:'Insereix una funció a trossos',settings:'Opcions de la gràfica'}[mode];
   if(curve)$('graphTitle').textContent=curve.interpolation?'Edita el domini de la interpolació':'Edita la funció o el tros';
   $('graphExpression').value=curve?.expression??'';
   $('graphExpression').readOnly=Boolean(curve?.interpolation);
@@ -1855,15 +2149,7 @@ function openGraphEditor(item,mode,index=-1) {
   if (!$('graphDialog').open) $('graphDialog').showModal();
   keyboardField=mode==='point'?$('pointX'):mode==='piecewise'?$('graphPieces').querySelector('input'):$('graphExpression');
   $('saveGraph').disabled=false;
-  if(mode==='interpolation'){
-    const summary=$('interpolationSummary');
-    summary.textContent='';
-    try{
-      interpolationPolynomial(item.points);
-      const n=item.points.length;
-      summary.textContent=`S’utilitzaran els ${n} punts de la gràfica per dibuixar un polinomi de grau com a màxim ${n-1}.`;
-    }catch(error){graphMessage(error.message);$('saveGraph').disabled=true;}
-  }else if(mode!=='settings')(curve?.interpolation?$('graphDomain'):keyboardField).focus();
+  if(mode!=='settings')(curve?.interpolation?$('graphDomain'):keyboardField).focus();
 }
 for (const id of ['pointX','pointY','graphExpression']) $(id).onfocus=()=>{keyboardField=$(id);};
 $('mathKeys').addEventListener('pointerdown',event=>event.preventDefault());
@@ -1918,11 +2204,6 @@ $('saveGraph').onclick=()=>{
         else item.functions.push(...pieces);
       });
     }catch(error){graphMessage(error.message);}
-  } else if(mode==='interpolation'){
-    const interpolation=item.points.map(({x,y})=>({x,y}));
-    try{interpolationPolynomial(interpolation);}catch(error){return graphMessage(error.message);}
-    const expression=`Interpolació per ${interpolation.length} punts`;
-    updateGraph(()=>item.functions.push({expression,interpolation,color:nextGraphCurveColor(item)}));
   } else {
     const bounds=readGraphRange();
     if(!Object.values(bounds).every(Number.isFinite))return graphMessage('Omple els quatre límits amb nombres.');
@@ -2896,7 +3177,8 @@ function cancelHold() {if(hold)clearTimeout(hold.timer);hold=null;}
 function showContext(x,y,curve=false) {
   insertion=toWorld(x,y);
   const menu=$('context');menu.hidden=false;
-  for(const button of menu.querySelectorAll('button'))button.hidden=button.id.startsWith('graphCurve')!==curve;
+  $('graphCurveTools').hidden=!curve;
+  for(const button of menu.querySelectorAll(':scope > button'))button.hidden=curve;
   menu.style.left=clamp(x,5,Math.max(5,innerWidth-menu.offsetWidth-5))+'px';
   menu.style.top=clamp(y,$('header').offsetHeight+3,Math.max($('header').offsetHeight+3,innerHeight-menu.offsetHeight-5))+'px';
 }
@@ -2913,22 +3195,7 @@ board.addEventListener('contextmenu',event=>{
   if(graph){
     const index=Number(curve.dataset.curve),original=graph.functions[index];
     if(original===undefined)return;
-    const details=curveDetails(original,index);
-    showContext(event.clientX,event.clientY,true);
-    $('graphCurveEdit').onclick=()=>{
-      closeContext();openGraphEditor(graph,'editCurve',index);
-    };
-    $('graphCurveDelete').onclick=()=>{
-      const before=snapshot();graph.functions.splice(index,1);closeContext();renderCards();commit(before);requestPaint();
-    };
-    $('graphCurveColor').onclick=()=>{
-      closeContext();
-      showObjectColorEditor(/^#[\da-f]{6}$/i.test(details.color)?details.color:'#7043a8',color=>{
-        const before=snapshot();
-        graph.functions[index]={...details,color};
-        noteUsedColor(color);renderCards();commit(before);requestPaint();
-      });
-    };
+    openGraphCurveTools(graph,index,event.clientX,event.clientY);
     return;
   }
   insertion=toWorld(event.clientX,event.clientY);closeContext();openExercises();
@@ -2985,7 +3252,8 @@ board.addEventListener('pointerdown',event=>{
   const {clientX:x,clientY:y,pointerId:id}=event;
   const activePointer=action&&pointers.get(action.id);
   if(activePointer&&(event.pointerType!=='touch'||activePointer.type!=='touch'||hasGestureProgress()))return;
-  pointers.set(id,{x,y,type:event.pointerType});
+  const localGraph=event.pointerType==='touch'||event.target.closest('[data-graph-probe]')?graphUnder(event.target):null;
+  pointers.set(id,{x,y,type:event.pointerType,graph:localGraph});
   if(pointers.size===3&&[...pointers.values()].every(point=>point.type==='touch')){
     cancelHold();finishAction(true);pinch=null;
     startPalmErase(event,new Set(pointers.keys()));return;
@@ -2994,7 +3262,8 @@ board.addEventListener('pointerdown',event=>{
     cancelHold();
     const pair=midpoint();
     const origins=[...pointers.values()].map(point=>({x:point.x,y:point.y}));
-    pinch={...pair,distance:Math.max(1,pair.distance),zoom:current().camera.zoom,scaling:false,origins};
+    const graph=localGraph&&[...pointers.values()].every(point=>point.graph===localGraph)?localGraph:null;
+    pinch={...pair,distance:Math.max(1,pair.distance),zoom:current().camera.zoom,scaling:false,origins,graph};
     capturePointer(event);return;
   }
   if(pointers.size>2)return;
@@ -3008,21 +3277,22 @@ board.addEventListener('pointerdown',event=>{
   const item=current().items.find(entry=>entry.id===card?.dataset.id);
   if(!insertionRailMode&&tool==='select' && item?.kind==='graph' && clickGraphPoint(event,item,card)){cancelHold();return;}
   const start=toWorld(x,y);
-  if(insertionRailMode){
+  if(localGraph&&event.target.closest('[data-graph-probe]')){
+    cancelHold();event.preventDefault();
+    action={id,type:'graphProbe',item:localGraph};
+  }else if(insertionRailMode){
     event.preventDefault();
     action={id,type:'insertSized',kind:insertionRailMode,mode:'rectangle',start,end:start};
   }else if(tool==='select'){
-    const grip=event.target.closest('.resize')?.dataset.resize;
-    const resizing=Boolean(grip);
-    const hit=resizing?{item}:selectAtPoint(start,item);
+    const hit=selectAtPoint(start,item);
     if(hit.stroke||shapeSelection.includes(hit.item)){
       if(hit.stroke&&!brushSelection.includes(hit.stroke))setBoardSelection([hit.stroke]);
       startSelectionMove(event,start);
-    }else if(hit.item?.groupLocked&&!resizing&&hit.item.id!==selected){
+    }else if(hit.item?.groupLocked&&hit.item.id!==selected){
       action={id,type:'area',mode:selectionMode,start,end:start,path:[start],tapItem:hit.item};
     }else if(hit.item){
       setSelected(hit.item.id);
-      action={id,type:resizing?'resize':'move',item:hit.item,grip,start,x:hit.item.x,y:hit.item.y,w:hit.item.w,h:hit.item.h};
+      action={id,type:'move',item:hit.item,start,x:hit.item.x,y:hit.item.y};
     }else{
       setBoardSelection();
       action={id,type:'area',mode:selectionMode,start,end:start,path:[start]};
@@ -3064,17 +3334,32 @@ window.addEventListener('pointermove',event=>{
       pinch.origins=null;
     }else if(travel.some(distance=>distance>=18)){
       pinch=null;
-    }
+    }else if(pinch.graph)return;
   }
   if(pinch&&!pinch.origins&&pointers.size>=2){
     const pair=midpoint(),ratio=pair.distance/pinch.distance;
     if(Math.abs(ratio-1)>.045)pinch.scaling=true;
-    zoomAt(pinch.scaling?pinch.zoom*ratio:current().camera.zoom,pinch.x,pinch.y,pair.x,pair.y);
+    if(pinch.graph){
+      const distance=Math.max(1,pair.distance);
+      const factor=pinch.scaling?(pinch.lastDistance??pinch.distance)/distance:1;
+      const before=navigateGraph(pinch.graph,pinch,pair,factor,!pinch.recorded);
+      pinch.recorded||=Boolean(before);
+      if(pinch.scaling)pinch.lastDistance=distance;
+    }else zoomAt(pinch.scaling?pinch.zoom*ratio:current().camera.zoom,pinch.x,pinch.y,pair.x,pair.y);
     pinch.x=pair.x;pinch.y=pair.y;return;
   }
   if(action?.id!==id)return;
   const canvasPoint=toWorld(x,y);
-  if(action.type==='pan'){
+  if(action.type==='graphProbe'){
+    const item=action.item,plot=graphPlotRect(item),probe=graphAnalysis.get(item)?.probe;
+    if(!plot||!probe)return;
+    const {xMin,xMax,yMin,yMax}=graphBounds(item);
+    const xValue=xMin+clamp((x-plot.left)/plot.width,0,1)*(xMax-xMin);
+    const curve=graphExplicitCurves(item).find(entry=>entry.index===probe.index);
+    const value=curve?.value(xValue);
+    if(value>=yMin&&value<=yMax){probe.x=xValue;refreshGraphPicture(item);}
+    return;
+  }else if(action.type==='pan'){
     action.moved||=Math.hypot(x-action.x,y-action.y)>3;
     current().camera.x=action.cameraX+x-action.x;current().camera.y=action.cameraY+y-action.y;
   }else if(action.type==='fill'){
@@ -3094,7 +3379,7 @@ window.addEventListener('pointermove',event=>{
   }else if(action.type==='lineEdit'){
     adjustLine(action,canvasPoint);
   }else if(action.type==='selectionResize'){
-    updateSelectionResize(action,canvasPoint);
+    updateSelectionResize(action,canvasPoint,event.shiftKey);
   }else if(action.type==='selectionMove'){
     const dx=canvasPoint.x-action.start.x,dy=canvasPoint.y-action.start.y;
     if(!action.before&&Math.hypot(dx,dy)*current().camera.zoom<3)return;
@@ -3105,10 +3390,7 @@ window.addEventListener('pointermove',event=>{
     if(!action.before && Math.hypot(dx,dy)*current().camera.zoom<3)return;
     action.before??=snapshot();
     const {item}=action;
-    if(action.type==='move'){item.x=action.x+dx;item.y=action.y+dy;}
-    else {
-      resizeItemFromHandle(action,dx,dy,item.kind==='shape'?.0001:32/current().camera.zoom);
-    }
+    item.x=action.x+dx;item.y=action.y+dy;
     positionCard(item);
   }
   requestPaint();
@@ -3178,11 +3460,24 @@ window.addEventListener('blur',()=>{
   pointers.clear();
   if(pinch){pinch=null;scheduleSave();}
 });
+let graphWheel=null;
 board.addEventListener('wheel',event=>{
   const scroller=event.target.closest('.text-scrollable');
   if(scroller&&scroller.scrollHeight>scroller.clientHeight&&!event.ctrlKey&&!event.metaKey)return;
   event.preventDefault();
   const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
+  const graph=graphUnder(event.target);
+  if(graph){
+    if(action)return;
+    const from={x:event.clientX,y:event.clientY},zoom=event.ctrlKey||event.metaKey;
+    const to=zoom?from:{x:from.x-(event.deltaX||(event.shiftKey?event.deltaY:0))*unit,
+      y:from.y-(event.shiftKey?0:event.deltaY)*unit};
+    const time=performance.now();
+    const previous=graphWheel?.graph===graph&&time-graphWheel.time<280&&historyFor().undo.at(-1)===graphWheel.before?graphWheel.before:null;
+    const before=navigateGraph(graph,from,to,zoom?Math.exp(clamp(event.deltaY*unit/270,-2,2)):1,!previous);
+    graphWheel={graph,time,before:before??previous};
+    return;
+  }
   if(event.ctrlKey || event.metaKey)zoomAt(current().camera.zoom*Math.exp(-event.deltaY*unit/270),event.clientX,event.clientY);
   else {
     current().camera.x-=event.deltaX*unit;current().camera.y-=event.deltaY*unit;requestPaint();
@@ -3771,7 +4066,19 @@ function bindPaletteHold(button,choose,edit){
   };
 }
 
+let curveWidthEditor=null;
+$('widthDialog').addEventListener('close',()=>{curveWidthEditor=null;});
 function renderWidthPreview(width){
+  if(curveWidthEditor){
+    const {color,strokeMode}=curveWidthEditor.details();
+    const preview=$('widthPreviewStroke');
+    preview.setAttribute('stroke-width',width);
+    preview.setAttribute('stroke',/^#[\da-f]{6}$/i.test(color)?color:'#7043a8');
+    preview.setAttribute('opacity','1');
+    if(strokeMode)preview.setAttribute('stroke-dasharray',dashLengths(width,strokeMode-1).join(' '));
+    else preview.removeAttribute('stroke-dasharray');
+    return;
+  }
   const preview=$('widthPreviewStroke');
   preview.setAttribute('stroke-width',String(width));
   preview.setAttribute('stroke',tool==='eraser'?'#607570':rainbowColor?'url(#widthPreviewRainbow)':$('inkColor').value);
@@ -3781,7 +4088,7 @@ function renderWidthPreview(width){
 }
 
 function showWidthEditor(index){
-  editingWidth=index;
+  curveWidthEditor=null;editingWidth=index;
   $('widthSlider').value=String(activePalette().widths[index]);
   renderWidthPreview(activePalette().widths[index]);
   $('widthDialog').showModal();
@@ -3804,7 +4111,12 @@ function applySelectedWidth(width){
 }
 function setEditorWidth(amount){
   if(!Number.isFinite(amount)||amount<.1||amount>48)return;
-  const width=Math.round(amount*1000)/1000,palette=activePalette();
+  const width=Math.round(amount*1000)/1000;
+  if(curveWidthEditor){
+    curveWidthEditor.apply(width);
+    $('widthSlider').value=String(width);renderWidthPreview(width);return;
+  }
+  const palette=activePalette();
   if(tool==='select')applySelectedWidth(width);
   else{
     palette.widths[editingWidth]=width;palette.widthSlot=editingWidth;
@@ -4117,6 +4429,105 @@ $('lineStyle').onclick=()=>{lineMode=(lineMode+1)%4;
   if(tool==='select')changeSelectedInk(stroke=>{stroke.dashed=mode>0;stroke.dashLevel=Math.max(0,mode-1);if(stroke.kind==='shape')stroke.outlineStyle=mode?'dashed':'solid';});
   syncPalette();};
 
+const curveStrokeModes=['Contínua','Puntejada','Discontínua curta','Discontínua llarga'];
+const curvePaletteStore='pissarra-estil-corbes-v1';
+const savedCurvePalette=readStore(curvePaletteStore,{})??{};
+const curveWidthPresets=[1,2.3,4].map((width,i)=>{
+  const saved=savedCurvePalette.widths?.[i];
+  return Number.isFinite(saved)&&saved>=.1&&saved<=48?saved:width;
+});
+const curveColorPresets=defaultColors.map((color,i)=>/^#[\da-f]{6}$/i.test(savedCurvePalette.colors?.[i])?savedCurvePalette.colors[i]:color);
+function saveCurvePalette(){
+  saveStore(curvePaletteStore,{widths:curveWidthPresets,colors:curveColorPresets});
+}
+function curveToolIcon(controls,label,markup){
+  const button=document.createElement('button');
+  button.type='button';button.className='icon-button';
+  button.title=label;button.setAttribute('aria-label',label);
+  button.innerHTML=markup;controls.append(button);
+  return button;
+}
+function paintCurveLineIcon(button,mode){
+  const path=button.querySelector('path');
+  if(mode)path.setAttribute('stroke-dasharray',dashLengths(1.7,mode-1).join(' '));
+  else path.removeAttribute('stroke-dasharray');
+}
+function openGraphCurveTools(graph,index,x,y){
+  const controls=$('graphCurvePalette'),choices=$('graphCurveLineChoices');
+  controls.replaceChildren();choices.replaceChildren();choices.hidden=true;
+  const details=()=>curveDetails(graph.functions[index],index);
+  const change=style=>{
+    if(!current().items.includes(graph)||graph.functions[index]===undefined)return;
+    const before=snapshot();
+    graph.functions[index]={...details(),...style};
+    refreshGraphPicture(graph);commit(before);sync();
+  };
+  const dot='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
+  const stroke='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  const widths=curveWidthPresets.map((_,slot)=>{
+    const button=curveToolIcon(controls,'Gruix',dot);
+    bindPaletteHold(button,()=>change({strokeWidth:curveWidthPresets[slot]}),()=>{
+      curveWidthEditor={details,apply:width=>{
+        curveWidthPresets[slot]=width;saveCurvePalette();change({strokeWidth:width});
+      }};
+      $('widthSlider').value=String(curveWidthPresets[slot]);
+      renderWidthPreview(curveWidthPresets[slot]);$('widthDialog').showModal();
+    });
+    return button;
+  });
+  const lineButton=curveToolIcon(controls,'Tipus de línia',stroke);
+  bindPaletteHold(lineButton,()=>{change({strokeMode:((details().strokeMode??0)+1)%4});},()=>{
+    choices.hidden=!choices.hidden;
+    showContext(x,y,true);
+  });
+  const lineChoices=curveStrokeModes.map((label,mode)=>{
+    const button=curveToolIcon(choices,label,stroke);
+    paintCurveLineIcon(button,mode);
+    button.onclick=()=>{change({strokeMode:mode});choices.hidden=true;showContext(x,y,true);};
+    return button;
+  });
+  const setColor=color=>{noteUsedColor(color);change({color});};
+  const colors=curveColorPresets.map((_,slot)=>{
+    const button=curveToolIcon(controls,'Color','<span class="curve-swatch"></span>');
+    bindPaletteHold(button,()=>setColor(curveColorPresets[slot]),()=>{
+      showObjectColorEditor(curveColorPresets[slot],color=>{
+        curveColorPresets[slot]=color;saveCurvePalette();setColor(color);
+      });
+    });
+    return button;
+  });
+  const rgb=curveToolIcon(controls,'Selector de colors','<span aria-hidden="true">RGB</span>');
+  rgb.onclick=()=>{
+    const {color}=details();
+    showObjectColorEditor(/^#[\da-f]{6}$/i.test(color)?color:'#7043a8',setColor);
+  };
+  function sync(){
+    const {strokeWidth=2.3,strokeMode=0,color}=details();
+    widths.forEach((button,slot)=>{
+      const width=curveWidthPresets[slot];
+      button.querySelector('circle').setAttribute('r',Math.min(8,.9+Math.sqrt(width)*1.55));
+      button.title='Gruix '+String(width).replace('.',',')+' · Mantén premut per personalitzar';
+      button.setAttribute('aria-label',button.title);
+      button.setAttribute('aria-pressed',String(width===strokeWidth));
+    });
+    colors.forEach((button,slot)=>{
+      const value=curveColorPresets[slot];
+      button.firstElementChild.style.setProperty('--swatch',value);
+      button.title='Color '+value+' · Mantén premut per personalitzar';
+      button.setAttribute('aria-label',button.title);
+      button.setAttribute('aria-pressed',String(value===color));
+    });
+    paintCurveLineIcon(lineButton,strokeMode);
+    lineButton.title=curveStrokeModes[strokeMode]+' · Clica per alternar o mantén premut per triar';
+    lineButton.setAttribute('aria-label',lineButton.title);
+    lineChoices.forEach((button,mode)=>button.setAttribute('aria-pressed',String(mode===strokeMode)));
+  }
+  $('graphCurveEdit').onclick=()=>{closeContext();openGraphEditor(graph,'editCurve',index);};
+  $('graphCurveDelete').onclick=()=>{
+    const before=snapshot();graph.functions.splice(index,1);closeContext();refreshGraphPicture(graph);commit(before);requestPaint();
+  };
+  sync();showContext(x,y,true);
+}
 function refreshDashButton(button,level,label){
   button.dataset.dashLevel=String(level);
   button.title=label+' · '+['Puntejada','Curta','Llarga'][level]+' · Torna a clicar per alternar';
@@ -4428,31 +4839,6 @@ $('placeFile').onclick=()=>{
 };
 updateFileDialog();
 
-function createResizeHandle(direction){
-  const handle=document.createElement('span');
-  handle.className='resize';handle.dataset.resize=direction;
-  handle.title='Arrossega per canviar la mida';return handle;
-}
-function resizeItemFromHandle(action,dx,dy,minimum){
-  const {item,w,h,x,y,grip}=action;
-  const horizontal=grip.includes('w')?-1:grip.includes('e')?1:0;
-  const vertical=grip.includes('n')?-1:grip.includes('s')?1:0;
-  if(item.kind==='graph'||item.kind==='image'||['square','circle'].includes(item.shape)){
-    const factors=[];
-    if(horizontal)factors.push(1+horizontal*dx/w);
-    if(vertical)factors.push(1+vertical*dy/h);
-    const factor=Math.max(minimum/Math.min(w,h),factors.reduce((sum,value)=>sum+value,0)/factors.length);
-    item.w=w*factor;item.h=h*factor;
-    item.x=x+(horizontal<0?w-item.w:horizontal===0?(w-item.w)/2:0);
-    item.y=y+(vertical<0?h-item.h:vertical===0?(h-item.h)/2:0);
-    return;
-  }
-  item.w=horizontal?Math.max(minimum,w+horizontal*dx):w;
-  item.h=vertical?Math.max(minimum,h+vertical*dy):h;
-  item.x=x+(horizontal<0?w-item.w:0);
-  item.y=y+(vertical<0?h-item.h:0);
-}
-
 $('resetBoard').onclick=()=>{
   if(!confirm('Vols esborrar totes les pissarres i tornar a una de sola en blanc?'))return;
   finishAction(true);cancelHold();finishLengthEdit();
@@ -4699,7 +5085,7 @@ function transformSelection({items,strokes},cx,cy,sx,sy){
     positionCard(item);
   }
 }
-function updateSelectionResize(resize,point){
+function updateSelectionResize(resize,point,keepProportions){
   const {start,grip,bounds}=resize,zoom=current().camera.zoom;
   const dx=point.x-start.x,dy=point.y-start.y;
   if(!resize.before&&Math.hypot(dx,dy)*zoom<2)return;
@@ -4710,7 +5096,7 @@ function updateSelectionResize(resize,point){
   const vertical=grip.includes('n')?-1:grip.includes('s')?1:0;
   const x=horizontal*width,y=vertical*height;
   let sx=Math.max(.02,1+horizontal*dx/width),sy=Math.max(.02,1+vertical*dy/height);
-  if(horizontal&&vertical)sx=sy=Math.max(.02,1+(dx*x+dy*y)/(x*x+y*y));
+  if(horizontal&&vertical&&(!resize.freeCorners||keepProportions))sx=sy=Math.max(.02,1+(dx*x+dy*y)/(x*x+y*y));
   transformSelection(resize,horizontal<0?right:left,vertical<0?bottom:top,sx,sy);
 }
 $('selectionFrame').onpointerdown=event=>{
@@ -4720,7 +5106,8 @@ $('selectionFrame').onpointerdown=event=>{
   pointers.set(id,{x,y,type:event.pointerType});
   if(grip){
     const items=currentSelectionItems();
-    action={id,type:'selectionResize',start,grip,bounds:selectionBounds(items),...selectionResizeState(items)};
+    const freeCorners=!brushSelection.length&&items.every(item=>item.kind==='shape');
+    action={id,type:'selectionResize',start,grip,freeCorners,bounds:selectionBounds(items),...selectionResizeState(items)};
   }else startSelectionMove(event,start);
   capturePointer(event);
 };
