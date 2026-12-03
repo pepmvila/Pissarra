@@ -81,10 +81,23 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 @media(max-width:600px){#status{bottom:61px}.toolbar button{min-height:38px}.toolbar,.tabs{scrollbar-width:thin}}
 
 #graphEntry:not([data-mode=point]) .point-entry,#graphEntry:not([data-mode=function]) .function-entry,
-#graphEntry:not([data-mode=settings]) .settings-entry,#graphEntry[data-mode=settings] #mathKeys,
-#graphEntry[data-mode=point] [data-kind=function]{display:none}
-.math-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:4px;margin-top:12px}
-.math-keys button{font-size:1.06rem;padding:3px 5px}
+#graphEntry:not([data-mode=piecewise]) .piecewise-entry,
+#graphEntry:not([data-mode=settings]) .settings-entry,
+#graphEntry:not([data-mode=interpolation]) .interpolation-entry,
+#graphEntry:is([data-mode=settings],[data-mode=interpolation]) #mathKeys,
+#graphEntry[data-mode=point] [data-kind=function]{visibility:hidden}
+.math-keys{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.math-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1 1 168px;max-width:245px}
+.math-keypad button{font-size:1.04rem;padding:3px 4px;min-width:0}
+.math-keypad [data-key-role=number]{background:#f8fbfc;font-weight:650}
+.math-keypad [data-key-role=operator]{background:#e8f4f6;color:#105875}
+.math-keypad [data-key-role=edit]{background:#eef1f4}
+#graphEntry[data-mode=point] .math-keypad.scientific,
+#graphEntry:not([data-domain-focus]) .math-keypad.domain,
+#graphEntry[data-domain-focus] .math-keypad.scientific{display:none}
+.graph-piece{display:flex;flex-wrap:wrap;align-items:end;gap:6px;margin-block:6px}
+.graph-piece label{display:grid;flex:1 1 125px;min-width:0}
+.graph-piece input{width:100%;min-width:0}
 #tableCells{display:grid;gap:4px;overflow:auto}
 #tableCells input{min-width:0}
 .graph-entry-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px}
@@ -212,7 +225,25 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #board[data-tool=select] .card.shape .resize,#board[data-tool=select] .card.shape .card-controls{pointer-events:auto}
 .card.shape svg{overflow:visible}
 .card.shape.selected:has([data-outline]){outline:none}
+#lineAngleGuide{fill:none;stroke:#086987;stroke-width:1.6;pointer-events:none}
+#lineAngleBase{stroke-dasharray:4 3}
+#lineAngleValue{position:absolute;transform:translate(-50%,-50%);padding:3px 7px;border:1px solid #a9cad5;
+  border-radius:6px;background:#fff;color:#06485e;font:600 14px/1.2 system-ui,sans-serif;pointer-events:none}
 #selectionLayer{position:absolute;inset:0;pointer-events:none;z-index:2}
+#selectionFrame{position:absolute;border:1px solid #1682a2;box-sizing:border-box;touch-action:none}
+#selectionFrame[data-group]{pointer-events:auto;cursor:move}
+#selectionFrame [data-grip]{position:absolute;width:18px;height:18px;min-height:0;padding:0;border:0;
+  background:transparent;box-shadow:none;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none}
+#selectionFrame [data-grip]::after{content:'';width:8px;height:8px;background:#fff;border:1.5px solid #1682a2;border-radius:2px}
+#selectionFrame [data-grip]:hover::after{background:#1682a2}
+#selectionFrame [data-grip*="n"]{top:0}
+#selectionFrame [data-grip*="s"]{top:100%}
+#selectionFrame [data-grip*="w"]{left:0}
+#selectionFrame [data-grip*="e"]{left:100%}
+#selectionFrame [data-grip="n"],#selectionFrame [data-grip="s"]{left:50%;cursor:ns-resize}
+#selectionFrame [data-grip="e"],#selectionFrame [data-grip="w"]{top:50%;cursor:ew-resize}
+#selectionFrame [data-grip="nw"],#selectionFrame [data-grip="se"]{cursor:nwse-resize}
+#selectionFrame [data-grip="ne"],#selectionFrame [data-grip="sw"]{cursor:nesw-resize}
 #selectionLayer>svg{position:absolute;inset:0;overflow:visible}
 #selectionOutline{fill:none;stroke:#1682a2;stroke-width:1.5;stroke-dasharray:3 3}
 #selectionArea{fill:#2c90a721;stroke:#1682a2;stroke-width:1.5;stroke-dasharray:5 3}
@@ -306,7 +337,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .options-rail .palette-group>*{flex:none}
 .options-rail:has(#shapeDialog:not([hidden])) #selectionTools{display:none}
 .projection-dock .wheel-row{bottom:calc(100% + 7px)}
-#graphTools{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px max(4px,env(safe-area-inset-bottom));
+#graphTools{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px;
   border-top:1px solid #c8d9d1;background:#eef5f2;pointer-events:auto}
 #graphTools .icon-button{width:34px;height:34px;min-height:34px;padding:4px}
 
@@ -439,6 +470,9 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 
 #selectionActions{position:absolute;display:flex;align-items:center;gap:3px;padding:3px;pointer-events:auto;
  background:#f5faf7;border:1px solid #a9c3bc;border-radius:8px;box-shadow:0 3px 9px #183d3023;white-space:nowrap}
+#selectionActions{max-width:calc(100vw - 14px);flex-wrap:wrap}
+#moveSelection{cursor:grab;touch-action:none}
+#selectionColor{width:33px;height:33px;padding:4px;cursor:pointer}
 #selectionActions .icon-button{width:33px;height:33px;min-height:33px;padding:4px}
 .mark-section{position:relative}
 .mark-ink{position:absolute;inset:0 0 0 auto;width:100%;height:100%;overflow:hidden;pointer-events:none}
@@ -494,6 +528,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #textBoxInput{position:absolute;z-index:5;pointer-events:auto;box-sizing:border-box;display:block;resize:none;line-height:1.2;padding:.3em .42em;outline:2px solid #1682a2;background:#fff;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;min-height:0;margin:0}
 #textBoxInput.text-scrollable,.card.textBox .card-body.text-scrollable{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .card.textBox .card-body.text-scrollable{pointer-events:auto}
+#board:is([data-tool=pen],[data-tool=highlighter],[data-tool=eraser],[data-tool=pan]) .card.textBox .text-scrollable{pointer-events:none}
 #textKeyboard{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,1fr);gap:clamp(3px,1vw,10px);user-select:none}
 .text-key-block,.text-key-row{display:flex;gap:2px;min-width:0}
 .text-key-block{flex-direction:column}
@@ -518,9 +553,9 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 html[data-student] #header,html[data-student] #boardTabs,html[data-student] .projection-dock,html[data-student] #restoreBoardRecording{display:none!important}
 html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 .card.table .card-body,.card.cover .card-body{box-sizing:border-box}
-#equationRibbon{display:flex;align-items:stretch;gap:5px;overflow-x:auto;margin:7px 0;padding-bottom:4px}
-#equationRibbon section{flex:none;border:1px solid #d2e2df;border-radius:7px;padding:4px;background:#f4faf8}
-#equationRibbon strong{display:block;font-size:.72rem;color:#415d59;margin:0 0 3px 2px}
+#equationRibbon{display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;margin:7px 0}
+#equationRibbon section{display:flex;flex-wrap:wrap;align-content:start;max-width:100%;min-width:0;border:1px solid #d2e2df;border-radius:7px;padding:4px;background:#f4faf8}
+#equationRibbon strong{flex-basis:100%;font-size:.72rem;color:#415d59;margin:0 0 3px 2px}
 #equationRibbon button{padding:3px 6px;margin:1px;min-width:28px;min-height:30px}
 .math-array{padding:3px;border:1px solid #809a96}
 #figureFormat{display:flex;flex:none}
@@ -556,14 +591,16 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
 <text id="watermarkStudentName" x="0" y="12"></text><text id="watermarkStaggered" x="60" y="36"></text><text id="watermarkWrapped" x="-60" y="36"></text>
 </pattern></defs><rect width="100%" height="100%" fill="url(#studentNamePattern)"/>
 </svg><div id="world"></div><canvas id="ink" aria-hidden="true"></canvas><div id="coverLayer"></div><div id="selectionLayer">
-  <svg width="100%" height="100%" aria-hidden="true"><path id="selectionOutline"/><path id="selectionArea"/></svg>
+  <svg width="100%" height="100%" aria-hidden="true"><path id="selectionOutline"/><path id="selectionArea"/><g id="lineAngleGuide" visibility="hidden"><path id="lineAngleBase"/><path id="lineAngleArc"/></g></svg>
+  <span id="lineAngleValue" aria-hidden="true" hidden></span>
+  <div id="selectionFrame" role="group" aria-label="Redimensiona o mou la selecció" hidden><button type="button" data-grip="nw" aria-label="Redimensiona des de dalt a l’esquerra"></button><button type="button" data-grip="n" aria-label="Canvia l’alçada des de dalt"></button><button type="button" data-grip="ne" aria-label="Redimensiona des de dalt a la dreta"></button><button type="button" data-grip="e" aria-label="Canvia l’amplada des de la dreta"></button><button type="button" data-grip="se" aria-label="Redimensiona des de baix a la dreta"></button><button type="button" data-grip="s" aria-label="Canvia l’alçada des de baix"></button><button type="button" data-grip="sw" aria-label="Redimensiona des de baix a l’esquerra"></button><button type="button" data-grip="w" aria-label="Canvia l’amplada des de l’esquerra"></button></div>
   <div id="lineControls" hidden>
     <button id="lineStart" class="line-handle" type="button" title="Mou el primer extrem" aria-label="Mou el primer extrem"></button>
     <button id="lineEnd" class="line-handle" type="button" title="Mou el segon extrem" aria-label="Mou el segon extrem"></button>
     <button id="lineRotate" class="icon-button line-rotate" type="button" title="Gira la recta" aria-label="Gira la recta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
     <label id="lineLengthControl" title="Allarga o escurça des del centre"><input id="lineLength" type="range" min="1" max="250" value="100" aria-label="Longitud de la recta des del centre"></label>
   </div>
-  <div id="selectionActions" role="group" aria-label="Accions de la selecció" hidden><button id="boxTextLarger" class="icon-button" type="button" hidden title="Amplia la lletra" aria-label="Amplia la lletra">A+</button><button id="boxTextSmaller" class="icon-button" type="button" hidden title="Redueix la lletra" aria-label="Redueix la lletra">A−</button><button id="copySelection" class="icon-button" type="button" aria-label="Copia" title="Copia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8z M4 16V4h12"/></svg></button><button id="cutSelection" class="icon-button" type="button" aria-label="Talla" title="Talla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 13 13M7 17 20 4M8 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm0 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></button><button id="duplicateSelection" class="icon-button" type="button" title="Clona la selecció" aria-label="Clona la selecció"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11v11H4zM10 10h10v10H10zm5 3v4m-2-2h4"/></svg></button><button id="deleteSelection" class="icon-button" type="button" title="Esborra la selecció" aria-label="Esborra la selecció"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/></svg></button><button id="lockSelection" class="icon-button" type="button" aria-pressed="false" aria-label="Exclou de les seleccions de grup" title="Exclou de les seleccions de grup" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path id="selectionShackle" d="M9 10V7a3 3 0 0 1 6 0"/></svg></button></div>
+  <div id="selectionActions" role="group" aria-label="Accions de la selecció" hidden><button id="moveSelection" class="icon-button" type="button" title="Arrossega per moure la selecció" aria-label="Mou la selecció amb el ratolí o amb les fletxes">✥</button><input id="selectionColor" type="color" title="Color de la selecció" aria-label="Color de la selecció"><button id="shrinkSelection" class="icon-button" type="button" title="Redueix la selecció" aria-label="Redueix la selecció">−</button><button id="growSelection" class="icon-button" type="button" title="Amplia la selecció" aria-label="Amplia la selecció">+</button><button id="boxTextLarger" class="icon-button" type="button" hidden title="Amplia la lletra" aria-label="Amplia la lletra">A+</button><button id="boxTextSmaller" class="icon-button" type="button" hidden title="Redueix la lletra" aria-label="Redueix la lletra">A−</button><button id="copySelection" class="icon-button" type="button" aria-label="Copia" title="Copia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8z M4 16V4h12"/></svg></button><button id="cutSelection" class="icon-button" type="button" aria-label="Talla" title="Talla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 13 13M7 17 20 4M8 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm0 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></button><button id="duplicateSelection" class="icon-button" type="button" title="Clona la selecció" aria-label="Clona la selecció"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11v11H4zM10 10h10v10H10zm5 3v4m-2-2h4"/></svg></button><button id="deleteSelection" class="icon-button" type="button" title="Esborra la selecció" aria-label="Esborra la selecció"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/></svg></button><button id="lockSelection" class="icon-button" type="button" aria-pressed="false" aria-label="Exclou de les seleccions de grup" title="Exclou de les seleccions de grup" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path id="selectionShackle" d="M9 10V7a3 3 0 0 1 6 0"/></svg></button></div>
   <div id="selectionTools" role="group" aria-label="Opcions de la selecció" hidden><button id="selectionFormula" type="button" class="icon-button" title="Fórmula" aria-label="Fórmula">ƒx</button>
     
     
@@ -573,10 +610,14 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
 </main>
 
 <div id="context" hidden>
+  <button id="graphCurveEdit" type="button" hidden>Edita</button>
+  <button id="graphCurveColor" type="button" hidden>Canvia el color</button>
+  <button id="graphCurveDelete" type="button" hidden>Elimina el tros</button>
   <button id="contextExercise" class="icon-button" type="button" title="Insereix un enunciat" aria-label="Insereix un enunciat" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h9l5 5v13H5z M14 3v5h5 M8 12h8m-8 4h8"/></svg></button><button id="contextInsert" class="icon-button" type="button" title="Insereix formes, gràfiques o taules" aria-label="Insereix formes, gràfiques o taules" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h8v8H3z M15 13l6 8H9Z"/></svg></button><button class="icon-button" type="button" id="contextFile" title="Insereix imatge o PDF" aria-label="Insereix imatge o PDF" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z M14 3v5h5M8 17l3-3 2 2 2-2 2 3"/></svg></button>
 </div>
 <div class="wheel-overlay" id="wheelOverlay" hidden><div class="wheel-disc"><canvas id="wheelCanvas" width="720" height="720"></canvas><span id="wheelWinner" hidden></span></div></div>
-<div class="projection-dock"><div class="wheel-row"><div id="wheelDock" hidden><output id="wheelStudent" aria-live="polite"></output><button id="spin" class="icon-button primary" type="button" title="Gira la ruleta" aria-label="Gira la ruleta" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 4 12 8-12 8z"/></svg></button><button type="button" class="icon-button" data-feedback="good" title="Resposta correcta" aria-label="Resposta correcta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" class="icon-button" data-feedback="bad" title="Resposta incorrecta" aria-label="Resposta incorrecta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button type="button" id="spinAgain" class="icon-button" title="Torna a tirar" aria-label="Torna a tirar" data-feedback="pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button><button type="button" id="removeWinner" class="icon-button" title="Retira de la ronda" aria-label="Retira de la ronda" data-feedback="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/></svg></button><button id="wheelOptions" class="icon-button" type="button" title="Opcions de la ruleta" aria-label="Opcions de la ruleta" ><svg viewBox="0 0 24 25" aria-hidden="true" focusable="false"><path d="M10 2h4l.7 2.7 1.4.6 2.4-1.4 2.8 2.8-1.4 2.4.6 1.4 2.5.7v3.4l-2.5.7-.6 1.4 1.4 2.4-2.8 2.8-2.4-1.4-1.4.6-.7 2.1h-4l-.7-2.1-1.4-.6-2.4 1.4-2.8-2.8 1.4-2.4-.6-1.4-2.5-.7v-3.4l2.5-.7.6-1.4-1.4-2.4L5.5 3.9l2.4 1.4 1.4-.6Z M15.5 12.9a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z"/></svg></button></div><button id="wheelToggle" class="icon-button" type="button" title="Mostra o amaga la ruleta" aria-label="Mostra o amaga la ruleta" aria-pressed="false" aria-controls="wheelDock" aria-expanded="false"><svg class="wheel-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="#151c25" stroke-width="1.05"><path d="M9 18h6l1 3h2v2H6v-2h2Z" fill="#708096"/><path d="M12 10.9L8.56 2.59A9 9 0 0 1 15.44 2.59Z" fill="#ffe46c"/><path d="M12 10.9L15.44 2.59A9 9 0 0 1 20.31 7.46Z" fill="#2dd4c5"/><path d="M12 10.9L20.31 7.46A9 9 0 0 1 20.31 14.34Z" fill="#ff496e"/><path d="M12 10.9L20.31 14.34A9 9 0 0 1 15.44 19.21Z" fill="#ffe46c"/><path d="M12 10.9L15.44 19.21A9 9 0 0 1 8.56 19.21Z" fill="#2dd4c5"/><path d="M12 10.9L8.56 19.21A9 9 0 0 1 3.69 14.34Z" fill="#ff496e"/><path d="M12 10.9L3.69 14.34A9 9 0 0 1 3.69 7.46Z" fill="#ffe46c"/><path d="M12 10.9L3.69 7.46A9 9 0 0 1 8.56 2.59Z" fill="#2dd4c5"/><circle cx="12" cy="10.9" r="2" fill="#d4d8df"/><path d="M10.8 1h2.4v4.2L12 6.4l-1.2-1.2Z" fill="#708096"/></g></svg></button></div><div class="projection-controls" aria-label="Eines de la pissarra"><div class="tool-section" data-section="navegació" role="group" aria-label="Navegació"><button type="button" class="icon-button" data-tool="pan" title="Desplaça la pissarra" aria-label="Desplaça la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.3a1.6 1.6 0 0 1 2.5-2Z"/></svg></button><button type="button" class="icon-button" data-tool="select" title="Selecciona i mou objectes" aria-label="Selecciona i mou objectes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v16l4-4 3 6 3-1.5-3-6h5L4 3Z" fill="currentColor" stroke="none"/><rect class="select-rectangle" x="14" y="2.5" width="8" height="7" rx="1" stroke-width="1.5" stroke-dasharray="2 1.4"/><path class="select-lasso" d="M16 8c-3-1-2-5 2-5 4 0 5 3 2 4.5-2 1-4 .5-4 .5-2 1-2 3 0 3 1 0 2-1 0-3Z" stroke-width="1.5"/></svg></button></div><div class="tool-section" data-section="traç" role="group" aria-label="Traç"><button type="button" class="icon-button" data-tool="pen" title="Llapis" aria-label="Llapis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4"/></svg></button><button type="button" class="icon-button" data-tool="highlighter" title="Subratllador" aria-label="Subratllador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 13 10-10 4 4-10 10H7zm0 0-3 4v3h4l3-3M3 22h12"/></svg></button><button type="button" id="paintTool" class="icon-button" title="Pot de pintura" aria-label="Pot de pintura" data-tool="paint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 7-7 9 9-7 7a2 2 0 0 1-3 0L4 12a2 2 0 0 1 0-3Zm-1 3h15m2 2s-2 3-2 4a2 2 0 1 0 4 0c0-1-2-4-2-4Z M8 2l4 4"/></svg></button><button type="button" class="icon-button" data-tool="eraser" title="Goma" aria-label="Goma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 14 9-10a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-8 9H8l-4-4a1.5 1.5 0 0 1 0-2Zm4-5 8 8m-5 3h10"/></svg></button><div id="inkOptions" hidden role="group" aria-label="Opcions del traç"><input id="inkWidth" type="hidden" value="4"><input id="fillStyle" type="hidden" value="solid"><input id="fillOpacity" type="hidden" value="36"><div class="palette-group" role="group" aria-label="Gruix" data-ink-tools="pen highlighter eraser"><button type="button" class="icon-button" id="widthSlot0" title="Gruix" aria-label="Gruix" data-width-slot="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot1" title="Gruix" aria-label="Gruix" data-width-slot="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot2" title="Gruix" aria-label="Gruix" data-width-slot="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button></div><div class="palette-group" role="group" aria-label="Estil de traç" data-ink-tools="pen highlighter"><button type="button" class="icon-button" id="lineStyle" title="Canvia el patró del traç" aria-label="Canvia el patró del traç" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4 0 3-8 8-8s4 8 10 3" stroke-linecap="round"/></svg></button></div><div class="palette-group" role="group" aria-label="Farciment" data-ink-tools="paint"><button class="icon-button" type="button"  title="Farciment opac" aria-label="Farciment opac" data-fill-mode="solid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg></button><button class="icon-button" type="button"  title="Farciment transparent" aria-label="Farciment transparent" data-fill-mode="transparent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".28"/><path d="M8 8h8v8H8z"/></svg></button><button class="icon-button" type="button"  title="Ombrejat de llapis" aria-label="Ombrejat de llapis" data-fill-mode="pencil" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 11l7-7m-7 13L17 4m-9 16L20 8m-6 12 6-6"/></svg></button><button class="icon-button" type="button"  title="Gra de llapis de color" aria-label="Gra de llapis de color" data-fill-mode="grain" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M7 8h.1m4 3h.1m3-4h.1m3 6h.1m-7 4h.1m5 1h.1M7 14h.1"/></svg></button></div><div class="palette-group" id="fillAlpha" role="group" aria-label="Opacitat" data-ink-tools="paint"><button class="icon-button" type="button"  title="Opacitat 20 %" aria-label="Opacitat 20 %" data-fill-alpha="20" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.2"/></svg></button><button class="icon-button" type="button"  title="Opacitat 36 %" aria-label="Opacitat 36 %" data-fill-alpha="36" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.36"/></svg></button><button class="icon-button" type="button"  title="Opacitat 65 %" aria-label="Opacitat 65 %" data-fill-alpha="65" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.65"/></svg></button></div><div class="palette-group" role="group" aria-label="Color" data-ink-tools="pen highlighter paint"><button class="icon-button" type="button"  title="Negre" aria-label="Negre" data-color-slot="0" aria-pressed="false"><span class="swatch" style="--swatch:#111827"></span></button><button class="icon-button" type="button"  title="Blau" aria-label="Blau" data-color-slot="1" aria-pressed="false"><span class="swatch" style="--swatch:#2563eb"></span></button><button class="icon-button" type="button"  title="Verd" aria-label="Verd" data-color-slot="2" aria-pressed="false"><span class="swatch" style="--swatch:#16885b"></span></button><button class="icon-button" type="button"  title="Vermell" aria-label="Vermell" data-color-slot="3" aria-pressed="false"><span class="swatch" style="--swatch:#d72e45"></span></button><button class="icon-button" type="button"  title="Taronja" aria-label="Taronja" data-color-slot="4" aria-pressed="false"><span class="swatch" style="--swatch:#f97316"></span></button><button type="button" class="icon-button" id="inkRgb" title="Selector de color RGB" aria-label="Selector de color RGB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button class="icon-button" type="button" id="rainbowColor" title="Multicolor gradual" aria-label="Multicolor gradual" aria-pressed="false"><span class="swatch swatch-rainbow"></span></button><input type="hidden" id="inkColor" value="#111827"></div></div></div><div class="tool-section" data-section="inserció" role="group" aria-label="Inserció"><button type="button" aria-expanded="false" aria-controls="shapeDialog" id="insertShapes" class="icon-button" title="Insereix formes" aria-label="Insereix formes" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9v9H3z M16 12l6 8H10z"/></svg></button><div id="shapeDialog" role="group" aria-label="Figures" hidden><button type="button" class="icon-button" id="figureRgb" title="Color RGB de la figura" aria-label="Color RGB de la figura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button id="newFigureRainbow" type="button" class="icon-button" title="Vora multicolor" aria-label="Vora multicolor" aria-pressed="false">◉</button><button id="newFigureBorder" type="button" class="icon-button"></button><button id="newFigureWidth" type="button" class="icon-button"></button><button type="button" class="icon-button" data-shape="line" title="Segment" aria-label="Segment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4"/></svg></button><button type="button" class="icon-button" data-shape="arrow" title="Fletxa" aria-label="Fletxa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4 M12 4h8v8"/></svg></button><button type="button" class="icon-button" data-shape="rectangle" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v12H3z"/></svg></button><button type="button" class="icon-button" data-shape="square" title="Quadrat" aria-label="Quadrat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v14H5z"/></svg></button><button type="button" class="icon-button" data-shape="ellipse" title="El·lipse" aria-label="El·lipse"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button><button type="button" class="icon-button" data-shape="circle" title="Cercle" aria-label="Cercle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/></svg></button><button type="button" class="icon-button" data-shape="triangle" title="Triangle" aria-label="Triangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 21 20H3z"/></svg></button></div><button type="button" id="insertButton" class="icon-button" title="Insereix gràfiques i taules" aria-label="Alterna entre gràfica i taula" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 12h16m-8-8v16M5 17l4-3m5-5 5-4"/></svg></button><button type="button" class="icon-button" id="insertFormula" title="Insereix una fórmula" aria-label="Insereix una fórmula" >ƒx</button><button type="button" class="icon-button" id="insertTextBox" title="Insereix text arrossegant un requadre" aria-label="Insereix text arrossegant un requadre" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14m-4 0h8"/></svg></button></div><div class="tool-section" data-section="mida" role="group" aria-label="Mida de la lletra i del traç"><button id="textLarger" aria-label="Augmenta la lletra i els traços">A+</button><button id="textSmaller" aria-label="Disminueix la lletra i els traços">A−</button></div><div class="tool-section" data-section="historial" role="group" aria-label="Historial"><button id="redo" class="icon-button" type="button" title="Refés" aria-label="Refés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 6 5 5-5 5 m5-5H9a4 4 0 0 0 0 8h2"/></svg></button><button id="undo" class="icon-button" type="button" title="Desfés" aria-label="Desfés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6 3 11l5 5 M3 11h12a4 4 0 0 1 0 8h-2"/></svg></button></div><div class="tool-section" data-section="vista" role="group" aria-label="Vista"><button type="button" id="zoomValue" class="icon-button" title="Canvia el zoom" aria-label="Canvia el zoom" aria-haspopup="dialog">100 %</button><button id="fullscreen" class="icon-button" type="button" title="Pantalla completa" aria-label="Pantalla completa" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div></div><div id="graphTools" role="group" aria-label="Eines de la gràfica" hidden></div></div>
+<div class="projection-dock"><div class="wheel-row"><div id="wheelDock" hidden><output id="wheelStudent" aria-live="polite"></output><button id="spin" class="icon-button primary" type="button" title="Gira la ruleta" aria-label="Gira la ruleta" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 4 12 8-12 8z"/></svg></button><button type="button" class="icon-button" data-feedback="good" title="Resposta correcta" aria-label="Resposta correcta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" class="icon-button" data-feedback="bad" title="Resposta incorrecta" aria-label="Resposta incorrecta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button type="button" id="spinAgain" class="icon-button" title="Torna a tirar" aria-label="Torna a tirar" data-feedback="pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button><button type="button" id="removeWinner" class="icon-button" title="Retira de la ronda" aria-label="Retira de la ronda" data-feedback="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/></svg></button><button id="wheelOptions" class="icon-button" type="button" title="Opcions de la ruleta" aria-label="Opcions de la ruleta" ><svg viewBox="0 0 24 25" aria-hidden="true" focusable="false"><path d="M10 2h4l.7 2.7 1.4.6 2.4-1.4 2.8 2.8-1.4 2.4.6 1.4 2.5.7v3.4l-2.5.7-.6 1.4 1.4 2.4-2.8 2.8-2.4-1.4-1.4.6-.7 2.1h-4l-.7-2.1-1.4-.6-2.4 1.4-2.8-2.8 1.4-2.4-.6-1.4-2.5-.7v-3.4l2.5-.7.6-1.4-1.4-2.4L5.5 3.9l2.4 1.4 1.4-.6Z M15.5 12.9a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z"/></svg></button></div><button id="wheelToggle" class="icon-button" type="button" title="Mostra o amaga la ruleta" aria-label="Mostra o amaga la ruleta" aria-pressed="false" aria-controls="wheelDock" aria-expanded="false"><svg class="wheel-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="#151c25" stroke-width="1.05"><path d="M9 18h6l1 3h2v2H6v-2h2Z" fill="#708096"/><path d="M12 10.9L8.56 2.59A9 9 0 0 1 15.44 2.59Z" fill="#ffe46c"/><path d="M12 10.9L15.44 2.59A9 9 0 0 1 20.31 7.46Z" fill="#2dd4c5"/><path d="M12 10.9L20.31 7.46A9 9 0 0 1 20.31 14.34Z" fill="#ff496e"/><path d="M12 10.9L20.31 14.34A9 9 0 0 1 15.44 19.21Z" fill="#ffe46c"/><path d="M12 10.9L15.44 19.21A9 9 0 0 1 8.56 19.21Z" fill="#2dd4c5"/><path d="M12 10.9L8.56 19.21A9 9 0 0 1 3.69 14.34Z" fill="#ff496e"/><path d="M12 10.9L3.69 14.34A9 9 0 0 1 3.69 7.46Z" fill="#ffe46c"/><path d="M12 10.9L3.69 7.46A9 9 0 0 1 8.56 2.59Z" fill="#2dd4c5"/><circle cx="12" cy="10.9" r="2" fill="#d4d8df"/><path d="M10.8 1h2.4v4.2L12 6.4l-1.2-1.2Z" fill="#708096"/></g></svg></button></div><div id="graphTools" role="group" aria-label="Eines de la gràfica" hidden></div>
+<div class="projection-controls" aria-label="Eines de la pissarra"><div class="tool-section" data-section="navegació" role="group" aria-label="Navegació"><button type="button" class="icon-button" data-tool="pan" title="Desplaça la pissarra" aria-label="Desplaça la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.3a1.6 1.6 0 0 1 2.5-2Z"/></svg></button><button type="button" class="icon-button" data-tool="select" title="Selecciona i mou objectes" aria-label="Selecciona i mou objectes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v16l4-4 3 6 3-1.5-3-6h5L4 3Z" fill="currentColor" stroke="none"/><rect class="select-rectangle" x="14" y="2.5" width="8" height="7" rx="1" stroke-width="1.5" stroke-dasharray="2 1.4"/><path class="select-lasso" d="M16 8c-3-1-2-5 2-5 4 0 5 3 2 4.5-2 1-4 .5-4 .5-2 1-2 3 0 3 1 0 2-1 0-3Z" stroke-width="1.5"/></svg></button></div><div class="tool-section" data-section="traç" role="group" aria-label="Traç"><button type="button" class="icon-button" data-tool="pen" title="Llapis" aria-label="Llapis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4"/></svg></button><button type="button" class="icon-button" data-tool="highlighter" title="Subratllador" aria-label="Subratllador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 13 10-10 4 4-10 10H7zm0 0-3 4v3h4l3-3M3 22h12"/></svg></button><button type="button" id="paintTool" class="icon-button" title="Pot de pintura" aria-label="Pot de pintura" data-tool="paint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 7-7 9 9-7 7a2 2 0 0 1-3 0L4 12a2 2 0 0 1 0-3Zm-1 3h15m2 2s-2 3-2 4a2 2 0 1 0 4 0c0-1-2-4-2-4Z M8 2l4 4"/></svg></button><button type="button" class="icon-button" data-tool="eraser" title="Goma" aria-label="Goma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 14 9-10a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-8 9H8l-4-4a1.5 1.5 0 0 1 0-2Zm4-5 8 8m-5 3h10"/></svg></button><div id="inkOptions" hidden role="group" aria-label="Opcions del traç"><input id="inkWidth" type="hidden" value="4"><input id="fillStyle" type="hidden" value="solid"><input id="fillOpacity" type="hidden" value="36"><div class="palette-group" role="group" aria-label="Gruix" data-ink-tools="pen highlighter eraser"><button type="button" class="icon-button" id="widthSlot0" title="Gruix" aria-label="Gruix" data-width-slot="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot1" title="Gruix" aria-label="Gruix" data-width-slot="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot2" title="Gruix" aria-label="Gruix" data-width-slot="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button></div><div class="palette-group" role="group" aria-label="Estil de traç" data-ink-tools="pen highlighter"><button type="button" class="icon-button" id="lineStyle" title="Canvia el patró del traç" aria-label="Canvia el patró del traç" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4 0 3-8 8-8s4 8 10 3" stroke-linecap="round"/></svg></button></div><div class="palette-group" role="group" aria-label="Farciment" data-ink-tools="paint"><button class="icon-button" type="button"  title="Farciment opac" aria-label="Farciment opac" data-fill-mode="solid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg></button><button class="icon-button" type="button"  title="Farciment transparent" aria-label="Farciment transparent" data-fill-mode="transparent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".28"/><path d="M8 8h8v8H8z"/></svg></button><button class="icon-button" type="button"  title="Ombrejat de llapis" aria-label="Ombrejat de llapis" data-fill-mode="pencil" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 11l7-7m-7 13L17 4m-9 16L20 8m-6 12 6-6"/></svg></button><button class="icon-button" type="button"  title="Gra de llapis de color" aria-label="Gra de llapis de color" data-fill-mode="grain" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M7 8h.1m4 3h.1m3-4h.1m3 6h.1m-7 4h.1m5 1h.1M7 14h.1"/></svg></button></div><div class="palette-group" id="fillAlpha" role="group" aria-label="Opacitat" data-ink-tools="paint"><button class="icon-button" type="button"  title="Opacitat 20 %" aria-label="Opacitat 20 %" data-fill-alpha="20" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.2"/></svg></button><button class="icon-button" type="button"  title="Opacitat 36 %" aria-label="Opacitat 36 %" data-fill-alpha="36" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.36"/></svg></button><button class="icon-button" type="button"  title="Opacitat 65 %" aria-label="Opacitat 65 %" data-fill-alpha="65" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.65"/></svg></button></div><div class="palette-group" role="group" aria-label="Color" data-ink-tools="pen highlighter paint"><button class="icon-button" type="button"  title="Negre" aria-label="Negre" data-color-slot="0" aria-pressed="false"><span class="swatch" style="--swatch:#111827"></span></button><button class="icon-button" type="button"  title="Blau" aria-label="Blau" data-color-slot="1" aria-pressed="false"><span class="swatch" style="--swatch:#2563eb"></span></button><button class="icon-button" type="button"  title="Verd" aria-label="Verd" data-color-slot="2" aria-pressed="false"><span class="swatch" style="--swatch:#16885b"></span></button><button class="icon-button" type="button"  title="Vermell" aria-label="Vermell" data-color-slot="3" aria-pressed="false"><span class="swatch" style="--swatch:#d72e45"></span></button><button class="icon-button" type="button"  title="Taronja" aria-label="Taronja" data-color-slot="4" aria-pressed="false"><span class="swatch" style="--swatch:#f97316"></span></button><button type="button" class="icon-button" id="inkRgb" title="Selector de color RGB" aria-label="Selector de color RGB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button class="icon-button" type="button" id="rainbowColor" title="Multicolor gradual" aria-label="Multicolor gradual" aria-pressed="false"><span class="swatch swatch-rainbow"></span></button><input type="hidden" id="inkColor" value="#111827"></div></div></div><div class="tool-section" data-section="inserció" role="group" aria-label="Inserció"><button type="button" aria-expanded="false" aria-controls="shapeDialog" id="insertShapes" class="icon-button" title="Insereix formes" aria-label="Insereix formes" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9v9H3z M16 12l6 8H10z"/></svg></button><div id="shapeDialog" role="group" aria-label="Figures" hidden><button type="button" class="icon-button" id="figureRgb" title="Color RGB de la figura" aria-label="Color RGB de la figura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button id="newFigureRainbow" type="button" class="icon-button" title="Vora multicolor" aria-label="Vora multicolor" aria-pressed="false">◉</button><button id="newFigureBorder" type="button" class="icon-button"></button><button id="newFigureWidth" type="button" class="icon-button"></button><button type="button" class="icon-button" data-shape="line" title="Segment" aria-label="Segment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4"/></svg></button><button type="button" class="icon-button" data-shape="arrow" title="Fletxa" aria-label="Fletxa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4 M12 4h8v8"/></svg></button><button type="button" class="icon-button" data-shape="rectangle" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v12H3z"/></svg></button><button type="button" class="icon-button" data-shape="square" title="Quadrat" aria-label="Quadrat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v14H5z"/></svg></button><button type="button" class="icon-button" data-shape="ellipse" title="El·lipse" aria-label="El·lipse"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button><button type="button" class="icon-button" data-shape="circle" title="Cercle" aria-label="Cercle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/></svg></button><button type="button" class="icon-button" data-shape="triangle" title="Triangle" aria-label="Triangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 21 20H3z"/></svg></button></div><button type="button" id="insertButton" class="icon-button" title="Insereix gràfiques i taules" aria-label="Alterna entre gràfica i taula" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 12h16m-8-8v16M5 17l4-3m5-5 5-4"/></svg></button><button type="button" class="icon-button" id="insertFormula" title="Insereix una fórmula" aria-label="Insereix una fórmula" >ƒx</button><button type="button" class="icon-button" id="insertTextBox" title="Insereix text arrossegant un requadre" aria-label="Insereix text arrossegant un requadre" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14m-4 0h8"/></svg></button></div><div class="tool-section" data-section="mida" role="group" aria-label="Mida de la lletra i del traç"><button id="textLarger" aria-label="Augmenta la lletra i els traços">A+</button><button id="textSmaller" aria-label="Disminueix la lletra i els traços">A−</button></div><div class="tool-section" data-section="historial" role="group" aria-label="Historial"><button id="redo" class="icon-button" type="button" title="Refés" aria-label="Refés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 6 5 5-5 5 m5-5H9a4 4 0 0 0 0 8h2"/></svg></button><button id="undo" class="icon-button" type="button" title="Desfés" aria-label="Desfés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6 3 11l5 5 M3 11h12a4 4 0 0 1 0 8h-2"/></svg></button></div><div class="tool-section" data-section="vista" role="group" aria-label="Vista"><button type="button" id="zoomValue" class="icon-button" title="Canvia el zoom" aria-label="Canvia el zoom" aria-haspopup="dialog">100 %</button><button id="fullscreen" class="icon-button" type="button" title="Pantalla completa" aria-label="Pantalla completa" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div></div></div>
 <dialog id="widthDialog"><h2>Gruix del botó</h2><div class="width-editor"><div class="width-editor-controls">
 <input id="widthSlider" type="range" min=".1" max="48" step=".05" aria-label="Gruix del traç"><div class="width-ticks" aria-hidden="true"><i style="left:3.0100%"></i><i style="left:6.3545%"></i><i style="left:9.6990%"></i><i style="left:13.0435%"></i><i style="left:16.3880%"></i><i style="left:19.7324%"></i><i style="left:23.0769%"></i><i style="left:26.4214%"></i><i style="left:29.7659%"></i><i style="left:33.1104%"></i><i style="left:36.4548%"></i><i style="left:39.7993%"></i><i style="left:43.1438%"></i><i style="left:46.4883%"></i><i style="left:49.8328%"></i><i style="left:53.1773%"></i><i style="left:56.5217%"></i><i style="left:59.8662%"></i><i style="left:63.2107%"></i><i style="left:66.5552%"></i><i style="left:69.8997%"></i><i style="left:73.2441%"></i><i style="left:76.5886%"></i><i style="left:79.9331%"></i><i style="left:83.2776%"></i><i style="left:86.6221%"></i><i style="left:89.9666%"></i><i style="left:93.3110%"></i><i style="left:96.6555%"></i><i style="left:100.0000%"></i></div></div><svg id="widthPreview" viewBox="0 0 110 68" role="img" aria-label="Mostra corba del gruix">
 <defs><linearGradient id="widthPreviewRainbow">
@@ -716,7 +757,10 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
     <div class="actions"><label>x <input id="pointX" type="text" inputmode="decimal" size="6"></label><label>y <input id="pointY" type="text" inputmode="decimal" size="6"></label><label id="pointColorLabel">Color <input id="pointColor" type="color"></label></div>
     <div class="actions"><button id="pickPoint" class="icon-button" type="button" title="Marca el punt a la quadrícula" aria-label="Marca el punt a la quadrícula" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16M6 21V4m6 8h.1 M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button><button id="removePoint" class="icon-button" type="button" title="Esborra el punt" aria-label="Esborra el punt" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7"/></svg></button></div>
   </div>
-  <div class="function-entry"><label>Expressió o equació <input id="graphExpression" type="text" maxlength="160" placeholder="2x + 1 o x² + y² = 2" autocomplete="off"></label></div>
+  <div class="function-entry"><label>Expressió o equació <input id="graphExpression" type="text" maxlength="160" placeholder="2x + 1 o x² + y² = 2" autocomplete="off"></label>
+    <label>Domini <input id="graphDomain" type="text" maxlength="160" placeholder="ℝ (tots els reals)" autocomplete="off"></label></div>
+  <div class="piecewise-entry"><div id="graphPieces"></div><button id="addGraphPiece" type="button">Afegeix un tros</button></div>
+  <p class="interpolation-entry" id="interpolationSummary"></p>
   <div class="settings-entry">
 <div id="graphPresets" role="group" aria-label="Mides de la gràfica"><button type="button" class="icon-button" data-graph-preset="5" aria-pressed="false" title="Petita · −5 a 5" aria-label="Petita, de menys 5 a 5 als dos eixos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M12 7v10M7 12h10"/></svg></button><button type="button" class="icon-button" data-graph-preset="10" aria-pressed="false" title="Mitjana · −10 a 10" aria-label="Mitjana, de menys 10 a 10 als dos eixos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1"/><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="icon-button" data-graph-preset="15" aria-pressed="false" title="Gran · −15 a 15" aria-label="Gran, de menys 15 a 15 als dos eixos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="1"/><path d="M12 2v20M2 12h20"/></svg></button></div>
 <div class="graph-range" role="group" aria-label="Límits dels eixos">
@@ -728,6 +772,7 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
     <label>Quadrícula <input id="graphColumns" type="number" min="2" max="50" aria-label="Columnes"> × <input id="graphRows" type="number" min="2" max="50" aria-label="Files"></label>
     <div id="graphContents"></div>
   </div>
+  <small id="graphDomainHint" hidden>Intervals com [−2; 3), (−∞; 0] ∪ [2; ∞). Fes servir punt i coma si hi ha decimals amb coma.</small>
   <div id="mathKeys" class="math-keys" aria-label="Teclat matemàtic"></div>
 </div>
 <div class="actions"><button id="saveGraph" class="icon-button primary" type="button" title="Desa la gràfica" aria-label="Desa la gràfica" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" class="icon-button" data-close title="Tanca" aria-label="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -1083,7 +1128,7 @@ function repaintInk(camera,strokes,text,dpr,width,height,resized){
   const scale=camera.zoom*dpr;
   const transform=context=>context.setTransform(scale,0,0,scale,camera.x*dpr,camera.y*dpr);
   const live=action?.type==='draw'?action.stroke:null;
-  const editing=(action?.type==='lineEdit'||action?.type==='selectionMove')&&action.before||lengthEdit;
+  const editing=(action?.type==='lineEdit'||action?.type==='selectionMove'||action?.type==='selectionResize')&&action.before||lengthEdit;
   if(editing){
     brush.setTransform(1,0,0,1,0,0);brush.clearRect(0,0,width,height);transform(brush);
     for(const stroke of strokes)paintInkStroke(brush,stroke,text);
@@ -1261,11 +1306,35 @@ function graphSVG(item) {
   if(xVisible&&yVisible)picture.append(label('0',axisY+5,axisX+13));
   const plot=svg('svg',{x:margin,y:margin,width:side,height:side,viewBox:[margin,margin,side,side].join(' '),overflow:'hidden'});
   for(const [index,curve] of item.functions.entries()){
-    const {expression,color}=curveDetails(curve,index);
+    const {expression,color,interpolation,domain}=curveDetails(curve,index);
     try{
-      const {calculate,implicit}=compileGraphExpression(expression);
-      const path=implicit?relationPath(calculate,metrics):functionPath(calculate,metrics);
-      plot.append(svg('path',{d:path,fill:'none',stroke:color,'stroke-width':2.3,'vector-effect':'non-scaling-stroke'}));
+      const {calculate,implicit}=interpolation
+        ? {calculate:interpolationPolynomial(interpolation),implicit:false}
+        : compileGraphExpression(expression);
+      const intervals=parseGraphDomain(domain);
+      const group=svg('g',{'data-curve':index});
+      const path=implicit?relationPath(calculate,metrics):intervals.map(interval=>functionPath(calculate,metrics,interval)).join('');
+      if(implicit&&domain){
+        const id='curve-domain-'+item.id+'-'+index;
+        const clip=svg('clipPath',{id});
+        for(const {lo,hi} of intervals){
+          const left=Math.max(xMin,lo),right=Math.min(xMax,hi);
+          if(left<right)clip.append(svg('rect',{x:x(left),y:margin,width:x(right)-x(left),height:side}));
+        }
+        plot.append(clip);group.setAttribute('clip-path','url(#'+id+')');
+      }
+      const attrs={d:path,fill:'none','vector-effect':'non-scaling-stroke'};
+      group.append(svg('path',{...attrs,stroke:color,'stroke-width':2.3}),
+        svg('path',{...attrs,stroke:'transparent','stroke-width':12,'pointer-events':'stroke'}));
+      if(!implicit)for(const {lo,hi,loClosed,hiClosed} of intervals){
+        for(const [endpoint,closed] of [[lo,loClosed],[hi,hiClosed]]){
+          if(endpoint<xMin||endpoint>xMax)continue;
+          const value=calculate(endpoint);
+          if(Number.isFinite(value)&&value>=yMin&&value<=yMax)
+            group.append(svg('circle',{cx:x(endpoint),cy:y(value),r:3.8,fill:closed?color:'white',stroke:color,'stroke-width':1.5}));
+        }
+      }
+      plot.append(group);
     }catch{}
   }
   for(const [index,point] of item.points.entries()){
@@ -1276,10 +1345,13 @@ function graphSVG(item) {
   picture.append(plot);
   return picture;
 }
-function functionPath(calculate,{xMin,xSpan,ySpan,side,x,y}){
+function functionPath(calculate,{xMin,xSpan,ySpan,side,x,y},{lo,hi}){
+  const left=Math.max(xMin,lo),right=Math.min(xMin+xSpan,hi);
+  if(left>=right)return '';
+  const count=Math.max(2,Math.ceil(720*((right-left)/xSpan)));
   let path='',previous=null;
-  for(let i=0;i<=720;i++){
-    const t=xMin+xSpan*i/720,value=calculate(t),px=x(t),py=y(value);
+  for(let i=0;i<=count;i++){
+    const t=i===count?right:left+(right-left)*(i/count),value=calculate(t),px=x(t),py=y(value);
     if(!Number.isFinite(py)||py< -side*10||py>side*11){previous=null;continue;}
     path+=((previous===null||Math.abs(value-previous)>ySpan)?'M':'L')+px.toFixed(2)+' '+py.toFixed(2);
     previous=value;
@@ -1424,7 +1496,7 @@ function tableDOM(item) {
   }
   return table;
 }
-const cardIcons={"Punt": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 19h16M6 21V4m6 8h.1 M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z\"/></svg>", "Funció": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 19h16M6 21V4m2 12c5 0 3-9 7-9h3\"/></svg>", "⚙": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 2h4l.7 2.7 1.4.6 2.4-1.4 2.8 2.8-1.4 2.4.6 1.4 2.5.7v3.4l-2.5.7-.6 1.4 1.4 2.4-2.8 2.8-2.4-1.4-1.4.6-.7 2.1h-4l-.7-2.1-1.4-.6-2.4 1.4-2.8-2.8 1.4-2.4-.6-1.4-2.5-.7v-3.4l2.5-.7.6-1.4-1.4-2.4L5.5 3.9l2.4 1.4 1.4-.6Z M15.5 12.9a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z\"/></svg>", "Edita": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4\"/></svg>", "⌫": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7\"/></svg>", "×": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m6 6 12 12M18 6 6 18\"/></svg>"};
+const cardIcons={"Trossos":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h6l3-9m4 2h5"/><circle cx="13" cy="8" r="1.5"/><circle cx="16" cy="12" r="1.5"/></svg>',"Interpolació":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19C9 19 10 5 21 5"/><circle cx="4" cy="19" r="1.5"/><circle cx="11" cy="12" r="1.5"/><circle cx="20" cy="5" r="1.5"/></svg>',"Punt": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 19h16M6 21V4m6 8h.1 M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z\"/></svg>", "Funció": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 19h16M6 21V4m2 12c5 0 3-9 7-9h3\"/></svg>", "⚙": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 2h4l.7 2.7 1.4.6 2.4-1.4 2.8 2.8-1.4 2.4.6 1.4 2.5.7v3.4l-2.5.7-.6 1.4 1.4 2.4-2.8 2.8-2.4-1.4-1.4.6-.7 2.1h-4l-.7-2.1-1.4-.6-2.4 1.4-2.8-2.8 1.4-2.4-.6-1.4-2.5-.7v-3.4l2.5-.7.6-1.4-1.4-2.4L5.5 3.9l2.4 1.4 1.4-.6Z M15.5 12.9a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z\"/></svg>", "Edita": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4\"/></svg>", "⌫": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7\"/></svg>", "×": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m6 6 12 12M18 6 6 18\"/></svg>"};
 function control(container,label,title,handler) {
   const button = document.createElement('button');
   button.type = 'button';button.title = title;
@@ -1470,9 +1542,11 @@ function renderCards() {
       } else body.style.gridTemplateColumns = 'minmax(0,1fr)';
       layoutExerciseParts(text);
       renderExerciseMath(text);
-      body.append(text);card.style.setProperty('--card-scale',item.small ? '.8' : '1');
+      body.append(text);card.style.setProperty('--card-scale',item.contentScale??(item.small?.8:1));
     }
     if(['table','cover'].includes(item.kind)&&item.textStyle)rectangularBorder(body,item.textStyle);
+    if(item.contentColor)body.style.color=item.contentColor;
+    if(item.contentScale&&item.kind==='table')body.firstElementChild.style.fontSize=item.contentScale+'em';
     card.append(body);
     if (item.id === selected&&!lineItem(item)) {
       card.classList.add('selected');
@@ -1628,17 +1702,59 @@ function compileGraphExpression(expression){
   const lhs=compileFunction(left,true),rhs=compileFunction(right,true);
   return {calculate:(x,y)=>lhs(x,y)-rhs(x,y),implicit:true};
 }
+function parseGraphDomain(source=''){
+  const text=source.trim().replace(/[−–]/g,'-');
+  if(!text||/^(ℝ|R|reals)$/i.test(text))return [{lo:-Infinity,hi:Infinity}];
+  function endpoint(raw){
+    const value=raw.trim().replace(',','.');
+    if(/^[+]?(∞|inf|infinity)$/i.test(value))return Infinity;
+    if(/^-(∞|inf|infinity)$/i.test(value))return -Infinity;
+    return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)?Number(value):NaN;
+  }
+  return text.split(/∪|\s+U\s+/i).map(part=>{
+    const term=part.trim(),first=term[0],last=term.at(-1),inside=term.slice(1,-1);
+    const limits=inside.split(inside.includes(';')?';':',');
+    const [lo,hi]=limits.map(endpoint);
+    if(!['[','(',']'].includes(first)||![']',')','['].includes(last)||limits.length!==2||!(lo<hi))
+      throw Error('Revisa el domini. Escriu intervals com [−2; 3) o (−∞; 0] ∪ [2; ∞).');
+    return {lo,hi,loClosed:first==='[',hiClosed:last===']'};
+  });
+}
+function interpolationPolynomial(points){
+  if(points.length<2)throw Error('Afegeix almenys dos punts a la gràfica.');
+  const xs=points.map(point=>point.x),coefficients=points.map(point=>point.y);
+  if(new Set(xs).size!==xs.length)throw Error('Cada punt ha de tenir una coordenada x diferent.');
+  for(let order=1;order<xs.length;order++){
+    for(let i=xs.length-1;i>=order;i--){
+      coefficients[i]=(coefficients[i]-coefficients[i-1])/(xs[i]-xs[i-order]);
+    }
+  }
+  if(!coefficients.every(Number.isFinite))throw Error('No s’ha pogut calcular el polinomi amb aquestes coordenades.');
+  return x=>{
+    let y=coefficients.at(-1);
+    for(let i=xs.length-2;i>=0;i--)y=coefficients[i]+(x-xs[i])*y;
+    return y;
+  };
+}
+function nextGraphCurveColor(item){
+  const used=new Set(item.functions.map((curve,index)=>curveDetails(curve,index).color));
+  let index=0;
+  while(used.has(curveColor(index)))index++;
+  return curveColor(index);
+}
 function selectedGraph(){
   if(tool!=='select'||boardReplay||textDraft)return null;
   return current().items.find(item=>item.id===selected&&item.kind==='graph');
 }
-for(const [icon,label,mode] of [['Punt','Insereix un punt','point'],['Funció','Insereix una funció o una relació','function']]){
+for(const [icon,label,mode] of [['Funció','Insereix una funció o una relació','function'],['Punt','Insereix un punt','point'],
+  ['Trossos','Insereix una funció a trossos','piecewise'],['Interpolació','Interpola els punts de la gràfica','interpolation']]){
   control($('graphTools'),icon,label,()=>{
     const item=selectedGraph();
     if(item)openGraphEditor(item,mode);
   });
 }
 let editingGraph = null;
+let editingCurveIndex = -1;
 let graphPointTarget = null;
 let pointIndex = -1;
 let keyboardField = null;
@@ -1674,11 +1790,43 @@ function pickedGraphCoordinate(value,min,max,fine){
   return clamp(Number((Math.round(value/step)*step).toPrecision(15)),min,max);
 }
 
+function appendGraphPiece(){
+  const row=document.createElement('div');row.className='graph-piece';
+  row.innerHTML='<label>Expressió <input data-expression type="text" maxlength="160" placeholder="2x + 1"></label>'+
+    '<label>Domini <input data-domain type="text" maxlength="160" placeholder="[0; 2)"></label>';
+  control(row,'×','Treu aquest tros',()=>{
+    if($('graphPieces').children.length>2)row.remove();
+    else for(const input of row.querySelectorAll('input'))input.value='';
+    keyboardField=$('graphPieces').querySelector('input');
+    keyboardField.focus();
+  });
+  $('graphPieces').append(row);
+  return row.querySelector('input');
+}
+$('addGraphPiece').onclick=()=>appendGraphPiece().focus();
+$('graphEntry').addEventListener('focusin',event=>{
+  const target=event.target;
+  const domain=target.matches('#graphDomain,[data-domain]');
+  if(domain||target.matches('#graphExpression,#pointX,#pointY,[data-expression]')){
+    keyboardField=target;
+    $('graphEntry').toggleAttribute('data-domain-focus',domain);
+  }
+});
 function openGraphEditor(item,mode,index=-1) {
-  editingGraph=item;pointIndex=index;graphPointTarget=null;
+  editingGraph=item;pointIndex=mode==='point'?index:-1;graphPointTarget=null;
+  editingCurveIndex=mode==='editCurve'?index:-1;
+  const curve=editingCurveIndex>=0?curveDetails(item.functions[editingCurveIndex],editingCurveIndex):null;
+  if(curve)mode='function';
   $('graphEntry').dataset.mode=mode;
-  $('graphTitle').textContent={point:index<0?'Insereix un punt':'Edita el punt',function:'Insereix una funció o una relació',settings:'Opcions de la gràfica'}[mode];
-  $('graphExpression').value='';
+  $('graphEntry').removeAttribute('data-domain-focus');
+  $('graphTitle').textContent={point:index<0?'Insereix un punt':'Edita el punt',function:'Insereix una funció o una relació',piecewise:'Insereix una funció a trossos',interpolation:'Interpolació per punts',settings:'Opcions de la gràfica'}[mode];
+  if(curve)$('graphTitle').textContent=curve.interpolation?'Edita el domini de la interpolació':'Edita la funció o el tros';
+  $('graphExpression').value=curve?.expression??'';
+  $('graphExpression').readOnly=Boolean(curve?.interpolation);
+  $('graphDomain').value=curve?.domain??'';
+  $('graphDomainHint').hidden=!['function','piecewise'].includes(mode);
+  $('graphPieces').replaceChildren();
+  if(mode==='piecewise'){appendGraphPiece();appendGraphPiece();}
   $('pointX').value=String(item.points[index]?.x??'');
   $('pointY').value=String(item.points[index]?.y??'');
   $('pointColor').value=item.points[index]?.color??'#2464d7';
@@ -1688,9 +1836,9 @@ function openGraphEditor(item,mode,index=-1) {
   $('pointColorLabel').hidden=index<0;
   $('graphContents').replaceChildren();
   for(const [i,curve] of item.functions.entries()) {
-    const {expression,color}=curveDetails(curve,i);
+    const {expression,color,interpolation,domain}=curveDetails(curve,i);
     const entry=document.createElement('div');entry.className='graph-entry-row';
-    const sample=document.createElement('span');sample.textContent=expression.includes('=')?expression:'y = '+expression;sample.style.color=color;
+    const sample=document.createElement('span');sample.textContent=interpolation||expression.includes('=')?expression:'y = '+expression;if(domain)sample.textContent+=' · '+domain;sample.style.color=color;
     entry.append(sample);
     control(entry,'×','Esborra la funció '+expression,() => {
       const before=snapshot();item.functions.splice(i,1);renderCards();commit(before);openGraphEditor(item,'settings');
@@ -1699,14 +1847,23 @@ function openGraphEditor(item,mode,index=-1) {
   }
   graphMessage('');
   if (!$('graphDialog').open) $('graphDialog').showModal();
-  keyboardField=mode==='point'?$('pointX'):$('graphExpression');
-  if(mode!=='settings') keyboardField.focus();
+  keyboardField=mode==='point'?$('pointX'):mode==='piecewise'?$('graphPieces').querySelector('input'):$('graphExpression');
+  $('saveGraph').disabled=false;
+  if(mode==='interpolation'){
+    const summary=$('interpolationSummary');
+    summary.textContent='';
+    try{
+      interpolationPolynomial(item.points);
+      const n=item.points.length;
+      summary.textContent=`S’utilitzaran els ${n} punts de la gràfica per dibuixar un polinomi de grau com a màxim ${n-1}.`;
+    }catch(error){graphMessage(error.message);$('saveGraph').disabled=true;}
+  }else if(mode!=='settings')(curve?.interpolation?$('graphDomain'):keyboardField).focus();
 }
 for (const id of ['pointX','pointY','graphExpression']) $(id).onfocus=()=>{keyboardField=$(id);};
 $('mathKeys').addEventListener('pointerdown',event=>event.preventDefault());
 $('mathKeys').onclick=event=>{
   const button=event.target.closest('button');
-  if(!button || !keyboardField)return;
+  if(!button||!keyboardField||keyboardField.readOnly)return;
   const {selectionStart:start,selectionEnd:end}=keyboardField;
   if(button.dataset.key==='back') keyboardField.setRangeText('',start===end?Math.max(0,start-1):start,end,'end');
   else keyboardField.setRangeText(button.dataset.key,start,end,'end');
@@ -1727,12 +1884,39 @@ $('saveGraph').onclick=()=>{
     if(fields.includes('') || ![x,y].every(Number.isFinite)) return graphMessage('Escriu dues coordenades numèriques.');
     const point={x,y,color:pointIndex<0?'#2464d7':$('pointColor').value};
     updateGraph(()=>{if(pointIndex<0)item.points.push(point);else item.points[pointIndex]=point;});
-  } else if(mode==='function'){
-    const expression=$('graphExpression').value.trim();
-    try{compileGraphExpression(expression);}catch(error){return graphMessage(error.message);}
-    const used=new Set(item.functions.map((curve,index)=>curveDetails(curve,index).color));
-    let index=0;while(used.has(curveColor(index)))index++;
-    updateGraph(()=>item.functions.push({expression,color:curveColor(index)}));
+  } else if(mode==='function'||mode==='piecewise'){
+    const curve=editingCurveIndex>=0?curveDetails(item.functions[editingCurveIndex],editingCurveIndex):null;
+    const color=curve?.color??nextGraphCurveColor(item);
+    const fields=mode==='function'?[[$('graphExpression'),$('graphDomain')]]:
+      [...$('graphPieces').children].map(row=>[row.querySelector('[data-expression]'),row.querySelector('[data-domain]')]);
+    try{
+      const pieces=fields.map(([expr,range],i)=>{
+        const expression=expr.value.trim(),domain=range.value.trim();
+        try{
+          const implicit=!curve?.interpolation&&compileGraphExpression(expression).implicit;
+          if(mode==='piecewise'&&(implicit||!domain))throw Error('Escriu una expressió de x i el seu domini.');
+          parseGraphDomain(domain);
+        }catch(error){throw Error(mode==='piecewise'?`Tros ${i+1}. ${error.message}`:error.message);}
+        return {expression,domain,color};
+      });
+      if(mode==='piecewise'){
+        const intervals=pieces.flatMap(piece=>parseGraphDomain(piece.domain)).sort((a,b)=>a.lo-b.lo);
+        for(let i=1;i<intervals.length;i++){
+          const a=intervals[i-1],b=intervals[i];
+          if(a.hi>b.lo||(a.hi===b.lo&&a.hiClosed&&b.loClosed))
+            throw Error('Els dominis dels trossos han de quedar separats. Obre un extrem si comparteixen un límit.');
+        }
+      }
+      updateGraph(()=>{
+        if(curve)item.functions[editingCurveIndex]={...curve,...pieces[0]};
+        else item.functions.push(...pieces);
+      });
+    }catch(error){graphMessage(error.message);}
+  } else if(mode==='interpolation'){
+    const interpolation=item.points.map(({x,y})=>({x,y}));
+    try{interpolationPolynomial(interpolation);}catch(error){return graphMessage(error.message);}
+    const expression=`Interpolació per ${interpolation.length} punts`;
+    updateGraph(()=>item.functions.push({expression,interpolation,color:nextGraphCurveColor(item)}));
   } else {
     const bounds=readGraphRange();
     if(!Object.values(bounds).every(Number.isFinite))return graphMessage('Omple els quatre límits amb nombres.');
@@ -1760,16 +1944,37 @@ function clickGraphPoint(event,item,card) {
   if(Number.isInteger(index)){setSelected(item.id);openGraphEditor(item,'point',index);return true;}
   return false;
 }
-for(const [label,key,kind] of [
-  ...'7894561230'.split('').map(n=>[n,n,'both']),
-  [',',',','both'],['−','-','both'],['⌫','back','both'],
-  ['x','x','function'],['y','y','function'],['=','=','function'],['+','+','function'],['×','*','function'],['÷','/','function'],
-  ['^','^','function'],['x²','^2','function'],['(', '(','function'],[')',')','function'],
-  ['√','sqrt(','function'],['|x|','abs(','function'],['π','π','function'],['e','e','function'],
-  ['sin','sin(','function'],['cos','cos(','function'],['tan','tan(','function'],['ln','ln(','function'],['log','log(','function']
+const graphKeyRows=[
+  [['7','7'],['8','8'],['9','9'],['÷','/','operator']],
+  [['4','4'],['5','5'],['6','6'],['×','*','operator']],
+  [['1','1'],['2','2'],['3','3'],['−','-','operator']],
+  [['0','0'],[',',','],['⌫','back','edit'],['+','+','operator']]
+];
+const graphScientificKeys=[
+  ['x','x'],['y','y'],['=','='],['π','π'],
+  ['(','('],[')',')'],['x²','^2'],['^','^'],
+  ['√','sqrt('],['|x|','abs('],['ln','ln('],['log','log('],
+  ['sin','sin('],['cos','cos('],['tan','tan('],['e','e']
+];
+const graphDomainKeys=[...'[(])'].map(key=>[key,key]).concat([[';',';'],['∞','∞'],['∪','∪'],['ℝ','ℝ']]);
+for(const [keys,kind,label] of [
+  [graphKeyRows.flat(),'numeric','Nombres i operadors'],
+  [graphScientificKeys,'scientific','Funcions i símbols'],
+  [graphDomainKeys,'domain','Símbols del domini']
 ]){
-  const keyButton=document.createElement('button');keyButton.type='button';keyButton.textContent=label;keyButton.dataset.key=key;keyButton.dataset.kind=kind;
-  $('mathKeys').append(keyButton);
+  const keypad=document.createElement('div');
+  keypad.className='math-keypad '+kind;
+  keypad.setAttribute('role','group');
+  keypad.setAttribute('aria-label',label);
+  for(const [label,key,role] of keys){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=label;button.dataset.key=key;
+    if(role||kind==='numeric')button.dataset.keyRole=role??'number';
+    if(key==='back')button.setAttribute('aria-label','Esborra');
+    if(kind==='numeric'&&['/','*','+'].includes(key))button.dataset.kind='function';
+    keypad.append(button);
+  }
+  $('mathKeys').append(keypad);
 }
 
 const allowedHtml = new Set('p div span strong b em i br sub sup ul ol li figure figcaption blockquote table thead tbody tfoot tr td th hr u s code'.split(' '));
@@ -2418,6 +2623,10 @@ function positionSelectionActions(line){
   const textOnly=items.length===1&&items[0].kind==='textBox'&&!brushSelection.length;
   $('boxTextLarger').hidden=$('boxTextSmaller').hidden=!textOnly;
   for(const button of menu.querySelectorAll('button:not(#boxTextLarger,#boxTextSmaller)'))button.hidden=Boolean(textDraft);
+  const color=$('selectionColor');
+  color.hidden=Boolean(textDraft)||(!brushSelection.length&&!items.some(item=>item.kind!=='image'));
+  color.value=brushSelection[0]?.color??items.find(item=>item.kind!=='image')?.color??
+    items.find(item=>item.textStyle?.color)?.textStyle.color??'#111827';
   const lock=$('lockSelection'),locked=items.length>0&&items.every(item=>item.groupLocked);
   lock.hidden=!items.length||Boolean(textDraft);
   lock.setAttribute('aria-pressed',String(locked));
@@ -2457,6 +2666,28 @@ function positionSelectionActions(line){
   menu.style.left=Math.round(x)+'px';menu.style.top=Math.round(y)+'px';
 }
 
+function updateLineAngle(points){
+  const value=$('lineAngleValue'),guide=$('lineAngleGuide');
+  const endpoints=points?.map(selectionScreen);
+  const a=endpoints?.[0],b=endpoints?.[1];
+  const length=a&&b?Math.hypot(b.x-a.x,b.y-a.y):0;
+  value.hidden=length<1;
+  guide.setAttribute('visibility',value.hidden?'hidden':'visible');
+  if(value.hidden)return;
+  const [start,end]=a.x<=b.x?[a,b]:[b,a];
+  const angle=Math.atan2(end.y-start.y,end.x-start.x);
+  const degrees=Math.abs(angle)*180/Math.PI;
+  const radius=Math.min(28,length*.55);
+  const arcX=start.x+radius*Math.cos(angle),arcY=start.y+radius*Math.sin(angle);
+  const base=radius+14;
+  $('lineAngleBase').setAttribute('d',`M ${start.x} ${start.y} h ${base}`);
+  $('lineAngleArc').setAttribute('d',`M ${start.x+radius} ${start.y} A ${radius} ${radius} 0 0 ${angle>=0?1:0} ${arcX} ${arcY}`);
+  const x=clamp(start.x+base+25,32,Math.max(32,innerWidth-32));
+  const top=$('header').getBoundingClientRect().bottom+16;
+  const y=clamp(start.y+(angle<0?-16:16),top,Math.max(top,innerHeight-16));
+  value.style.left=x+'px';value.style.top=y+'px';
+  value.textContent=degrees.toLocaleString('ca',{maximumFractionDigits:1})+'°';
+}
 function updateSelectionOverlay(){
   const path=$('selectionOutline');
   let outline=brushSelection.map(stroke=>tracePath(stroke.points)).join(' ');
@@ -2465,6 +2696,8 @@ function updateSelectionOverlay(){
   const area=['area','textBox'].includes(action?.type)?action:null;
   $('selectionArea').setAttribute('d',area?tracePath(area.mode==='rectangle'?boxPolygon(area.start,area.end):area.path,true):'');
   const line=tool==='select'?selectedLine():null;
+  const anglePoints=action?.type==='draw'&&action.straight?action.stroke.points:line?.points;
+  updateLineAngle(anglePoints);
   $('lineControls').hidden=!line;
   if(line){
     const [a,b]=line.points.map(selectionScreen),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
@@ -2473,6 +2706,7 @@ function updateSelectionOverlay(){
     }
   }
   positionSelectionActions(line);
+  positionSelectionFrame();
   $('selectionFormula').hidden=!brushSelection.length&&!current().items.some(item=>item.id===selected&&item.latex);
   $('selectionTools').hidden=Boolean(insertionRailMode)||tool!=='select'||$('selectionFormula').hidden;
 
@@ -2572,7 +2806,7 @@ function engageLineControl(event,kind){
   const p=event.pointerId,start=toWorld(event.clientX,event.clientY);
   const points=line.points.map(point=>({...point}));
   const [a,b]=points,center={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-  pointers.set(p,{x:event.clientX,y:event.clientY});
+  pointers.set(p,{x:event.clientX,y:event.clientY,type:event.pointerType});
   action={id:p,type:'lineEdit',kind,line,points,center,start};
   capturePointer(event);
 }
@@ -2653,9 +2887,10 @@ function scheduleStraightStroke(active,x,y){
 const contextualHoldMs=900;
 let lastBoardTouch=null;
 function cancelHold() {if(hold)clearTimeout(hold.timer);hold=null;}
-function showContext(x,y) {
+function showContext(x,y,curve=false) {
   insertion=toWorld(x,y);
   const menu=$('context');menu.hidden=false;
+  for(const button of menu.querySelectorAll('button'))button.hidden=button.id.startsWith('graphCurve')!==curve;
   menu.style.left=clamp(x,5,Math.max(5,innerWidth-menu.offsetWidth-5))+'px';
   menu.style.top=clamp(y,$('header').offsetHeight+3,Math.max($('header').offsetHeight+3,innerHeight-menu.offsetHeight-5))+'px';
 }
@@ -2667,6 +2902,29 @@ board.addEventListener('contextmenu',event=>{
   const recentTouch=lastBoardTouch&&performance.now()-lastBoardTouch.time<1400
     &&Math.hypot(event.clientX-lastBoardTouch.x,event.clientY-lastBoardTouch.y)<20;
   if(action||pointers.size||event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents||(!event.pointerType&&recentTouch))return;
+  const curve=event.target.closest('[data-curve]');
+  const graph=curve&&current().items.find(item=>item.kind==='graph'&&item.id===curve.closest('.card')?.dataset.id);
+  if(graph){
+    const index=Number(curve.dataset.curve),original=graph.functions[index];
+    if(original===undefined)return;
+    const details=curveDetails(original,index);
+    showContext(event.clientX,event.clientY,true);
+    $('graphCurveEdit').onclick=()=>{
+      closeContext();openGraphEditor(graph,'editCurve',index);
+    };
+    $('graphCurveDelete').onclick=()=>{
+      const before=snapshot();graph.functions.splice(index,1);closeContext();renderCards();commit(before);requestPaint();
+    };
+    $('graphCurveColor').onclick=()=>{
+      closeContext();
+      showObjectColorEditor(/^#[\da-f]{6}$/i.test(details.color)?details.color:'#7043a8',color=>{
+        const before=snapshot();
+        graph.functions[index]={...details,color};
+        noteUsedColor(color);renderCards();commit(before);requestPaint();
+      });
+    };
+    return;
+  }
   insertion=toWorld(event.clientX,event.clientY);closeContext();openExercises();
 });
 board.addEventListener('dragstart',event=>{
@@ -2700,14 +2958,19 @@ function startPalmErase(event,ids=null){
   capturePointer(event);requestPaint();
 }
 board.addEventListener('pointerdown',event=>{
-  if(event.button!==0 || event.target.closest('.card-controls,#selectionTools,#selectionActions,#lineControls,.cover-toggle,#textBoxInput,#textBoxResize'))return;
+  if(event.button!==0 || event.target.closest('.card-controls,#selectionTools,#selectionActions,#selectionFrame,#lineControls,.cover-toggle,#textBoxInput,#textBoxResize'))return;
+  if(event.pointerType!=='touch'&&pointers.has(event.pointerId)){
+    finishPointer(event,false);
+  }
   if(action?.palm)return;
+  if(event.pointerType!=='touch'&&pointers.size)return;
+  if(event.pointerType==='touch'&&[...pointers.values()].some(point=>point.type!=='touch'))return;
   if(pendingClassMarker&&!action&&!pointers.size&&!isPalmContact(event)){placeClassMarker(event.clientX,event.clientY);return;}
   if(!textDraft&&!dropperActive&&isPalmContact(event)){
     if(!action&&!pointers.size&&!pinch)startPalmErase(event);
     return;
   }
-  if(event.pointerType==='touch'||tool!=='select'){
+  if(event.pointerType==='touch'){
     const scroller=event.target.closest('.card.textBox .text-scrollable');
     if(scroller&&scroller.scrollHeight>scroller.clientHeight)return;
   }
@@ -2722,9 +2985,10 @@ board.addEventListener('pointerdown',event=>{
     startPalmErase(event,new Set(pointers.keys()));return;
   }
   if(pointers.size===2) {
-    cancelHold();finishAction(true);
+    cancelHold();
     const pair=midpoint();
-    pinch={...pair,distance:Math.max(1,pair.distance),zoom:current().camera.zoom,scaling:false};
+    const origins=[...pointers.values()].map(point=>({x:point.x,y:point.y}));
+    pinch={...pair,distance:Math.max(1,pair.distance),zoom:current().camera.zoom,scaling:false,origins};
     capturePointer(event);return;
   }
   if(pointers.size>2)return;
@@ -2744,9 +3008,7 @@ board.addEventListener('pointerdown',event=>{
     const hit=resizing?{item}:selectAtPoint(start,item);
     if(hit.stroke||shapeSelection.includes(hit.item)){
       if(hit.stroke&&!brushSelection.includes(hit.stroke))setBoardSelection([hit.stroke]);
-      action={id,type:'selectionMove',start,
-        strokes:brushSelection.map(stroke=>[stroke,stroke.points.map(point=>({...point}))]),
-        items:shapeSelection.map(entry=>[entry,entry.x,entry.y])};
+      startSelectionMove(event,start);
     }else if(hit.item?.groupLocked&&!resizing&&hit.item.id!==selected){
       action={id,type:'area',mode:selectionMode,start,end:start,path:[start],tapItem:hit.item};
     }else if(hit.item){
@@ -2764,6 +3026,7 @@ board.addEventListener('pointerdown',event=>{
   }else if(tool==='paint'){
     action={id,type:'fill',item,x,y,event};
   }else{
+    event.preventDefault();
     const drawIndex=current().strokes.length;
     const size=Number($('inkWidth').value);
     const stroke={kind:tool,color:$('inkColor').value,
@@ -2773,9 +3036,10 @@ board.addEventListener('pointerdown',event=>{
   }
   capturePointer(event);
 });
-board.addEventListener('pointermove',event=>{
+window.addEventListener('pointermove',event=>{
   const {pointerId:id,clientX:x,clientY:y}=event;
   if(!pointers.has(id))return;
+  if(event.pointerType==='mouse'&&(event.buttons&1)===0){finishPointer(event,false);return;}
   Object.assign(pointers.get(id),{x,y});
   if(action?.palmIds?.has(id)){
     const center=palmCenter(action.palmIds);
@@ -2784,7 +3048,16 @@ board.addEventListener('pointermove',event=>{
     requestPaint();return;
   }
   if(hold?.id===id && Math.hypot(x-hold.x,y-hold.y)>3)cancelHold();
-  if(pinch && pointers.size>=2){
+  if(pinch?.origins){
+    const travel=[...pointers.values()].map((point,i)=>Math.hypot(point.x-pinch.origins[i].x,point.y-pinch.origins[i].y));
+    if(travel.every(distance=>distance>=5)){
+      if(action)finishAction(!hasGestureProgress());
+      pinch.origins=null;
+    }else if(travel.some(distance=>distance>=18)){
+      pinch=null;
+    }
+  }
+  if(pinch&&!pinch.origins&&pointers.size>=2){
     const pair=midpoint(),ratio=pair.distance/pinch.distance;
     if(Math.abs(ratio-1)>.045)pinch.scaling=true;
     zoomAt(pinch.scaling?pinch.zoom*ratio:current().camera.zoom,pinch.x,pinch.y,pair.x,pair.y);
@@ -2793,19 +3066,17 @@ board.addEventListener('pointermove',event=>{
   if(action?.id!==id)return;
   const canvasPoint=toWorld(x,y);
   if(action.type==='pan'){
+    action.moved||=Math.hypot(x-action.x,y-action.y)>3;
     current().camera.x=action.cameraX+x-action.x;current().camera.y=action.cameraY+y-action.y;
   }else if(action.type==='fill'){
     if(Math.hypot(x-action.x,y-action.y)>7)finishAction(true);
     return;
   }else if(action.type==='draw'){
     const samples=event.getCoalescedEvents?.()??[];
-    if(action.straight)action.stroke.points[1]=snapStraight(action,action.stroke.points[0],canvasPoint,current().camera.zoom);
+    if(action.straight)appendInkPoint(action,canvasPoint);
     else{
-      const points=action.stroke.points,spacing=.35/current().camera.zoom;
-      for(const sample of [...samples,event]){
-        const point=toWorld(sample.clientX,sample.clientY),last=points.at(-1);
-        if(Math.hypot(point.x-last.x,point.y-last.y)>=spacing)points.push(point);
-      }
+      for(const sample of samples)appendInkPoint(action,toWorld(sample.clientX,sample.clientY));
+      appendInkPoint(action,canvasPoint);
       if(!action.palm)scheduleStraightStroke(action,x,y);
     }
   }else if(action.type==='area'||action.type==='textBox'){
@@ -2813,12 +3084,13 @@ board.addEventListener('pointermove',event=>{
     if(action.mode==='lasso'&&Math.hypot(canvasPoint.x-action.path.at(-1).x,canvasPoint.y-action.path.at(-1).y)*current().camera.zoom>=2)action.path.push(canvasPoint);
   }else if(action.type==='lineEdit'){
     adjustLine(action,canvasPoint);
+  }else if(action.type==='selectionResize'){
+    updateSelectionResize(action,canvasPoint);
   }else if(action.type==='selectionMove'){
     const dx=canvasPoint.x-action.start.x,dy=canvasPoint.y-action.start.y;
     if(!action.before&&Math.hypot(dx,dy)*current().camera.zoom<3)return;
     action.before??=snapshot();
-    for(const [stroke,points] of action.strokes)stroke.points=points.map(point=>({x:point.x+dx,y:point.y+dy}));
-    for(const [item,x,y] of action.items){item.x=x+dx;item.y=y+dy;positionCard(item);}
+    translateSelection(action,dx,dy);
   }else{
     const dx=canvasPoint.x-action.start.x,dy=canvasPoint.y-action.start.y;
     if(!action.before && Math.hypot(dx,dy)*current().camera.zoom<3)return;
@@ -2832,8 +3104,13 @@ board.addEventListener('pointermove',event=>{
   }
   requestPaint();
 });
+function appendInkPoint(active,point){
+  const points=active.stroke.points,last=points.at(-1),zoom=current().camera.zoom;
+  if(active.straight)points[1]=snapStraight(active,points[0],point,zoom);
+  else if(Math.hypot(point.x-last.x,point.y-last.y)*zoom>=.35)points.push(point);
+}
 function hasGestureProgress(){
-  return Boolean(action?.before||(action?.type==='draw'&&action.stroke.points.length>1));
+  return Boolean(action?.before||action?.moved||(action?.type==='draw'&&action.stroke.points.length>1));
 }
 function finishAction(cancel=false) {
   clearTimeout(straightStrokeTimer);
@@ -2841,7 +3118,10 @@ function finishAction(cancel=false) {
   const previous=action;
   const {before,type,item,x,y,event}=action;action=null;
   if(type==='draw'){
-    if(cancel)current().strokes.pop();
+    if(cancel){
+      const index=current().strokes.indexOf(previous.stroke);
+      if(index!==-1)current().strokes.splice(index,1);
+    }
     else {if(!previous.stroke.rainbow&&previous.stroke.kind!=='eraser')noteUsedColor(previous.stroke.color);commit({drawIndex:previous.drawIndex});}
     requestPaint();return;
   }
@@ -2852,19 +3132,34 @@ function finishAction(cancel=false) {
   }
   if(type==='fill'){if(!cancel)paintRegion(x,y,item,event);return;}
   if(before && cancel)restore(before);
-  else if(before)commit(before);
+  else if(before){commit(before);requestPaint();}
   else if(type==='pan')scheduleSave();
 }
-for(const name of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(name,event=>{
-  if(name==='lostpointercapture'&&event.target!==board)return;
-  if(hold?.id===event.pointerId)cancelHold();
-  if(action?.id===event.pointerId||action?.palmIds?.has(event.pointerId)){
-    const keep=hasGestureProgress();
-    if(name==='pointerup'&&action.type==='textBox')action.end=toWorld(event.clientX,event.clientY);
-    finishAction(name!=='pointerup'&&!keep);
+function finishPointer(event,released){
+  const id=event.pointerId;
+  if(hold?.id===id)cancelHold();
+  if(action?.id===id||action?.palmIds?.has(id)){
+    const keep=hasGestureProgress()||(action.type==='draw'&&!action.palm&&event.pointerType!=='touch');
+    if(released&&action.type==='textBox')action.end=toWorld(event.clientX,event.clientY);
+    if(released&&action.type==='draw'&&!action.palm){
+      appendInkPoint(action,toWorld(event.clientX,event.clientY));
+    }
+    finishAction(!released&&!keep);
   }
-  const tracked=pointers.delete(event.pointerId);
-  if(tracked && pinch && pointers.size<2){pinch=null;scheduleSave();}
+  if(pointers.delete(id)&&pinch&&pointers.size<2){pinch=null;scheduleSave();}
+}
+for(const name of ['pointerup','pointercancel'])window.addEventListener(name,event=>finishPointer(event,name==='pointerup'),true);
+board.addEventListener('lostpointercapture',event=>{
+  if(event.target!==board)return;
+  // Capture can be lost before the pointer is released. Window still receives the gesture.
+  if(action?.id===event.pointerId||action?.palmIds?.has(event.pointerId)||pinch&&pointers.has(event.pointerId))return;
+  finishPointer(event,false);
+});
+window.addEventListener('blur',()=>{
+  cancelHold();
+  finishAction(!hasGestureProgress()&&!(action?.type==='draw'&&!action.palm));
+  pointers.clear();
+  if(pinch){pinch=null;scheduleSave();}
 });
 board.addEventListener('wheel',event=>{
   const scroller=event.target.closest('.text-scrollable');
@@ -3705,7 +4000,7 @@ document.addEventListener('pointerdown',event=>{
   if(!$('context').hidden&&!target.closest('#context')){closeContext();dismissed=true;}
   if(!$('shapeDialog').hidden&&!target.closest('#shapeDialog,#insertShapes')){setShapesPopover(false);dismissed=true;}
   if(insertionRailMode&&!target.closest('#insertRail,#insertButton')){renderInsertionRail(null);dismissed=true;}
-  if(dismissed&&target.closest('#board')&&!target.closest('#selectionActions,#lineControls,.card-controls')){
+  if(dismissed&&!['pen','highlighter','eraser'].includes(tool)&&target.closest('#board')&&!target.closest('#selectionActions,#selectionFrame,#lineControls,.card-controls')){
     event.preventDefault();event.stopPropagation();
   }
 },true);
@@ -3720,8 +4015,7 @@ const optionsRail=document.createElement('div');
 optionsRail.className='options-rail';
 optionsRail.setAttribute('role','group');
 optionsRail.setAttribute('aria-label','Opcions de la pissarra, desplaçables horitzontalment');
-const mainToolbar=document.querySelector('.projection-controls');
-mainToolbar.before(optionsRail);
+$('graphTools').before(optionsRail);
 optionsRail.append($('inkOptions'),$('shapeDialog'),$('selectionTools'),$('insertRail'),$('figureFormat'),$('textFormat'));
 function bindHorizontalRail(rail){
   let railDrag=null;
@@ -4296,6 +4590,147 @@ function boardClipboardAvailable(event){
 function currentSelectionItems(){
   return shapeSelection.length?shapeSelection:current().items.filter(item=>item.id===selected);
 }
+function selectionPositions(){
+  return {
+    strokes:brushSelection.map(stroke=>[stroke,stroke.points]),
+    items:currentSelectionItems().map(item=>[item,item.x,item.y])
+  };
+}
+function startSelectionMove(event,start){
+  action={id:event.pointerId,type:'selectionMove',start,...selectionPositions()};
+}
+function translateSelection({strokes,items},dx,dy){
+  for(const [stroke,points] of strokes)stroke.points=points.map(point=>({x:point.x+dx,y:point.y+dy}));
+  for(const [item,x,y] of items){item.x=x+dx;item.y=y+dy;positionCard(item);}
+}
+$('moveSelection').onpointerdown=event=>{
+  if(event.button!==0||action||pointers.size)return;
+  event.preventDefault();
+  const {pointerId:id,clientX:x,clientY:y}=event;
+  pointers.set(id,{x,y,type:event.pointerType});
+  startSelectionMove(event,toWorld(x,y));
+  capturePointer(event);
+};
+$('moveSelection').onkeydown=event=>{
+  const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+  if(!direction||action)return;
+  event.preventDefault();
+  const before=snapshot(),step=(event.shiftKey?24:4)/current().camera.zoom;
+  translateSelection(selectionPositions(),direction[0]*step,direction[1]*step);
+  commit(before);requestPaint();
+};
+function selectionBounds(items){
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+  function include(x,y,r,b){
+    left=Math.min(x,left);top=Math.min(y,top);right=Math.max(r,right);bottom=Math.max(b,bottom);
+  }
+  for(const stroke of brushSelection){
+    const radius=stroke.width*current().text/2;
+    for(const {x,y} of stroke.points)include(x-radius,y-radius,x+radius,y+radius);
+  }
+  for(const item of items){
+    const height=item.kind==='exercise'?nodes.get(item.id)?.offsetHeight:item.h;
+    const inset=item.kind==='shape'?(item.outlineWidth??2.4)/2:0;
+    include(item.x-inset,item.y-inset,item.x+item.w+inset,item.y+(height||1)+inset);
+  }
+  return {left,top,right,bottom};
+}
+function positionSelectionFrame(){
+  const frame=$('selectionFrame'),items=currentSelectionItems();
+  frame.hidden=Boolean(boardReplay||textDraft||insertionRailMode||tool!=='select'||(!items.length&&!brushSelection.length));
+  if(frame.hidden)return;
+  frame.toggleAttribute('data-group',!selected||brushSelection.length>0);
+  const {left,top,right,bottom}=selectionBounds(items);
+  const a=selectionScreen({x:left,y:top}),b=selectionScreen({x:right,y:bottom});
+  Object.assign(frame.style,{left:(a.x-8)+'px',top:(a.y-8)+'px',
+    width:(b.x-a.x+16)+'px',height:(b.y-a.y+16)+'px'});
+}
+function selectionResizeState(items){
+  return {
+    items:items.map(item=>[item,{...item}]),
+    strokes:brushSelection.map(stroke=>[stroke,stroke.points,stroke.width])
+  };
+}
+function transformSelection({items,strokes},cx,cy,sx,sy){
+  const scale=sx===sy?sx:1;
+  for(const [stroke,points,width] of strokes){
+    stroke.points=points.map(({x,y})=>({x:cx+(x-cx)*sx,y:cy+(y-cy)*sy}));
+    stroke.width=width*scale;
+  }
+  for(const [item,original] of items){
+    item.x=cx+(original.x-cx)*sx;item.y=cy+(original.y-cy)*sy;
+    item.w=original.w*sx;
+    if(Number.isFinite(original.h))item.h=original.h*sy;
+    if(original.endpoints)item.endpoints=original.endpoints.map(({x,y})=>({x:x*sx,y:y*sy}));
+    const card=nodes.get(item.id);
+    if(item.kind==='shape'){
+      item.outlineWidth=(original.outlineWidth??2.4)*scale;
+      card.querySelector('.card-body').replaceChildren(shapeSVG(item));
+    }
+    if(item.kind==='textBox'){
+      const style={...defaultTextStyle,...original.textStyle};
+      item.textStyle={...style,size:style.size*scale,width:style.width*scale};
+      textAppearance(card.firstElementChild,item.textStyle);
+    }
+    if(item.kind==='exercise'||item.kind==='table'){
+      item.contentScale=(original.contentScale??(original.small?.8:1))*scale;
+      if(item.kind==='exercise')card.style.setProperty('--card-scale',item.contentScale);
+      else card.querySelector('.cell-table').style.fontSize=item.contentScale+'em';
+    }
+    positionCard(item);
+  }
+}
+function updateSelectionResize(resize,point){
+  const {start,grip,bounds}=resize,zoom=current().camera.zoom;
+  const dx=point.x-start.x,dy=point.y-start.y;
+  if(!resize.before&&Math.hypot(dx,dy)*zoom<2)return;
+  resize.before??=snapshot();
+  const {left,top,right,bottom}=bounds;
+  const width=Math.max(right-left,1/zoom),height=Math.max(bottom-top,1/zoom);
+  const horizontal=grip.includes('w')?-1:grip.includes('e')?1:0;
+  const vertical=grip.includes('n')?-1:grip.includes('s')?1:0;
+  const x=horizontal*width,y=vertical*height;
+  let sx=Math.max(.02,1+horizontal*dx/width),sy=Math.max(.02,1+vertical*dy/height);
+  if(horizontal&&vertical)sx=sy=Math.max(.02,1+(dx*x+dy*y)/(x*x+y*y));
+  transformSelection(resize,horizontal<0?right:left,vertical<0?bottom:top,sx,sy);
+}
+$('selectionFrame').onpointerdown=event=>{
+  if(event.button!==0||action||pointers.size)return;
+  event.preventDefault();
+  const {pointerId:id,clientX:x,clientY:y}=event,start=toWorld(x,y),grip=event.target.dataset.grip;
+  pointers.set(id,{x,y,type:event.pointerType});
+  if(grip){
+    const items=currentSelectionItems();
+    action={id,type:'selectionResize',start,grip,bounds:selectionBounds(items),...selectionResizeState(items)};
+  }else startSelectionMove(event,start);
+  capturePointer(event);
+};
+function scaleBoardSelection(factor){
+  const items=currentSelectionItems();
+  if(action||(!items.length&&!brushSelection.length))return;
+  const {left,top,right,bottom}=selectionBounds(items),before=snapshot();
+  transformSelection(selectionResizeState(items),(left+right)/2,(top+bottom)/2,factor,factor);
+  commit(before);syncSelectionSettings();requestPaint();
+}
+$('shrinkSelection').onclick=()=>scaleBoardSelection(1/1.2);
+$('growSelection').onclick=()=>scaleBoardSelection(1.2);
+$('selectionColor').onchange=event=>{
+  const items=currentSelectionItems(),color=event.target.value;
+  if(action||(!brushSelection.length&&!items.some(item=>item.kind!=='image')))return;
+  const before=snapshot();
+  for(const stroke of brushSelection)Object.assign(stroke,{color,rainbow:false});
+  for(const item of items){
+    if(item.kind==='shape')Object.assign(item,{color,rainbow:false});
+    else if(item.kind==='textBox'||item.kind==='table'||item.kind==='cover'){
+      item.textStyle={...boxStyle(item),color,rainbow:false};
+      if(item.kind==='table')item.contentColor=color;
+    }else if(item.kind==='graph'){
+      item.functions=item.functions.map((curve,index)=>({...curveDetails(curve,index),color}));
+      for(const point of item.points)point.color=color;
+    }else if(item.kind!=='image')item.contentColor=color;
+  }
+  noteUsedColor(color);renderCards();commit(before);syncSelectionSettings();requestPaint();
+};
 function copyBoardSelection(cut=false){
   const items=currentSelectionItems();
   if(!items.length&&!brushSelection.length)return;
