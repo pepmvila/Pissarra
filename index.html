@@ -3296,6 +3296,15 @@ function scheduleStraightStroke(active,x,y){
 const contextualHoldMs=900;
 let lastBoardTouch=null;
 function cancelHold() {if(hold)clearTimeout(hold.timer);hold=null;}
+// Un dit mai està del tot quiet: el clic llarg val si el traç no s'ha allunyat més de
+// holdTolerancePx del punt inicial (abans, un sol píxel de tremolor l'anul·lava).
+const holdTolerancePx=12;
+function holdIsStill(x,y){
+  if(!action)return true;
+  if(action.type!=='draw')return !hasGestureProgress();
+  const zoom=current().camera.zoom,start=toWorld(x,y);
+  return action.stroke.points.every(point=>Math.hypot(point.x-start.x,point.y-start.y)*zoom<=holdTolerancePx);
+}
 function showContext(x,y,curve=false) {
   insertion=toWorld(x,y);
   const menu=$('context');menu.hidden=false;
@@ -3405,7 +3414,7 @@ board.addEventListener('pointerdown',event=>{
   if(event.pointerType==='touch')lastBoardTouch={x,y,time:performance.now()};
   if(event.pointerType==='touch'&&tool!=='text'&&!insertionRailMode) hold={x,y,id,timer:setTimeout(()=>{
     cancelHold();
-    if(hasGestureProgress())return;
+    if(!holdIsStill(x,y))return;
     finishAction(true);insertion=toWorld(x,y);openExercises();
   },contextualHoldMs)};
   const card=event.target.closest('.card');
@@ -3468,7 +3477,7 @@ window.addEventListener('pointermove',event=>{
     if(Math.hypot(point.x-last.x,point.y-last.y)>=.35/current().camera.zoom)points.push(point);
     requestPaint();return;
   }
-  if(hold?.id===id && Math.hypot(x-hold.x,y-hold.y)>3)cancelHold();
+  if(hold?.id===id && Math.hypot(x-hold.x,y-hold.y)>holdTolerancePx)cancelHold();
   if(pinch?.origins){
     const travel=[...pointers.values()].map((point,i)=>Math.hypot(point.x-pinch.origins[i].x,point.y-pinch.origins[i].y));
     if(travel.every(distance=>distance>=5)){
