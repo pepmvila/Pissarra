@@ -217,6 +217,11 @@ def apply_solver(rel, solver, fix=None):
     return failed
 
 
+def apply_table(rel, table):
+    counter = iter(range(10 ** 6))
+    return apply_solver(rel, lambda item: table.get(next(counter)))
+
+
 def embed(bank_ids):
     """Copia els bancs dins d'index.html (s'hi recorre si no es pot llegir la carpeta temes/)."""
     path = ROOT / "index.html"
@@ -272,11 +277,13 @@ if __name__ == "__main__":
     for rel in ("4t/inequacions-eso.js", "bx/inequacions-batx.js"):
         apply_solver(rel, lambda item: ineq.solve(item["markup"]))
     import solucions_logaritmes as slog
-    apply_solver("bx/logaritmes.js", lambda item, _c=[-1]: (_c.__setitem__(0, _c[0] + 1), slog.S.get(_c[0]))[1])
+    apply_table("bx/logaritmes.js", slog.S)
+    import solucions_aritmetics as sar
+    apply_table("4t/problemes-aritmetics.js", sar.S)
     import potencies as pot
     apply_solver("bx/potencies-arrels.js", lambda item: pot.solve(item["markup"], item["chapter"]))
     import equacions_no_lineals as enl
     apply_solver("bx/equacions-no-lineals.js", lambda item: enl.solve(item["markup"], item["chapter"]))
-    embed(["bx/potencies-arrels", "bx/logaritmes", "bx/equacions-no-lineals", "1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
+    embed(["4t/problemes-aritmetics", "bx/potencies-arrels", "bx/logaritmes", "bx/equacions-no-lineals", "1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
            "4t/inequacions-eso", "bx/inequacions-batx"])
     theory()

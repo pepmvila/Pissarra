@@ -6,23 +6,27 @@ MINUS = "−"
 SUP = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 
-def num(v):
-    """Nombre amb coma decimal; fracció si no és decimal exacte."""
+def group(n):
+    """Enter amb punt de milers (2.496)."""
+    return f"{n:,}".replace(",", ".") if n >= 1000 else str(n)
+
+
+def num(v, money=False):
+    """Nombre amb coma decimal i punt de milers; fracció si no és decimal exacte."""
     v = F(v)
     sign = MINUS if v < 0 else ""
     v = abs(v)
-    if v.denominator == 1:
-        n = v.numerator
-        s = str(n) if n < 10000 else f"{n:,}".replace(",", ".")
-        return sign + s
+    if v.denominator == 1 and not money:
+        return sign + group(v.numerator)
     d = v.denominator
     while d % 2 == 0:
         d //= 2
     while d % 5 == 0:
         d //= 5
-    if d == 1:
-        s = f"{float(v):.6f}".rstrip("0").rstrip(".").replace(".", ",")
-        return sign + s
+    if d == 1 or money:
+        txt = f"{float(v):.2f}" if money else f"{float(v):.6f}".rstrip("0").rstrip(".")
+        whole, _, dec = txt.partition(".")
+        return sign + group(int(whole)) + ("," + dec if dec else "")
     return sign + f"{v.numerator}/{v.denominator}"
 
 
