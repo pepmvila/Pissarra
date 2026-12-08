@@ -77,6 +77,7 @@ def parse_side(text, symbols=None, evaluate=True):
     # logb2 (x) → log(x, 2)
     text = re.sub(r"logb(\d+)\s*\(", lambda m: f"logbase{m[1]}(", text)
     text = re.sub(r"logb(\d+)\s*([a-z])", lambda m: f"logbase{m[1]}({m[2]})", text)
+    text = re.sub(r"logb(\d+)\s+(\d+)", lambda m: f"logbase{m[1]}({m[2]})", text)
     local = {"sqrt": sp.sqrt, "root": lambda a, n: sp.root(a, n), "log": lambda a: sp.log(a, 10), "ln": sp.log}
     for b in range(2, 11):
         local[f"logbase{b}"] = (lambda bb: (lambda a: sp.log(a, bb)))(b)

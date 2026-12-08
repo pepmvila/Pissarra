@@ -271,6 +271,12 @@ if __name__ == "__main__":
     import inequacions as ineq
     for rel in ("4t/inequacions-eso.js", "bx/inequacions-batx.js"):
         apply_solver(rel, lambda item: ineq.solve(item["markup"]))
-    embed(["1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
+    import solucions_logaritmes as slog
+    apply_solver("bx/logaritmes.js", lambda item, _c=[-1]: (_c.__setitem__(0, _c[0] + 1), slog.S.get(_c[0]))[1])
+    import potencies as pot
+    apply_solver("bx/potencies-arrels.js", lambda item: pot.solve(item["markup"], item["chapter"]))
+    import equacions_no_lineals as enl
+    apply_solver("bx/equacions-no-lineals.js", lambda item: enl.solve(item["markup"], item["chapter"]))
+    embed(["bx/potencies-arrels", "bx/logaritmes", "bx/equacions-no-lineals", "1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
            "4t/inequacions-eso", "bx/inequacions-batx"])
     theory()

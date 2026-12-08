@@ -192,6 +192,12 @@ def quadratic(a, b, c, var="x"):
         steps.append(f"# Dividim per {num(g)}:")
         steps.append(f"{poly([a, b, c], var)} = 0")
     disc = b * b - 4 * a * c
+    if c == 0 and b != 0:
+        steps.append(f"# Traiem factor comú {var}:")
+        steps.append(f"{var}({poly([a, b], var)}) = 0")
+        r = -b / a
+        steps.append(f"{var} = 0  o bé  {poly([a, b], var)} = 0 → {var} = {num(r)}")
+        return steps, sorted([F(0), r])
     if b == 0 and c != 0:
         v = -c / a
         if a != 1:
