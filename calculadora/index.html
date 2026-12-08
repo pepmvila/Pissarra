@@ -220,6 +220,25 @@ sup{font-size:.68em;line-height:0}
 .m-mod .top .key{font-size:13px}
 .m-mod .top .key.k-pill{font-size:10.5px}
 
+/* Model modern: graella superior */
+.top.grid{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,auto);row-gap:4px}
+.m-mod .top.grid .key{height:34px;border-radius:12px;font-size:11px}
+.m-mod .top.grid .key.k-sm{font-size:9.5px;letter-spacing:-.01em}
+.m-mod .key.k-nav{background:linear-gradient(#d9d6cd,#c4c0b5);color:#2c2f35;box-shadow:0 2px 0 #8e8a7f;font-size:13px}
+.m-mod .key.k-ok{background:#fff;font-weight:700}
+.m-mod .key.k-pg{font-size:17px}
+.m-mod .fnr .key{border-radius:12px}
+.m-mod .nr .key{border-radius:14px}
+.m-mod .key.k-fmt{font-size:12px}
+.home.h8{grid-template-columns:repeat(4,1fr);gap:4px;flex:0 0 auto}
+.home.h8 .app{height:62px}
+.home.h8 .ic{font-size:22px}
+.home.h8 .al{font-size:10px}
+.hname{font:600 14px system-ui,sans-serif;text-align:center;margin-top:6px}
+.rel{opacity:.7;font-size:.8em}
+.ineq{white-space:nowrap}
+.dflt{opacity:.55;margin-left:.15em}
+
 </style>
 </head>
 <body>
@@ -371,8 +390,8 @@ function trig(fn, v, u) {
 
 /* ---------- Analitzador ---------- */
 const FNS = new Set(['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','asinh','acosh','atanh','log','ln','tenx','ex','sqrt','cbrt','abs','int','intg','rnd','gcd','lcm','ranint','pol','rec']);
-const VARS = new Set(['A','B','C','D','E','F','X','Y','M']);
-const CONSTS = new Set(['pi','e','ans','ran']);
+const VARS = new Set(['A','B','C','D','E','F','X','Y','Z','M']);
+const CONSTS = new Set(['pi','e','ans','ran','preans']);
 const POSTFIX = new Set(['sq','cube','inv','fact','pct','udeg','urad','ugra']);
 
 function lex(seq) {
@@ -402,7 +421,7 @@ function parse(tokens, opt = {}) {
   function startsPrimary(t) {
     if (!t) return false;
     return t.k === 'num' || t.k === '(' || CONSTS.has(t.k) || VARS.has(t.k) ||
-      t.k.startsWith('f:') || t.k.startsWith('sv:') || tplStarts(t);
+      t.k.startsWith('f:') || t.k.startsWith('sv:') || t.k.startsWith('uf:') || tplStarts(t);
   }
   function expr() { return addsub(); }
   function addsub() {
@@ -504,6 +523,7 @@ function parse(tokens, opt = {}) {
     if (VARS.has(t.k)) { p++; return { op: 'var', name: t.k }; }
     if (t.k.startsWith('sv:')) { p++; return { op: 'stat', name: t.k.slice(3) }; }
     if (t.k.startsWith('f:')) { p++; return { op: 'fn', name: t.k.slice(2), args: args() }; }
+    if (t.k.startsWith('uf:')) { p++; const a = args(); if (a.length !== 1) throw SE(); return { op: 'ufn', name: t.k.slice(3), a: a[0] }; }
     if (t.k === 'tpl') {
       p++;
       const n = t.node, s = n.s;
@@ -547,6 +567,7 @@ function evaluate(node, env) {
       if (node.name === 'pi') return F(Math.PI);
       if (node.name === 'e') return F(Math.E);
       if (node.name === 'ans') return env.ans || ZERO;
+      if (node.name === 'preans') return env.preans || ZERO;
       if (node.name === 'ran') return R(BigInt(Math.floor(Math.random() * 1000)), 1000n);
       break;
     case 'var':
@@ -595,6 +616,12 @@ function evaluate(node, env) {
     }
     case 'fn': return callFn(node.name, node.args.map(ev), env);
     case 'calc': return calculus(node, env);
+    case 'ufn': {
+      if (!env.ufn) throw SE();
+      const depth = (env.ufDepth || 0) + 1;
+      if (depth > 6) throw ME();
+      return env.ufn(node.name, ev(node.a), depth);
+    }
   }
   throw SE();
 }
@@ -783,6 +810,88 @@ function statVar(data, name) {
   throw SE();
 }
 
+/* ---------- Regressions (dues variables) ---------- */
+function regression(xs, ys, type) {
+  const n = xs.length;
+  if (n < 2) throw ME();
+  const lin = (X, Y) => {
+    const m = X.length;
+    const sx = X.reduce((a, b) => a + b, 0), sy = Y.reduce((a, b) => a + b, 0);
+    const sxx = X.reduce((a, b) => a + b * b, 0), syy = Y.reduce((a, b) => a + b * b, 0);
+    const sxy = X.reduce((a, b, i) => a + b * Y[i], 0);
+    const den = m * sxx - sx * sx;
+    if (den === 0) throw ME();
+    const b = (m * sxy - sx * sy) / den, a = (sy - b * sx) / m;
+    const rd = Math.sqrt(den * (m * syy - sy * sy));
+    return { a, b, r: rd === 0 ? NaN : (m * sxy - sx * sy) / rd };
+  };
+  const chk = (arr) => { if (arr.some(v => !isFinite(v))) throw ME(); return arr; };
+  switch (type) {
+    case 'lin': return lin(xs, ys);
+    case 'log': return lin(chk(xs.map(Math.log)), ys);
+    case 'inv': return lin(chk(xs.map(x => 1 / x)), ys);
+    case 'eexp': { const r = lin(xs, chk(ys.map(Math.log))); return { a: Math.exp(r.a), b: r.b, r: r.r }; }
+    case 'abexp': { const r = lin(xs, chk(ys.map(Math.log))); return { a: Math.exp(r.a), b: Math.exp(r.b), r: r.r }; }
+    case 'pow': { const r = lin(chk(xs.map(Math.log)), chk(ys.map(Math.log))); return { a: Math.exp(r.a), b: r.b, r: r.r }; }
+    case 'quad': {
+      const S = k => xs.reduce((a, x) => a + x ** k, 0), T = k => xs.reduce((a, x, i) => a + x ** k * ys[i], 0);
+      const M = [[n, S(1), S(2), T(0)], [S(1), S(2), S(3), T(1)], [S(2), S(3), S(4), T(2)]];
+      for (let c = 0; c < 3; c++) {
+        let pv = c; for (let r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[pv][c])) pv = r;
+        [M[c], M[pv]] = [M[pv], M[c]];
+        if (Math.abs(M[c][c]) < 1e-300) throw ME();
+        for (let r = 0; r < 3; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k < 4; k++) M[r][k] -= f * M[c][k]; }
+      }
+      return { a: M[0][3] / M[0][0], b: M[1][3] / M[1][1], c: M[2][3] / M[2][2] };
+    }
+  }
+  throw SE();
+}
+
+/* ---------- Distribucions ---------- */
+function erf(x) {
+  // Abramowitz-Stegun 7.1.26 millorada amb sèrie per a |x| petit
+  const s = Math.sign(x); x = Math.abs(x);
+  if (x < 3) {
+    let sum = x, term = x, n = 0;
+    while (Math.abs(term) > 1e-17 * Math.abs(sum) && n < 200) { n++; term *= -x * x / n; sum += term / (2 * n + 1); }
+    return s * 2 / Math.sqrt(Math.PI) * sum;
+  }
+  // fracció contínua per a la cua
+  let f = 0;
+  for (let k = 60; k >= 1; k--) f = k / 2 / (x + f);
+  return s * (1 - Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + f));
+}
+const normCDF = z => 0.5 * (1 + erf(z / Math.SQRT2));
+function invNorm(p) {
+  if (p <= 0 || p >= 1) throw ME();
+  let lo = -40, hi = 40;
+  for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (normCDF(m) < p) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function lnFact(n) { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; }
+function binomPD(x, N, p) {
+  if (!Number.isInteger(x) || !Number.isInteger(N) || N < 0 || p < 0 || p > 1 || N > 100000) throw ME();
+  if (x < 0 || x > N) return 0;
+  if (p === 0) return x === 0 ? 1 : 0;
+  if (p === 1) return x === N ? 1 : 0;
+  return Math.exp(lnFact(N) - lnFact(x) - lnFact(N - x) + x * Math.log(p) + (N - x) * Math.log(1 - p));
+}
+function poissonPD(x, l) {
+  if (!Number.isInteger(x) || l <= 0) throw ME();
+  if (x < 0) return 0;
+  return Math.exp(-l + x * Math.log(l) - lnFact(x));
+}
+const DIST = {
+  binPD: (x, N, p) => binomPD(x, N, p),
+  binCD: (x, N, p) => { let s = 0; for (let i = 0; i <= Math.min(x, N); i++) s += binomPD(i, N, p); return Math.min(1, s); },
+  normPD: (x, mu, sg) => { if (sg <= 0) throw ME(); return Math.exp(-((x - mu) ** 2) / (2 * sg * sg)) / (sg * Math.sqrt(2 * Math.PI)); },
+  normCD: (lo, hi, mu, sg) => { if (sg <= 0) throw ME(); return normCDF((hi - mu) / sg) - normCDF((lo - mu) / sg); },
+  invN: (a, mu, sg) => { if (sg <= 0 || a < 0 || a > 1) throw ME(); return mu + sg * invNorm(a); },
+  poiPD: (x, l) => poissonPD(x, l),
+  poiCD: (x, l) => { let s = 0; for (let i = 0; i <= x; i++) s += poissonPD(i, l); return Math.min(1, s); }
+};
+
 /* ---------- Format de sortida ---------- */
 function roundDisplay(v, fmt) {
   const x = num(v);
@@ -909,7 +1018,7 @@ function toDMS(x) {
 }
 
 return { CalcError, R, F, num, isInt, add, sub, mul, div, neg, pow, decLit, lex, parse, evaluate,
-  decParts, exactForm, mixedParts, primeFactors, toDMS, statVar, SUP, sign, ZERO, ONE, sameVal, clean, roundDisplay, fromFloat };
+  decParts, exactForm, regression, DIST, mixedParts, primeFactors, toDMS, statVar, SUP, sign, ZERO, ONE, sameVal, clean, roundDisplay, fromFloat };
 })();
 if (typeof module !== 'undefined') module.exports = Eng;
 
@@ -947,7 +1056,7 @@ function seqHas(seq, pred) {
 }
 function seqVars(seq, out = []) {
   for (const it of seq.items) {
-    if (it.t === 'c') { if (/^[A-FXYM]$/.test(it.v) && !out.includes(it.v)) out.push(it.v); }
+    if (it.t === 'c') { if (/^[A-FXYZM]$/.test(it.v) && !out.includes(it.v)) out.push(it.v); }
     else if (['integ', 'deriv', 'sum', 'prod'].includes(it.k)) { it.s.slice(1).forEach(s => seqVars(s, out)); const inner = seqVars(it.s[0], []); inner.filter(v => v !== 'X' && !out.includes(v)).forEach(v => out.push(v)); }
     else it.s.forEach(s => seqVars(s, out));
   }
@@ -1065,6 +1174,9 @@ function tokTxt(v, cl) {
   if (/^[0-9.]$/.test(v)) return v;
   if (v.startsWith('f:')) return FN_TXT[v.slice(2)] || v;
   if (v.startsWith('sv:')) return (cl ? SV_TXT_CL : SV_TXT)[v.slice(3)] || v;
+  if (v.startsWith('uf:')) return v.slice(3) + '(';
+  if (v === 'preans') return 'PreAns';
+  if (!cl && /^[XYZ]$/.test(v)) return `<i>${v.toLowerCase()}</i>`;
   if (/^[A-F]$|^M$/.test(v)) return v;
   return TOK[v] !== undefined ? TOK[v] : v;
 }
@@ -1167,7 +1279,7 @@ function dmsHTML(x) {
 }
 
 /* ---------- Estat ---------- */
-const DEF = () => ({ angle: 'D', fmt: { type: 'norm', n: 1 }, mixed: false, vars: {}, ans: null, stat: [] });
+const DEF = () => ({ angle: 'D', fmt: { type: 'norm', n: 1 }, mixed: false, vars: {}, ans: null, preans: null, stat: [], statY: [], st2: false, reg: 'lin', io: 'mathO', fdef: {} });
 let MID = 'nat', M = null, cfg = DEF();
 const st = {};
 function freshState() {
@@ -1179,11 +1291,21 @@ function freshState() {
     tbl: null, statSel: 0, statEd: null, eqn: null, calcCtx: null, lastExprFrac: false, info: null
   });
 }
+function serSeq(seq) { return seq.items.map(it => it.t === 'c' ? it.v : { k: it.k, s: it.s.map(serSeq) }); }
+function desSeq(arr, parent) {
+  const sq = newSeq(parent);
+  for (const it of arr) {
+    if (typeof it === 'string') sq.items.push({ t: 'c', v: it });
+    else { const n = { t: 'T', k: it.k, s: [], ps: sq }; it.s.forEach((a, i) => n.s.push(desSeq(a, { node: n, idx: i }))); sq.items.push(n); }
+  }
+  return sq;
+}
 function serVal(v) { return v ? (v.r ? { n: v.n.toString(), d: v.d.toString() } : { f: v.f }) : null; }
 function desVal(o) { return o ? (o.f !== undefined ? E.F(o.f) : E.R(BigInt(o.n), BigInt(o.d))) : null; }
 function save() {
   try {
-    const o = { angle: cfg.angle, fmt: cfg.fmt, mixed: cfg.mixed, ans: serVal(cfg.ans), stat: cfg.stat.map(serVal), vars: {} };
+    const o = { angle: cfg.angle, fmt: cfg.fmt, mixed: cfg.mixed, ans: serVal(cfg.ans), preans: serVal(cfg.preans), stat: cfg.stat.map(serVal), statY: cfg.statY.map(serVal), st2: cfg.st2, reg: cfg.reg, io: cfg.io, fdef: {}, vars: {} };
+    for (const k in cfg.fdef) o.fdef[k] = serSeq(cfg.fdef[k]);
     for (const k in cfg.vars) o.vars[k] = serVal(cfg.vars[k]);
     localStorage.setItem('calc3-' + MID, JSON.stringify(o));
     localStorage.setItem('calc-model', MID);
@@ -1195,12 +1317,20 @@ function load() {
     const o = JSON.parse(localStorage.getItem('calc3-' + MID) || 'null');
     if (o) {
       cfg.angle = o.angle || 'D'; cfg.fmt = o.fmt || cfg.fmt; cfg.mixed = !!o.mixed;
-      cfg.ans = desVal(o.ans); cfg.stat = (o.stat || []).map(desVal);
+      cfg.ans = desVal(o.ans); cfg.preans = desVal(o.preans); cfg.stat = (o.stat || []).map(desVal); cfg.statY = (o.statY || []).map(desVal);
+      cfg.st2 = !!o.st2; cfg.reg = o.reg || 'lin'; cfg.io = o.io || 'mathO';
+      for (const k in o.fdef || {}) cfg.fdef[k] = desSeq(o.fdef[k], null);
       for (const k in o.vars || {}) cfg.vars[k] = desVal(o.vars[k]);
     }
   } catch (e) { cfg = DEF(); }
 }
-const envOf = () => ({ vars: cfg.vars, ans: cfg.ans, angle: cfg.angle, fmt: cfg.fmt, stat: cfg.stat });
+const envOf = () => ({ vars: cfg.vars, ans: cfg.ans, preans: cfg.preans, angle: cfg.angle, fmt: cfg.fmt, stat: cfg.stat, ufn: userFn });
+function userFn(name, v, depth) {
+  const sq = cfg.fdef[name];
+  if (!sq || !sq.items.length) throw new E.CalcError('Syntax');
+  const env = envOf(); env.local = { X: v }; env.ufDepth = depth;
+  return E.evaluate(E.parse(E.lex(sq), parseOpt()), env);
+}
 const parseOpt = () => ({ impHigh: M.impHigh });
 function evalSeq(seq, local) {
   const t = E.lex(seq);
@@ -1230,6 +1360,8 @@ function indicators() {
   if (st.mode === 'stat') on.push(['STAT', '']);
   if (st.mode === 'table') on.push(['TAULA', '']);
   if (st.mode === 'eqn') on.push(['EQN', '']);
+  const appN = { dist: 'DIST', ineq: 'INEQ', ratio: 'RAÓ', box: 'BOX' }[st.mode]; if (appN) on.push([appN, '']);
+  if (M.style === 'mod') on.push([cfg.io === 'decO' ? 'Math/Dec' : 'Math', '']);
   on.push([{ D: 'D', R: 'R', G: 'G' }[cfg.angle], 'iu']);
   if (cfg.fmt.type === 'fix') on.push(['FIX', '']);
   if (cfg.fmt.type === 'sci') on.push(['SCI', '']);
@@ -1314,7 +1446,8 @@ function render() {
     body = `<div class="err"><div class="et">${st.err === 'Math' ? 'Math ERROR' : st.err === 'Solve' ? 'No es pot resoldre' : st.err === 'Mem' ? 'Memòria plena' : 'Syntax ERROR'}</div>${M.style === 'cl' ? '' : '<div class="eh">[AC] : Cancel·la<br>[◀][▶] : Ves-hi</div>'}</div>`;
   } else if (s === 'prompt') {
     const p = st.prompt;
-    const edH = M.style === 'cl' ? inputHTML(true) : rSeq(st.ed.root, st.ed.cur);
+    let edH = M.style === 'cl' ? inputHTML(true) : rSeq(st.ed.root, st.ed.cur);
+    if (st.ed.empty() && p.def) edH += `<span class="dflt">${M.style === 'cl' ? esc(flatText(p.def, { i: 0 }, 16).vis) : rSeq(p.def, null)}</span>`;
     body = `<div class="l1 pl">${p.label}</div><div class="l2 pin">${edH}</div>${p.hint ? `<div class="ph2">${p.hint}</div>` : ''}`;
   } else if (s === 'lines') body = linesHTML();
   else if (s === 'tblView') body = tableHTML();
@@ -1350,9 +1483,11 @@ function showErr(e) {
 }
 function defaultView(v, fracInput) {
   if (M.style === 'cl') return { as: fracInput && E.num(v) !== undefined && ratOf(v) && v.r ? 'frac' : 'dec', eng: null };
+  if (M.style === 'mod' && cfg.io === 'decO') return { as: 'dec', eng: null };
   return { as: 'exact', eng: null };
 }
 function setResult(v, fracInput) {
+  cfg.preans = cfg.ans;
   cfg.ans = v.multi ? Object.assign({}, v, { multi: undefined }) : v;
   st.res = v; st.info = null;
   st.view = defaultView(v, fracInput);
@@ -1447,6 +1582,11 @@ function setMode(m) {
   if (m === 'stat') { st.statSel = cfg.stat.length; st.statEd = new Editor(M.flat); st.screen = 'statEd'; }
   if (m === 'table') { st.tbl = st.tbl || null; if (st.tblF) st.ed.set(st.tblF); }
   if (m === 'eqn') eqnTypeMenu();
+  if (m === 'stat' && M.style === 'mod') { st.screen = 'edit'; statTypeMenu(); }
+  if (m === 'dist') distMenu();
+  if (m === 'ineq') ineqMenu();
+  if (m === 'ratio') ratioMenu();
+  if (m === 'box') boxMenu();
 }
 
 /* ---------- Teclat: accions ---------- */
@@ -1458,11 +1598,12 @@ function startNew(withAns) {
 function doIns(a) {
   const ed = st.ed, nat = !M.flat;
   const simple = {
-    dot: '.', add: '+', sub: '-', mul: '*', div: '/', neg: 'neg', lp: '(', rp: ')', comma: ',', ans: 'ans', pi: 'pi', e: 'e', ran: 'ran',
+    dot: '.', add: '+', sub: '-', mul: '*', div: '/', neg: 'neg', lp: '(', rp: ')', comma: ',', ans: 'ans', preans: 'preans', pi: 'pi', e: 'e', ran: 'ran',
     sq: 'sq', cube: 'cube', inv: 'inv', fact: 'fact', pct: 'pct', npr: 'npr', ncr: 'ncr', dms: 'dms', udeg: 'udeg', urad: 'urad', ugra: 'ugra', eq: 'eq'
   };
   if (/^d[0-9]$/.test(a)) return ed.ins(a[1]);
-  if (/^v[A-FXYM]$/.test(a)) return ed.ins(a[1]);
+  if (/^v[A-FXYZM]$/.test(a)) return ed.ins(a[1]);
+  if (a.startsWith('uf:')) return ed.ins(a);
   if (a.startsWith('sv:')) return ed.ins(a);
   if (simple[a]) return ed.ins(simple[a]);
   if (a.startsWith('fn:')) {
@@ -1493,8 +1634,8 @@ function doIns(a) {
     case 'dmsIns': return ed.ins('dms');
   }
 }
-const INSERTS = a => /^d[0-9]$/.test(a) || /^v[A-FXYM]$/.test(a) || a.startsWith('fn:') || a.startsWith('sv:') ||
-  ['dot', 'add', 'sub', 'mul', 'div', 'neg', 'lp', 'rp', 'comma', 'ans', 'pi', 'e', 'ran', 'sq', 'cube', 'inv', 'fact', 'pct', 'npr', 'ncr', 'udeg', 'urad', 'ugra', 'eq', 'pow', 'xrt', 'exp', 'frac', 'mixed', 'logb', 'integ', 'deriv', 'sum', 'prod', 'tenpowK', 'dmsIns'].includes(a);
+const INSERTS = a => /^d[0-9]$/.test(a) || /^v[A-FXYZM]$/.test(a) || a.startsWith('fn:') || a.startsWith('sv:') || a.startsWith('uf:') ||
+  ['dot', 'add', 'sub', 'mul', 'div', 'neg', 'lp', 'rp', 'comma', 'ans', 'preans', 'pi', 'e', 'ran', 'sq', 'cube', 'inv', 'fact', 'pct', 'npr', 'ncr', 'udeg', 'urad', 'ugra', 'eq', 'pow', 'xrt', 'exp', 'frac', 'mixed', 'logb', 'integ', 'deriv', 'sum', 'prod', 'tenpowK', 'dmsIns'].includes(a);
 
 function press(k) {
   let a = k.m;
@@ -1503,7 +1644,7 @@ function press(k) {
   if (a !== 'shift' && a !== 'alpha') { st.shift = false; st.alpha = false; }
   // Memòria: STO / RCL esperen una lletra
   if (st.pending === 'sto' || st.pending === 'rcl') {
-    const letter = k.a && /^v[A-FXYM]$/.test(k.a) ? k.a[1] : (/^v[A-FXYM]$/.test(a) ? a[1] : null);
+    const letter = k.a && /^v[A-FXYZM]$/.test(k.a) ? k.a[1] : (/^v[A-FXYZM]$/.test(a) ? a[1] : null);
     const p = st.pending; st.pending = null;
     if (letter) {
       if (p === 'rcl') {
@@ -1575,6 +1716,9 @@ function act(a, k, wasShift) {
       if (st.mode === 'table' || st.mode === 'eqn') return toolsMenu();
       return openMenu(optnMenu());
     case 'recall': return openMenu(variableMenu());
+    case 'function': return openMenu(functionMenu());
+    case 'pgup': case 'pgdn': return;
+    case 'undo': return undo();
     case 'approx':
       if (scr === 'result' && st.res) { st.view = { as: 'dec', eng: null }; return; }
       exeKey(); if (st.screen === 'result') st.view = { as: 'dec', eng: null }; return;
@@ -1598,11 +1742,16 @@ function act(a, k, wasShift) {
     case 'ok': return exeKey();
   }
   if (a === 'ac' || a === 'back') {
+    if (a === 'ac') pushUndo();
     if (a === 'back' && st.mode !== 'comp' && st.mode !== 'sd' && scr === 'edit') return backFromMode();
     if (a === 'back' && scr === 'edit' && st.mode === 'comp') return;
     st.ed.clear(); st.res = null; st.info = null; st.screen = 'edit'; st.hyp = false; st.calcCtx = null; return;
   }
-  if (a === 'exe') return exeKey();
+  if (a === 'exe') {
+    if (scr === 'result' && st.res && M.style === 'mod' && st.view && st.view.as !== defaultView(st.res, false).as && !st.res.multi) { st.view = defaultView(st.res, false); return; }
+    return exeKey();
+  }
+  if (a === 'del' || INSERTS(a) || a === 'ac') pushUndo();
   if (a === 'del') {
     if (scr === 'result') { st.screen = 'edit'; st.ed.end(); return; }
     return st.ed.del();
@@ -1705,7 +1854,11 @@ function menuKey(a) {
     if (d >= 1) return pickMenu(d - 1);
     return;
   }
+  if (a === 'pgup') { m.sel = Math.max(0, m.sel - 6); return; }
+  if (a === 'pgdn') { m.sel = Math.min(m.items.length - 1, m.sel + 6); return; }
+  if (a === 'left' && m.parent && M.style === 'mod') { closeMenu(false); return; }
   if (a === 'up' || a === 'left') { m.sel = (m.sel - 1 + m.items.length) % m.items.length; return; }
+  if (a === 'right' && m.items[m.sel] && m.items[m.sel].sub) return pickMenu(m.sel);
   if (a === 'down' || a === 'right') { m.sel = (m.sel + 1) % m.items.length; return; }
   if (a === 'exe' || a === 'ok') return pickMenu(m.sel);
 }
@@ -1731,20 +1884,23 @@ function sdDel() {
 }
 
 /* ---------- Indicacions (CALC, SOLVE, taula, etc.) ---------- */
+function promptRaw(label, init, cb) { prompt(label, null, cb, null); st.prompt.raw = true; if (init) st.ed.set(init); }
 function prompt(label, init, cb, hint) {
   st.promptBack = { ed: st.ed, screen: st.screen === 'prompt' ? (st.promptBack ? st.promptBack.screen : 'edit') : st.screen };
   if (st.screen === 'prompt' && st.prompt && st.prompt.base) st.promptBack = st.prompt.base;
   const base = st.promptBack;
   st.ed = new Editor(M.flat);
-  if (init) st.ed.set(init);
-  st.prompt = { label, cb, hint, base };
+  st.prompt = { label, cb, hint, base, def: init && init.items.length ? init : null };
   st.screen = 'prompt';
 }
 function promptKey(a) {
   if (a === 'ac' || a === 'back') { const b = st.prompt.base; st.ed = b.ed; st.screen = b.screen === 'prompt' ? 'edit' : b.screen; if (st.screen === 'result' && !st.res) st.screen = 'edit'; st.prompt = null; return; }
+  if (a === 'pgup' || a === 'pgdn') return;
   if (a === 'exe' || a === 'ok') {
     let v = null;
-    if (!st.ed.empty()) { try { v = evalSeq(st.ed.root); } catch (e) { return showErr(e); } }
+    if (st.prompt.raw) v = cloneSeq(st.ed.root, null);
+    else if (!st.ed.empty()) { try { v = evalSeq(st.ed.root); } catch (e) { return showErr(e); } }
+    else if (st.prompt.def) { try { v = evalSeq(st.prompt.def); } catch (e) { return showErr(e); } }
     const p = st.prompt; const b = p.base;
     st.ed = b.ed; st.screen = b.screen === 'prompt' ? 'edit' : b.screen; st.prompt = null;
     p.cb(v);
@@ -1778,7 +1934,7 @@ function startCalc() {
   const base = cloneSeq(seq, null);
   let target = null, exprSeq = base;
   const sp = (() => { try { return splitEq(base); } catch (e) { return null; } })();
-  if (sp && sp[0].items.length === 1 && sp[0].items[0].t === 'c' && /^[A-FXYM]$/.test(sp[0].items[0].v)) { target = sp[0].items[0].v; exprSeq = sp[1]; }
+  if (sp && sp[0].items.length === 1 && sp[0].items[0].t === 'c' && /^[A-FXYZM]$/.test(sp[0].items[0].v)) { target = sp[0].items[0].v; exprSeq = sp[1]; }
   const vars = seqVars(exprSeq).filter(v => v !== target);
   const run = () => {
     st.ed.set(base);
@@ -1922,6 +2078,8 @@ function tableKey(a) {
   const t = st.tbl;
   if (a === 'up') t.sel = Math.max(0, t.sel - 1);
   else if (a === 'down') t.sel = Math.min(t.rows.length - 1, t.sel + 1);
+  else if (a === 'pgup') t.sel = Math.max(0, t.sel - 5);
+  else if (a === 'pgdn') t.sel = Math.min(t.rows.length - 1, t.sel + 5);
   else if (a === 'left') t.col = 0;
   else if (a === 'right') t.col = 1;
   else if (a === 'ac' || a === 'back' || a === 'exe') { st.screen = 'edit'; st.ed.set(st.tblF); }
@@ -1931,110 +2089,196 @@ function tableKey(a) {
 }
 
 /* ---------- Estadística (editor de dades) ---------- */
+function statRows() { return Math.max(cfg.stat.length, cfg.st2 ? cfg.statY.length : 0); }
 function statEdHTML() {
   const per = M.style === 'mod' ? 5 : 3;
-  const n = cfg.stat.length;
-  const rows = n + 1;
+  const two = cfg.st2 && M.style === 'mod';
+  const n = statRows();
+  st.statCol = two ? (st.statCol || 0) : 0;
   st.statSel = Math.max(0, Math.min(st.statSel, n));
-  const top = Math.max(0, Math.min(st.statSel - per + 1, rows - per));
-  let h = '<table class="tb st"><tr><th></th><th>x</th></tr>';
-  for (let i = top; i < Math.min(rows, top + per); i++) {
-    h += `<tr><td class="rn">${i + 1}</td><td class="${i === st.statSel ? 'sel' : ''}">${i < n ? short(cfg.stat[i], 10) : ''}</td></tr>`;
+  const top = Math.max(0, Math.min(st.statSel - per + 1, n + 1 - per));
+  let h = `<table class="tb st"><tr><th></th><th>x</th>${two ? '<th>y</th>' : ''}</tr>`;
+  for (let i = top; i < Math.min(n + 1, top + per); i++) {
+    const cx = i < cfg.stat.length ? short(cfg.stat[i], 10) : '';
+    const cy = two && i < cfg.statY.length ? short(cfg.statY[i], 10) : '';
+    h += `<tr><td class="rn">${i + 1}</td><td class="${i === st.statSel && st.statCol === 0 ? 'sel' : ''}">${cx}</td>${two ? `<td class="${i === st.statSel && st.statCol === 1 ? 'sel' : ''}">${cy}</td>` : ''}</tr>`;
   }
   h += '</table>';
-  const edH = M.style === 'cl' ? inputHTML(true) : rSeq(st.statEd.root, st.statEd.cur);
-  return h + `<div class="tin">${st.statEd.empty() && st.statSel < n ? valueHTML(cfg.stat[st.statSel], { as: 'dec', eng: null }) : edH}</div>`;
+  const col = st.statCol === 1 ? cfg.statY : cfg.stat;
+  const edH = rSeq(st.statEd.root, st.statEd.cur);
+  return h + `<div class="tin">${st.statEd.empty() && st.statSel < col.length ? valueHTML(col[st.statSel], { as: 'dec', eng: null }) : edH}</div>`;
 }
 function statEdKey(a) {
-  const ed = st.statEd;
+  const ed = st.statEd, two = cfg.st2 && M.style === 'mod';
+  const col = () => (st.statCol === 1 ? cfg.statY : cfg.stat);
   if (a === 'up') { st.statSel = Math.max(0, st.statSel - 1); ed.clear(); return; }
-  if (a === 'down') { st.statSel = Math.min(cfg.stat.length, st.statSel + 1); ed.clear(); return; }
+  if (a === 'down') { st.statSel = Math.min(statRows(), st.statSel + 1); ed.clear(); return; }
+  if (a === 'pgup') { st.statSel = Math.max(0, st.statSel - 5); ed.clear(); return; }
+  if (a === 'pgdn') { st.statSel = Math.min(statRows(), st.statSel + 5); ed.clear(); return; }
+  if (two && (a === 'left' || a === 'right') && ed.empty()) { st.statCol = a === 'left' ? 0 : 1; return; }
   if (a === 'exe' || (a === 'ok' && !ed.empty())) {
-    if (ed.empty()) { if (M.style !== 'mod' && st.statSel >= cfg.stat.length) return statResults(); st.statSel = Math.min(cfg.stat.length, st.statSel + 1); return; }
+    if (ed.empty()) { if (M.style !== 'mod' && st.statSel >= cfg.stat.length) return statResults(); st.statSel = Math.min(statRows(), st.statSel + 1); return; }
     try {
-      const swap = st.ed; st.ed = ed; const v = evalSeq(ed.root); st.ed = swap;
-      if (cfg.stat.length >= 160) return showErr(new E.CalcError('Mem'));
-      if (st.statSel < cfg.stat.length) cfg.stat[st.statSel] = v; else cfg.stat.push(v);
+      const v = evalSeq(ed.root);
+      if (statRows() >= (two ? 80 : 160) && st.statSel >= statRows()) return showErr(new E.CalcError('Mem'));
+      const c = col();
+      while (c.length < st.statSel) c.push(E.ZERO);
+      if (st.statSel < c.length) c[st.statSel] = v; else c.push(v);
+      if (two) { while (cfg.stat.length < cfg.statY.length) cfg.stat.push(E.ZERO); while (cfg.statY.length < cfg.stat.length) cfg.statY.push(E.ZERO); }
       st.statSel++; ed.clear(); save();
-    } catch (e) { st.errFrom = 'statEd'; showErr(e); st.errFrom = 'statEd'; }
+    } catch (e) { showErr(e); st.errFrom = 'statEd'; }
     return;
   }
   if (a === 'ok') return statResults();
   if (a === 'del') {
-    if (ed.empty() && st.statSel < cfg.stat.length) { cfg.stat.splice(st.statSel, 1); save(); return; }
+    if (ed.empty() && st.statSel < statRows()) { cfg.stat.splice(st.statSel, 1); if (two) cfg.statY.splice(st.statSel, 1); save(); return; }
     return ed.del();
   }
   if (a === 'ac') { ed.clear(); st.screen = 'edit'; st.ed.clear(); return; }
   if (a === 'back') { st.screen = 'edit'; st.ed.clear(); return; }
   if (a === 'left') { ed.left(); return; }
   if (a === 'right') { ed.right(); return; }
-  if (a === 'tools' || a === 'statmenu' || a === 'optn') { st.screen = 'edit'; return a === 'tools' ? toolsMenu() : openMenu(statMenu()); }
+  if (a === 'tools' || a === 'statmenu' || a === 'optn') { st.screen = 'edit'; return openMenu(statMenu()); }
   if (a === 'home') return goHome();
   if (a === 'mode') return modeKey();
   if (a === 'setup') return setupKey();
+  if (a === 'settings') return settingsMenu();
   if (a === 'abc') a = 'frac';
   if (INSERTS(a)) { const swap = st.ed; st.ed = ed; doIns(a); st.ed = swap; }
 }
+function statTypeMenu() {
+  openMenu({
+    title: 'Estadística', items: [
+      { label: '1 variable', act: () => { if (cfg.st2) { cfg.stat = []; cfg.statY = []; } cfg.st2 = false; save(); openStatEd(); } },
+      { label: '2 variables', sub: regTypeMenu(true) }
+    ]
+  });
+  st.menuFrom = { screen: 'edit' };
+}
+const REG = {
+  lin: ['<i>y</i>=<i>a</i>+<i>bx</i>', 'Lineal'], quad: ['<i>y</i>=<i>a</i>+<i>bx</i>+<i>cx</i>²', 'Quadràtica'], log: ['<i>y</i>=<i>a</i>+<i>b</i>·ln<i>x</i>', 'Logarítmica'],
+  eexp: ['<i>y</i>=<i>a</i>·<i>e</i><sup><i>bx</i></sup>', 'Exponencial <i>e</i>'], abexp: ['<i>y</i>=<i>a</i>·<i>b</i><sup><i>x</i></sup>', 'Exponencial <i>ab</i>'],
+  pow: ['<i>y</i>=<i>a</i>·<i>x</i><sup><i>b</i></sup>', 'Potencial'], inv: ['<i>y</i>=<i>a</i>+<i>b</i>/<i>x</i>', 'Inversa']
+};
+function regTypeMenu(fresh) {
+  return () => ({
+    title: 'Tipus de regressió', items: Object.entries(REG).map(([k, [f, l]]) => ({
+      label: `${l}: ${f}`, on: cfg.st2 && cfg.reg === k, act: () => {
+        if (fresh && !cfg.st2) { cfg.stat = []; cfg.statY = []; }
+        cfg.st2 = true; cfg.reg = k; save(); if (fresh) openStatEd();
+      }
+    }))
+  });
+}
+function openStatEd() { st.mode = 'stat'; st.screen = 'statEd'; st.statEd = new Editor(M.flat); st.statSel = statRows(); st.statCol = 0; }
 function statMenu() {
   const ins = (l, c) => ({ label: l, act: insertAct('sv:' + c) });
-  return {
-    title: 'Estadística', items: [
-      { label: 'Editor de dades', act: () => { st.screen = 'statEd'; st.statEd = new Editor(M.flat); st.statSel = cfg.stat.length; } },
-      { label: 'Resultats 1 variable', act: statResults },
-      { label: 'Sumes', sub: () => ({ items: [ins('Σx²', 'sum2'), ins('Σx', 'sum')] }) },
-      { label: 'Variables', sub: () => ({ items: [ins('n', 'n'), ins('x̄ (mitjana)', 'mean'), ins('σx (poblacional)', 'sgx'), ins('sx (mostral)', 'sx')] }) },
-      { label: 'Mín/Màx/Quartils', sub: () => ({ items: [ins('minX', 'min'), ins('Q1', 'q1'), ins('Med', 'med'), ins('Q3', 'q3'), ins('maxX', 'max')] }) },
-      { label: 'Esborra les dades', act: () => { cfg.stat = []; save(); } }
-    ]
-  };
+  const items = [
+    { label: 'Editor de dades', act: openStatEd },
+    { label: cfg.st2 && M.style === 'mod' ? 'Resultats 2 variables' : 'Resultats 1 variable', act: statResults }
+  ];
+  if (cfg.st2 && M.style === 'mod') {
+    items.push({ label: 'Resultats de la regressió', act: regResults });
+    items.push({ label: 'Tipus de regressió', sub: regTypeMenu(false) });
+  }
+  items.push(
+    { label: 'Inserta variables', sub: () => ({ items: [ins('n', 'n'), ins('x̄', 'mean'), ins('σx', 'sgx'), ins('sx', 'sx'), ins('Σx', 'sum'), ins('Σx²', 'sum2'), ins('minX', 'min'), ins('Q1', 'q1'), ins('Med', 'med'), ins('Q3', 'q3'), ins('maxX', 'max')] }) },
+    { label: 'Esborra totes les dades', act: () => { cfg.stat = []; cfg.statY = []; save(); } }
+  );
+  if (M.style === 'mod') items.push({ label: 'Canvia 1/2 variables', act: statTypeMenu });
+  return { title: 'Estadística', items };
 }
 function statResults() {
-  const list = [['n', 'n'], ['x̄', 'mean'], ['Σx', 'sum'], ['Σx²', 'sum2'], ['σx', 'sgx'], ['sx', 'sx'], ['minX', 'min'], ['Q1', 'q1'], ['Med', 'med'], ['Q3', 'q3'], ['maxX', 'max']];
-  st.lines = {
-    title: 'Resultats 1 variable', back: 'statEd', list: list.map(([l, c]) => {
-      let v; try { v = E.statVar(cfg.stat, c); } catch (e) { v = null; }
-      return [l + ' =', v ? valueHTML(v, { as: 'dec', eng: null }) : '—'];
-    })
-  };
+  const two = cfg.st2 && M.style === 'mod';
+  const dv = x => (x ? valueHTML(x, { as: 'dec', eng: null }) : '—');
+  const sv = (arr, c) => { try { return E.statVar(arr, c); } catch (e) { return null; } };
+  let list;
+  if (!two) {
+    const L = [['n', 'n'], ['x̄', 'mean'], ['Σx', 'sum'], ['Σx²', 'sum2'], ['σ²x', 'var'], ['σx', 'sgx'], ['s²x', 'svar'], ['sx', 'sx'], ['minX', 'min'], ['Q1', 'q1'], ['Med', 'med'], ['Q3', 'q3'], ['maxX', 'max']];
+    list = L.map(([l, c]) => {
+      if (c === 'var' || c === 'svar') { const s = sv(cfg.stat, c === 'var' ? 'sgx' : 'sx'); return [l + ' =', s ? dv(E.mul(s, s)) : '—']; }
+      return [l + ' =', dv(sv(cfg.stat, c))];
+    });
+  } else {
+    const X = cfg.stat, Y = cfg.statY;
+    const sxy = X.reduce((acc, x, i) => E.add(acc, E.mul(x, Y[i] || E.ZERO)), E.ZERO);
+    list = [['n', dv(sv(X, 'n'))], ['x̄', dv(sv(X, 'mean'))], ['ȳ', dv(sv(Y, 'mean'))], ['Σx', dv(sv(X, 'sum'))], ['Σy', dv(sv(Y, 'sum'))],
+      ['Σx²', dv(sv(X, 'sum2'))], ['Σy²', dv(sv(Y, 'sum2'))], ['Σxy', dv(sxy)], ['σx', dv(sv(X, 'sgx'))], ['σy', dv(sv(Y, 'sgx'))],
+      ['sx', dv(sv(X, 'sx'))], ['sy', dv(sv(Y, 'sx'))], ['minX', dv(sv(X, 'min'))], ['maxX', dv(sv(X, 'max'))], ['minY', dv(sv(Y, 'min'))], ['maxY', dv(sv(Y, 'max'))]]
+      .map(([l, v]) => [l + ' =', v]);
+  }
+  st.lines = { title: two ? 'Resultats 2 variables' : 'Resultats 1 variable', back: 'statEd', list };
   st.lscroll = 0; st.screen = 'lines';
+}
+function regResults() {
+  try {
+    const r = E.regression(cfg.stat.map(E.num), cfg.statY.map(E.num), cfg.reg);
+    const f = x => valueHTML(E.fromFloat(+x.toPrecision(12)), { as: 'dec', eng: null });
+    const list = [['', REG[cfg.reg][0]], ['<i>a</i> =', f(r.a)], ['<i>b</i> =', f(r.b)]];
+    if (r.c !== undefined) list.push(['<i>c</i> =', f(r.c)]);
+    if (r.r !== undefined && isFinite(r.r)) list.push(['<i>r</i> =', f(r.r)]);
+    st.lines = { title: 'Regressió ' + REG[cfg.reg][1].replace(/<[^>]+>/g, ''), back: 'statEd', list };
+    st.lscroll = 0; st.screen = 'lines';
+  } catch (e) { showErr(e); }
 }
 function linesKey(a) {
   if (a === 'up') { st.lscroll = Math.max(0, st.lscroll - 1); return; }
   if (a === 'down') { st.lscroll++; return; }
+  if (a === 'pgup') { st.lscroll = Math.max(0, st.lscroll - 5); return; }
+  if (a === 'pgdn') { st.lscroll += 5; return; }
+  if ((a === 'ac' || a === 'back' || a === 'exe' || a === 'ok') && st.lines.onBack) { const f = st.lines.onBack; st.lines = null; st.screen = 'edit'; return f(); }
   if (a === 'ac' || a === 'back' || a === 'exe' || a === 'ok') {
     const b = st.lines.back || 'edit';
     st.screen = b; st.lines = null;
     if (b === 'statEd') { st.statEd = new Editor(M.flat); }
-    if (b === 'eqnEd') st.eqn.view = null;
     return;
   }
   if (a === 'home') return goHome();
   if (a === 'tools' || a === 'optn') return toolsMenu();
 }
 
-/* ---------- Equacions (model modern) ---------- */
-const EQN_TYPES = {
-  s2: { title: 'Sistema 2×2', rows: 2, cols: 3, heads: ['a', 'b', 'c'], form: 'a<i>x</i>+b<i>y</i>=c' },
-  s3: { title: 'Sistema 3×3', rows: 3, cols: 4, heads: ['a', 'b', 'c', 'd'], form: 'a<i>x</i>+b<i>y</i>+c<i>z</i>=d' },
-  p2: { title: 'Polinomi grau 2', rows: 1, cols: 3, heads: ['a', 'b', 'c'], form: 'a<i>x</i>²+b<i>x</i>+c=0' },
-  p3: { title: 'Polinomi grau 3', rows: 1, cols: 4, heads: ['a', 'b', 'c', 'd'], form: 'a<i>x</i>³+b<i>x</i>²+c<i>x</i>+d=0' }
-};
+/* ---------- Equacions i inequacions ---------- */
+const VN = ['<i>x</i>', '<i>y</i>', '<i>z</i>', '<i>t</i>'];
+function eqType(id) {
+  const m = id.match(/^([spi])(\d)$/);
+  const n = +m[2];
+  const L = 'abcde';
+  if (m[1] === 's') {
+    return { kind: 's', n, title: `Sistema ${n}×${n}`, rows: n, cols: n + 1, heads: L.slice(0, n + 1).split(''),
+      form: L.slice(0, n).split('').map((c, i) => `${i ? '+' : ''}${c}${VN[i]}`).join('') + '=' + L[n] };
+  }
+  const pw = k => (k === 0 ? '' : k === 1 ? '<i>x</i>' : `<i>x</i>${'²³⁴'[k - 2]}`);
+  const form = L.slice(0, n + 1).split('').map((c, i) => `${i ? '+' : ''}${c}${pw(n - i)}`).join('');
+  return { kind: m[1], n, title: m[1] === 'p' ? `Polinomi grau ${n}` : `Inequació grau ${n}`, rows: 1, cols: n + 1, heads: L.slice(0, n + 1).split(''), form: form + (m[1] === 'p' ? '=0' : '') };
+}
 function eqnTypeMenu() {
   st.screen = 'edit';
-  openMenu({ title: 'Equacions', items: Object.entries(EQN_TYPES).map(([id, t]) => ({ label: t.title, act: () => eqnStart(id) })) });
+  const nat = M.style !== 'mod';
+  const items = nat
+    ? [['s2', 'Sistema 2 incògnites'], ['s3', 'Sistema 3 incògnites'], ['p2', 'Polinomi grau 2'], ['p3', 'Polinomi grau 3']].map(([id, l]) => ({ label: l, act: () => eqnStart(id) }))
+    : [
+      { label: 'Sistema d’equacions', sub: () => ({ items: [2, 3, 4].map(n => ({ label: `${n} incògnites`, act: () => eqnStart('s' + n) })) }) },
+      { label: 'Polinomi', sub: () => ({ items: [2, 3, 4].map(n => ({ label: `Grau ${n}`, act: () => eqnStart('p' + n) })) }) },
+      { label: 'Solver (resol)', act: solverStart }
+    ];
+  openMenu({ title: 'Equacions', items });
   st.menuFrom = { screen: 'edit' };
 }
-function eqnStart(id) {
-  const t = EQN_TYPES[id];
-  st.mode = 'eqn';
-  st.eqn = { id, t, a: Array.from({ length: t.rows }, () => Array(t.cols).fill(E.ZERO)), r: 0, c: 0, ed: new Editor(false) };
+function eqnStart(id, sign) {
+  const t = eqType(id);
+  if (sign) t.form += sign;
+  st.mode = id[0] === 'i' ? 'ineq' : 'eqn';
+  st.eqn = { id, t, sign, a: Array.from({ length: t.rows }, () => Array(t.cols).fill(E.ZERO)), r: 0, c: 0, ed: new Editor(false) };
   st.screen = 'eqnEd';
 }
 function eqnEdHTML() {
-  const q = st.eqn, t = q.t;
+  const q = st.eqn, t = q.t, w = t.cols > 4 ? 5 : 7;
   let h = `<div class="eqf">${t.form}</div><table class="tb eq"><tr><th></th>${t.heads.map(x => `<th>${x}</th>`).join('')}</tr>`;
-  q.a.forEach((row, i) => {
-    h += `<tr><td class="rn">${t.rows > 1 ? i + 1 : ''}</td>${row.map((v, j) => `<td class="${i === q.r && j === q.c ? 'sel' : ''}">${short(v, 6)}</td>`).join('')}</tr>`;
+  const per = M.style === 'mod' ? 4 : 2;
+  const top = Math.max(0, Math.min(q.r - per + 1, t.rows - per));
+  q.a.slice(top, top + per).forEach((row, j) => {
+    const i = top + j;
+    h += `<tr><td class="rn">${t.rows > 1 ? i + 1 : ''}</td>${row.map((v, k) => `<td class="${i === q.r && k === q.c ? 'sel' : ''}">${short(v, w)}</td>`).join('')}</tr>`;
   });
   h += '</table>';
   h += `<div class="tin">${q.ed.empty() ? valueHTML(q.a[q.r][q.c], { as: 'exact', eng: null }) : rSeq(q.ed.root, q.ed.cur)}</div>`;
@@ -2042,11 +2286,11 @@ function eqnEdHTML() {
 }
 function eqnEdKey(a) {
   const q = st.eqn, ed = q.ed, t = q.t;
-  const move = (dr, dc) => { q.c += dc; if (q.c >= t.cols) { q.c = 0; q.r++; } if (q.c < 0) { q.c = t.cols - 1; q.r--; } q.r = Math.max(0, Math.min(t.rows - 1, q.r)); q.r += dr; q.r = Math.max(0, Math.min(t.rows - 1, q.r)); ed.clear(); };
+  const move = (dr, dc) => { q.c += dc; if (q.c >= t.cols) { q.c = 0; q.r++; } if (q.c < 0) { q.c = t.cols - 1; q.r--; } q.r = Math.max(0, Math.min(t.rows - 1, q.r + dr)); ed.clear(); };
   if (a === 'exe') {
-    if (ed.empty()) return M.style === 'mod' ? move(0, 1) : eqnSolve();
+    if (ed.empty()) return eqnSolve();
     try { const v = evalSeq(ed.root); q.a[q.r][q.c] = v; move(0, 1); }
-    catch (e) { st.errFrom = 'eqnEd'; showErr(e); st.errFrom = 'eqnEd'; }
+    catch (e) { showErr(e); st.errFrom = 'eqnEd'; }
     return;
   }
   if (a === 'ok') return eqnSolve();
@@ -2055,8 +2299,8 @@ function eqnEdKey(a) {
   if (a === 'up') return move(-1, 0);
   if (a === 'down') return move(1, 0);
   if (a === 'del') return ed.del();
-  if (a === 'ac') { if (!ed.empty()) ed.clear(); else q.a[q.r][q.c] = E.ZERO; return; }
-  if (a === 'back' || a === 'tools' || a === 'optn') return eqnTypeMenu();
+  if (a === 'ac') { if (!ed.empty()) ed.clear(); else q.a = q.a.map(r => r.map(() => E.ZERO)); return; }
+  if (a === 'back' || a === 'tools' || a === 'optn') return st.mode === 'ineq' ? ineqMenu() : eqnTypeMenu();
   if (a === 'home') return goHome();
   if (a === 'settings') return settingsMenu();
   if (INSERTS(a)) { const swap = st.ed; st.ed = ed; doIns(a); st.ed = swap; }
@@ -2068,13 +2312,15 @@ function cfmt(re, im) {
   const imS = Math.abs(Math.abs(im) - 1) < 1e-12 ? '' : R(Math.abs(im));
   return `${reS}${reS ? (im < 0 ? ' − ' : ' + ') : (im < 0 ? '−' : '')}${imS}<i>i</i>`;
 }
+const exH = v => valueHTML(v, { as: M.style === 'mod' && cfg.io === 'decO' ? 'dec' : 'exact', eng: null });
+const fH = x => exH(E.fromFloat(+x.toPrecision(12)));
 function eqnSolve() {
-  const q = st.eqn, A = q.a;
+  const q = st.eqn, A = q.a, t = q.t;
+  if (t.kind === 'i') return ineqSolve();
   let list = [];
   try {
-    if (q.id === 's2' || q.id === 's3') {
-      const n = q.id === 's2' ? 2 : 3;
-      const m = A.map(r => r.slice());
+    if (t.kind === 's') {
+      const n = t.n, m = A.map(r => r.slice());
       for (let c = 0; c < n; c++) {
         let piv = -1;
         for (let r = c; r < n; r++) if (E.sign(m[r][c]) !== 0) { piv = r; break; }
@@ -2086,9 +2332,8 @@ function eqnSolve() {
           for (let k = c; k <= n; k++) m[r][k] = E.sub(m[r][k], E.mul(f, m[c][k]));
         }
       }
-      const names = ['x', 'y', 'z'];
-      list = Array.from({ length: n }, (_, i) => [`<i>${names[i]}</i> =`, valueHTML(E.div(m[i][n], m[i][i]), { as: 'exact', eng: null })]);
-    } else if (q.id === 'p2') {
+      list = Array.from({ length: n }, (_, i) => [`${VN[i]} =`, exH(E.div(m[i][n], m[i][i]))]);
+    } else if (t.kind === 'p' && t.n === 2) {
       const [a, b, c] = A[0];
       if (E.sign(a) === 0) throw new E.CalcError('Math');
       const D = E.sub(E.mul(b, b), E.mul(E.R(4n), E.mul(a, c)));
@@ -2097,23 +2342,31 @@ function eqnSolve() {
         const sq = E.pow(D, E.R(1n, 2n));
         const x1 = E.div(E.sub(E.neg(b), sq), twoA), x2 = E.div(E.add(E.neg(b), sq), twoA);
         const lo = E.num(x1) <= E.num(x2) ? x1 : x2, hi = lo === x1 ? x2 : x1;
-        if (E.sign(D) === 0) list = [['<i>x</i> =', valueHTML(x1, { as: 'exact', eng: null })]];
-        else list = [['<i>x</i>₁ =', valueHTML(hi, { as: 'exact', eng: null })], ['<i>x</i>₂ =', valueHTML(lo, { as: 'exact', eng: null })]];
+        list = E.sign(D) === 0 ? [['<i>x</i> =', exH(x1)]] : [['<i>x</i>₁ =', exH(hi)], ['<i>x</i>₂ =', exH(lo)]];
       } else {
         const re = E.num(E.div(E.neg(b), twoA)), im = Math.sqrt(-E.num(D)) / Math.abs(E.num(twoA));
         list = [['<i>x</i>₁ =', cfmt(re, im)], ['<i>x</i>₂ =', cfmt(re, -im)]];
       }
       const vx = E.div(E.neg(b), twoA), vy = E.sub(c, E.div(E.mul(b, b), E.mul(E.R(4n), a)));
-      list.push([`${E.sign(a) > 0 ? 'Mínim' : 'Màxim'} <i>x</i> =`, valueHTML(vx, { as: 'exact', eng: null })]);
-      list.push([`${E.sign(a) > 0 ? 'Mínim' : 'Màxim'} <i>y</i> =`, valueHTML(vy, { as: 'exact', eng: null })]);
+      const w = E.sign(a) > 0 ? 'Mín' : 'Màx';
+      list.push([`${w} <i>x</i> =`, exH(vx)], [`${w} <i>y</i> =`, exH(vy)]);
     } else {
       const co = A[0].map(E.num);
       if (co[0] === 0) throw new E.CalcError('Math');
       const roots = polyRoots(co);
-      list = roots.map((r, i) => [`<i>x</i>${'₁₂₃'[i]} =`, cfmt(r[0], r[1])]);
+      list = roots.map((r, i) => [`<i>x</i>${'₁₂₃₄'[i]} =`, cfmt(r[0], r[1])]);
+      if (t.n === 3) {
+        const [a, b, c] = co, D = 4 * b * b - 12 * a * c;
+        if (D > 0) {
+          const P = x => ((a * x + b) * x + c) * x + co[3];
+          const e1 = (-2 * b - Math.sqrt(D)) / (6 * a), e2 = (-2 * b + Math.sqrt(D)) / (6 * a);
+          const [mx, mn] = P(e1) > P(e2) ? [e1, e2] : [e2, e1];
+          list.push(['Màx <i>x</i> =', fH(mx)], ['Màx <i>y</i> =', fH(P(mx))], ['Mín <i>x</i> =', fH(mn)], ['Mín <i>y</i> =', fH(P(mn))]);
+        } else list.push(['', 'Sense màxim ni mínim local']);
+      }
     }
   } catch (e) { return showErr(e instanceof E.CalcError ? e : new E.CalcError('Math')); }
-  st.lines = { title: EQN_TYPES[q.id].title, back: 'eqnEd', list };
+  st.lines = { title: t.title, back: 'eqnEd', list };
   st.lscroll = 0; st.screen = 'lines';
 }
 function polyRoots(co) {
@@ -2122,7 +2375,7 @@ function polyRoots(co) {
   const cm = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]];
   const cd = (p, q) => { const d = q[0] * q[0] + q[1] * q[1]; return [(p[0] * q[0] + p[1] * q[1]) / d, (p[1] * q[0] - p[0] * q[1]) / d]; };
   const ev = x => { let r = [1, 0]; for (let i = 1; i <= n; i++) { r = cm(r, x); r[0] += a[i]; } return r; };
-  for (let it = 0; it < 500; it++) {
+  for (let it = 0; it < 800; it++) {
     let mx = 0;
     z = z.map((zi, i) => {
       let den = [1, 0];
@@ -2132,7 +2385,6 @@ function polyRoots(co) {
     });
     if (mx < 1e-15) break;
   }
-  // polit amb Newton i neteja
   z = z.map(r => {
     let x = r;
     for (let k = 0; k < 5; k++) {
@@ -2141,87 +2393,267 @@ function polyRoots(co) {
       if (Math.hypot(dp[0], dp[1]) < 1e-300) break;
       const d = cd(p, dp); x = [x[0] - d[0], x[1] - d[1]];
     }
-    if (Math.abs(x[1]) < 1e-9 * Math.max(1, Math.abs(x[0]))) x = [x[0], 0];
+    if (Math.abs(x[1]) < 1e-7 * Math.max(1, Math.abs(x[0]))) x = [x[0], 0];
     return x;
   });
   z.sort((p, q) => (Math.abs(p[1]) > 0) - (Math.abs(q[1]) > 0) || q[0] - p[0] || q[1] - p[1]);
   return z;
 }
+function solverStart() {
+  st.mode = 'eqn';
+  promptRaw('Equació:', null, seq => {
+    if (!seq || !seq.items.length) return eqnTypeMenu();
+    st.ed.set(seq); st.screen = 'edit';
+    startSolve();
+  });
+}
+function ineqMenu() {
+  st.screen = 'edit';
+  openMenu({
+    title: 'Inequacions', items: [2, 3, 4].map(n => ({
+      label: `Grau ${n}`, sub: () => ({
+        title: 'Signe', items: ['>0', '<0', '≥0', '≤0'].map(sg => ({ label: eqType('i' + n).form + sg, act: () => eqnStartIneq(n, sg) }))
+      })
+    }))
+  });
+  st.menuFrom = { screen: 'edit' };
+}
+function eqnStartIneq(n, sg) { eqnStart('i' + n, sg); }
+function ineqSolve() {
+  const q = st.eqn, co = q.a[0].map(E.num), sg = q.sign;
+  if (co[0] === 0) return showErr(new E.CalcError('Math'));
+  const P = x => co.reduce((acc, c) => acc * x + c, 0);
+  const rs = [...new Set(polyRoots(co).filter(r => r[1] === 0).map(r => +r[0].toPrecision(12)))].sort((a, b) => a - b);
+  const ok = v => { const e = Math.abs(v) < 1e-12 ? 0 : v; return sg === '>0' ? e > 0 : sg === '<0' ? e < 0 : sg === '≥0' ? e >= 0 : e <= 0; };
+  const pieces = [];
+  if (!rs.length) pieces.push({ t: 'reg', i: 0, v: ok(P(0)) });
+  else {
+    pieces.push({ t: 'reg', i: 0, v: ok(P(rs[0] - 1)) });
+    rs.forEach((r, i) => {
+      pieces.push({ t: 'pt', i, v: ok(P(r)) });
+      pieces.push({ t: 'reg', i: i + 1, v: ok(P(i + 1 < rs.length ? (r + rs[i + 1]) / 2 : r + 1)) });
+    });
+  }
+  const out = [];
+  let i = 0;
+  while (i < pieces.length) {
+    if (!pieces[i].v) { i++; continue; }
+    let j = i; while (j + 1 < pieces.length && pieces[j + 1].v) j++;
+    const s = pieces[i], e = pieces[j];
+    const left = s.t === 'reg' ? (s.i === 0 ? null : { x: rs[s.i - 1], inc: false }) : { x: rs[s.i], inc: true };
+    const right = e.t === 'reg' ? (e.i === rs.length ? null : { x: rs[e.i], inc: false }) : { x: rs[e.i], inc: true };
+    const X = '<i>x</i>';
+    if (!left && !right) out.push('Tots els nombres reals');
+    else if (!left) out.push(`${X} ${right.inc ? '≤' : '<'} ${fH(right.x)}`);
+    else if (!right) out.push(`${fH(left.x)} ${left.inc ? '≤' : '<'} ${X}`);
+    else if (left.x === right.x) out.push(`${X} = ${fH(left.x)}`);
+    else out.push(`${fH(left.x)} ${left.inc ? '≤' : '<'} ${X} ${right.inc ? '≤' : '<'} ${fH(right.x)}`);
+    i = j + 1;
+  }
+  if (!out.length) out.push('Sense solució');
+  st.lines = { title: q.t.form, back: 'eqnEd', list: out.map(o => ['', `<span class="ineq">${o}</span>`]) };
+  st.lscroll = 0; st.screen = 'lines';
+}
 
-/* ---------- Menús del model modern ---------- */
-const APPS = [
-  { id: 'comp', label: 'Calcular', ic: '±' },
-  { id: 'stat', label: 'Estadística', ic: 'x̄' },
-  { id: 'table', label: 'Taula', ic: '▦' },
-  { id: 'eqn', label: 'Equacions', ic: '=' }
+/* ---------- Distribució, raó i Math Box ---------- */
+const DISTS = [
+  { id: 'binPD', l: 'Binomial PD', p: [['<i>x</i>', 'x'], ['N', 'N'], ['<i>p</i>', 'p']] },
+  { id: 'binCD', l: 'Binomial CD', p: [['<i>x</i>', 'x'], ['N', 'N'], ['<i>p</i>', 'p']] },
+  { id: 'normPD', l: 'Normal PD', p: [['<i>x</i>', 'x'], ['μ', 'mu'], ['σ', 's']] },
+  { id: 'normCD', l: 'Normal CD', p: [['Inferior', 'lo'], ['Superior', 'hi'], ['μ', 'mu'], ['σ', 's']] },
+  { id: 'invN', l: 'Normal inversa', p: [['Àrea', 'a'], ['μ', 'mu'], ['σ', 's']] },
+  { id: 'poiPD', l: 'Poisson PD', p: [['<i>x</i>', 'x'], ['λ', 'l']] },
+  { id: 'poiCD', l: 'Poisson CD', p: [['<i>x</i>', 'x'], ['λ', 'l']] }
 ];
+const st_dist = {};
+function distMenu() {
+  st.screen = 'edit'; st.mode = 'dist';
+  openMenu({ title: 'Distribució', items: DISTS.map(d => ({ label: d.l, act: () => distAsk(d, 0, []) })) });
+  st.menuFrom = { screen: 'edit' };
+}
+function distAsk(d, i, vals) {
+  if (i >= d.p.length) return distCalc(d, vals);
+  const key = d.id + d.p[i][1];
+  const prev = st_dist[key];
+  prompt(`${d.p[i][0]}?`, prev ? seqOfVal(prev) : null, v => {
+    if (!v && !prev) return showErr(new E.CalcError('Syntax'));
+    const val = v || prev; st_dist[key] = val;
+    distAsk(d, i + 1, vals.concat([val]));
+  }, d.l);
+}
+function distCalc(d, vals) {
+  try {
+    const nums = vals.map(E.num);
+    const r = E.DIST[d.id](...nums);
+    if (!isFinite(r)) throw new E.CalcError('Math');
+    const res = E.fromFloat(+r.toPrecision(10));
+    cfg.preans = cfg.ans; cfg.ans = res; save();
+    const list = d.p.map(([l], i) => [l + ' =', valueHTML(vals[i], { as: 'dec', eng: null })]);
+    list.push([d.id === 'invN' ? '<b><i>x</i>Inv =</b>' : '<b>P =</b>', `<b>${valueHTML(res, { as: 'dec', eng: null })}</b>`]);
+    st.lines = { title: d.l, list, onBack: distMenu };
+    st.lscroll = 0; st.screen = 'lines';
+  } catch (e) { showErr(e instanceof E.CalcError ? e : new E.CalcError('Math')); }
+}
+function ratioMenu() {
+  st.screen = 'edit'; st.mode = 'ratio';
+  openMenu({
+    title: 'Raó', items: [
+      { label: '<i>a</i>:<i>b</i> = <i>x</i>:<i>d</i>', act: () => ratioAsk('x', ['a', 'b', 'd']) },
+      { label: '<i>a</i>:<i>b</i> = <i>c</i>:<i>x</i>', act: () => ratioAsk('c', ['a', 'b', 'c']) }
+    ]
+  });
+  st.menuFrom = { screen: 'edit' };
+}
+function ratioAsk(kind, names, i = 0, vals = {}) {
+  if (i >= names.length) {
+    try {
+      const x = kind === 'x' ? E.div(E.mul(vals.a, vals.d), vals.b) : E.div(E.mul(vals.b, vals.c), vals.a);
+      cfg.preans = cfg.ans; cfg.ans = x; save();
+      const f = kind === 'x' ? `${short(vals.a, 8)} : ${short(vals.b, 8)} = <i>x</i> : ${short(vals.d, 8)}` : `${short(vals.a, 8)} : ${short(vals.b, 8)} = ${short(vals.c, 8)} : <i>x</i>`;
+      st.lines = { title: 'Raó', list: [['', f], ['<i>x</i> =', exH(x)]], onBack: ratioMenu };
+      st.lscroll = 0; st.screen = 'lines';
+    } catch (e) { showErr(e); }
+    return;
+  }
+  const n = names[i];
+  prompt(`<i>${n}</i>?`, vals[n] ? seqOfVal(vals[n]) : null, v => {
+    if (!v) return showErr(new E.CalcError('Syntax'));
+    vals[n] = v; ratioAsk(kind, names, i + 1, vals);
+  });
+}
+function boxMenu() {
+  st.screen = 'edit'; st.mode = 'box';
+  openMenu({ title: 'Math Box', items: [{ label: 'Tirar daus', act: () => boxRun('dau') }, { label: 'Llançar monedes', act: () => boxRun('mon') }] });
+  st.menuFrom = { screen: 'edit' };
+}
+function boxRun(kind) {
+  const isD = kind === 'dau';
+  prompt(isD ? 'Nombre de daus (1~3)?' : 'Nombre de monedes (1~3)?', seqOfVal(E.R(1n)), nv => {
+    const n = nv ? Math.round(E.num(nv)) : 1;
+    if (n < 1 || n > 3) return showErr(new E.CalcError('Math'));
+    prompt('Nombre d’intents (1~250)?', seqOfVal(E.R(isD ? 10n : 10n)), tv => {
+      const T = tv ? Math.round(E.num(tv)) : 10;
+      if (T < 1 || T > 250) return showErr(new E.CalcError('Math'));
+      const freq = {}; const lastRolls = [];
+      for (let k = 0; k < T; k++) {
+        let s = 0; const roll = [];
+        for (let j = 0; j < n; j++) { const r = isD ? 1 + Math.floor(Math.random() * 6) : Math.random() < 0.5 ? 1 : 0; s += r; roll.push(isD ? r : r ? 'C' : 'X'); }
+        freq[s] = (freq[s] || 0) + 1;
+        if (k < 5) lastRolls.push(roll.join(isD ? '+' : ''));
+      }
+      const lo = isD ? n : 0, hi = isD ? 6 * n : n;
+      const list = [];
+      for (let s = lo; s <= hi; s++) list.push([isD ? (n > 1 ? `Suma ${s}` : `Cara ${s}`) : `${s} ${s === 1 ? 'cara' : 'cares'}`, `${freq[s] || 0} <span class="rel">(${((freq[s] || 0) / T).toFixed(3)})</span>`]);
+      list.unshift(['Primers intents', lastRolls.join(', ')]);
+      st.lines = { title: `${isD ? 'Daus' : 'Monedes'}: ${n} × ${T}`, list, onBack: boxMenu };
+      st.lscroll = 0; st.screen = 'lines';
+    });
+  });
+}
+
+/* ---------- Funcions f(x) i g(x) ---------- */
+function functionMenu() {
+  const def = n => cfg.fdef[n] && cfg.fdef[n].items.length;
+  const items = [];
+  ['f', 'g'].forEach(n => {
+    items.push({ label: `Defineix ${n}(<i>x</i>)${def(n) ? ' ✓' : ''}`, act: () => promptRaw(`${n}(<i>x</i>)=`, def(n) ? cfg.fdef[n] : null, seq => { cfg.fdef[n] = seq; save(); }) });
+  });
+  ['f', 'g'].forEach(n => items.push({ label: `Insereix ${n}(`, act: insertAct('uf:' + n) }));
+  return { title: 'Funció', items };
+}
+
+/* ---------- Desfés ---------- */
+function pushUndo() {
+  if (!st.undo) st.undo = [];
+  if (st.screen !== 'edit') return;
+  st.undo.push(cloneSeq(st.ed.root, null));
+  if (st.undo.length > 40) st.undo.shift();
+}
+function undo() {
+  if (!st.undo || !st.undo.length) return;
+  st.ed.set(st.undo.pop()); st.screen = 'edit'; st.res = null; st.info = null;
+}
+
+/* ---------- Inici, configuració i menús ---------- */
+const APPS_ALL = {
+  comp: { label: 'Calcular', ic: '±' }, stat: { label: 'Estadística', ic: 'x̄' }, dist: { label: 'Distribució', ic: '⌒' },
+  table: { label: 'Taula', ic: '▦' }, eqn: { label: 'Equacions', ic: '=' }, ineq: { label: 'Inequacions', ic: '≥' },
+  ratio: { label: 'Raó', ic: '∶' }, box: { label: 'Math Box', ic: '⚂' }
+};
+const appList = () => (M.style === 'mod' ? ['comp', 'stat', 'dist', 'table', 'eqn', 'ineq', 'ratio', 'box'] : ['comp', 'stat', 'table', 'eqn']);
 function goHome() { st.home = st.home || 0; st.homeFrom = st.screen; st.screen = 'home'; }
 function homeHTML() {
-  return `<div class="home">${APPS.map((p, i) => `<div class="app ${i === st.home ? 'sel' : ''}"><div class="ic">${p.ic}</div><div class="al">${p.label}</div></div>`).join('')}</div>`;
+  const L = appList();
+  const sel = APPS_ALL[L[st.home]];
+  return `<div class="home ${L.length > 4 ? 'h8' : ''}">${L.map((id, i) => `<div class="app ${i === st.home ? 'sel' : ''}"><div class="ic">${APPS_ALL[id].ic}</div><div class="al">${L.length > 4 ? i + 1 : APPS_ALL[id].label}</div></div>`).join('')}</div>${L.length > 4 ? `<div class="hname">${st.home + 1}: ${sel.label}</div>` : ''}`;
 }
 function homeKey(a) {
-  if (a === 'left') st.home = (st.home + APPS.length - 1) % APPS.length;
-  else if (a === 'right') st.home = (st.home + 1) % APPS.length;
-  else if (a === 'up' || a === 'down') st.home = (st.home + 2) % APPS.length;
-  else if (/^d[1-4]$/.test(a)) { st.home = +a[1] - 1; homeKey('ok'); }
-  else if (a === 'ok' || a === 'exe') { st.screen = 'edit'; setMode(APPS[st.home].id); }
-  else if (a === 'back' || a === 'ac' || a === 'home') st.screen = st.homeFrom && st.homeFrom !== 'home' ? st.homeFrom : 'edit';
+  const L = appList(), n = L.length, cols = n > 4 ? 4 : 2;
+  if (a === 'left') st.home = (st.home + n - 1) % n;
+  else if (a === 'right') st.home = (st.home + 1) % n;
+  else if (a === 'up' || a === 'down') st.home = (st.home + cols) % n;
+  else if (/^d[1-9]$/.test(a) && +a[1] <= n) { st.home = +a[1] - 1; homeKey('ok'); }
+  else if (a === 'ok' || a === 'exe') { st.screen = 'edit'; setMode(L[st.home]); }
+  else if (a === 'back' || a === 'ac' || a === 'home') st.screen = st.homeFrom && st.homeFrom !== 'home' && st.homeFrom !== 'menu' ? st.homeFrom : 'edit';
   else if (a === 'settings') { st.screen = 'edit'; settingsMenu(); }
 }
 function backFromMode() { goHome(); }
 function settingsMenu() {
+  if (M.style !== 'mod') return setupKey();
   openMenu({
     title: 'Configuració', items: [
+      { label: 'Entrada/Sortida', sub: () => ({ items: [['MathI/MathO', 'mathO'], ['MathI/DecimalO', 'decO']].map(([l, v]) => ({ label: l, on: cfg.io === v, act: () => { cfg.io = v; save(); } })) }) },
       { label: 'Unitat d’angle', sub: angleMenu },
       { label: 'Format de nombre', sub: fmtMenu },
-      { label: 'Resultat amb fraccions', sub: fracSetMenu },
-      { label: 'Restableix', sub: clrMenu }
+      { label: 'Resultat amb fraccions', sub: () => ({ items: [{ label: 'Fracció mixta', on: cfg.mixed, act: () => { cfg.mixed = true; save(); } }, { label: 'Fracció impròpia', on: !cfg.mixed, act: () => { cfg.mixed = false; save(); } }] }) },
+      { label: 'Restableix', sub: () => ({ items: [
+        { label: 'Configuració i dades', act: () => { const k = { vars: cfg.vars, ans: cfg.ans, preans: cfg.preans }; cfg = Object.assign(DEF(), k); save(); } },
+        { label: 'Memòria de variables', act: () => { cfg.vars = {}; cfg.ans = null; cfg.preans = null; save(); } },
+        { label: 'Inicialitza-ho tot', act: () => { cfg = DEF(); save(); freshState(); } }
+      ] }) }
     ]
   });
 }
 function formatMenu() {
-  const set = as => () => { st.view = { as, eng: as === 'eng' ? 0 : null }; if (as === 'eng') st.view.as = 'dec'; };
-  return {
-    title: 'Format', items: [
-      { label: 'Estàndard', act: set('exact') },
-      { label: 'Decimal', act: set('dec') },
-      { label: 'Fracció impròpia', act: set('imp') },
-      { label: 'Fracció mixta', act: set('mix') },
-      { label: 'Notació ENG', act: set('eng') },
-      { label: 'Sexagesimal (°′″)', act: set('dms') },
-      { label: 'Factors primers', act: set('fact') }
-    ]
-  };
+  const v = st.res, set = (as, eng = null) => () => { st.view = { as, eng }; };
+  const items = [{ label: 'Estàndard', act: set('exact') }, { label: 'Decimal', act: set('dec') }];
+  if (E.primeFactors(v) && E.num(v) > 1) items.push({ label: 'Factors primers', act: set('fact') });
+  const r = ratOf(v);
+  if (r && r[1] !== 1n) items.push({ label: 'Fracció impròpia', act: set('imp') }, { label: 'Fracció mixta', act: set('mix') });
+  if (E.num(v) !== 0) items.push({ label: 'Notació ENG', act: set('dec', 0) });
+  items.push({ label: 'Sexagesimal', act: set('dms') });
+  return { title: 'Format', items };
 }
 function catalogMenu() {
   const I = (l, a) => ({ label: l, act: insertAct(a) });
-  return {
-    title: 'Catàleg', items: [
-      { label: 'Funcions', sub: () => ({ items: [I('log<sub>□</sub>□', 'logb'), I('log(', 'fn:log'), I('ln(', 'fn:ln'), I('<i>e</i><sup>□</sup>', 'fn:ex'), I('10<sup>□</sup>', 'fn:tenx'), I('|□| (Abs)', 'fn:abs'), I('ˣ√□', 'xrt'), I('∛□', 'fn:cbrt')] }) },
-      { label: 'Probabilitat', sub: () => ({ items: [I('%', 'pct'), I('x!', 'fact'), I('nPr', 'npr'), I('nCr', 'ncr'), I('Ran#', 'ran'), I('RanInt#(', 'fn:ranint')] }) },
-      { label: 'Càlcul numèric', sub: () => ({ items: [I('Int(', 'fn:int'), I('Intg(', 'fn:intg'), I('Rnd(', 'fn:rnd'), I('GCD(', 'fn:gcd'), I('LCM(', 'fn:lcm'), I('∫□ dx', 'integ'), I('d/dx', 'deriv'), I('Σ', 'sum'), I('Π', 'prod')] }) },
-      { label: 'Angles i coordenades', sub: () => ({ items: [I('°', 'udeg'), I('ʳ', 'urad'), I('ᵍ', 'ugra'), I('°′″', 'dmsIns'), I('Pol(', 'fn:pol'), I('Rec(', 'fn:rec')] }) },
-      { label: 'Hiperbòliques', sub: () => ({ items: ['sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh'].map(f => I(FN_TXT[f], 'fn:' + f)) }) },
-      { label: 'Constants', sub: () => ({ items: [I('π', 'pi'), I('<i>e</i>', 'e')] }) }
-    ]
-  };
+  const items = [
+    { label: 'Anàlisi de funcions', sub: () => ({ items: [I('Derivada <i>d</i>/<i>dx</i>', 'deriv'), I('Integral ∫', 'integ'), I('Sumatori Σ', 'sum'), I('Productori Π', 'prod'), I('Logaritme log<sub>□</sub>□', 'logb'), I('Logaritme neperià ln', 'fn:ln'), I('log(', 'fn:log')] }) },
+    { label: 'Probabilitat', sub: () => ({ items: [I('%', 'pct'), I('Factorial !', 'fact'), I('Permutació P', 'npr'), I('Combinació C', 'ncr'), I('Nombre aleatori Ran#', 'ran'), I('Enter aleatori RanInt#(', 'fn:ranint')] }) },
+    { label: 'Càlcul numèric', sub: () => ({ items: [I('Valor absolut Abs', 'fn:abs'), I('Arrodoniment Rnd(', 'fn:rnd'), I('Part entera Int(', 'fn:int'), I('Enter més gran Intg(', 'fn:intg'), I('MCD GCD(', 'fn:gcd'), I('mcm LCM(', 'fn:lcm')] }) },
+    { label: 'Angle, coordenades, sexagesimal', sub: () => ({ items: [I('Graus °', 'udeg'), I('Radiants ʳ', 'urad'), I('Graus centesimals ᵍ', 'ugra'), I('°′″', 'dmsIns'), I('Pol(', 'fn:pol'), I('Rec(', 'fn:rec')] }) },
+    { label: 'Hiperbòliques, trigonomètriques', sub: () => ({ items: ['sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'asin', 'acos', 'atan'].map(f => I(FN_TXT[f], 'fn:' + f)) }) },
+    { label: 'Altres', sub: () => ({ items: [I('Ans', 'ans'), I('PreAns', 'preans'), I('π', 'pi'), I('<i>e</i>', 'e'), I('√□', 'fn:sqrt'), I('ˣ√□', 'xrt'), I('∛□', 'fn:cbrt'), I('<i>x</i>⁻¹', 'inv'), I('<i>x</i>²', 'sq'), I('<i>x</i>³', 'cube'), I('^(', 'pow'), I('10<sup>□</sup>', 'tenpowK'), I('<i>e</i><sup>□</sup>', 'fn:ex'), I('(−)', 'neg'), I(',', 'comma'), I('=', 'eq')] }) }
+  ];
+  if (st.mode === 'stat') items.unshift({ label: 'Estadística', sub: () => statMenu().items.find(it => it.label === 'Inserta variables').sub() });
+  return { title: 'Catàleg', items };
 }
 function optnMenu() {
   const I = (l, a) => ({ label: l, act: insertAct(a) });
   return {
     title: 'Opcions', items: [
       { label: 'Hiperbòliques', sub: () => ({ items: ['sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh'].map(f => I(FN_TXT[f], 'fn:' + f)) }) },
-      { label: 'Estadística', act: () => setMode('stat') },
+      { label: 'Unitats d’angle', sub: () => ({ items: [I('°', 'udeg'), I('ʳ', 'urad'), I('ᵍ', 'ugra')] }) },
       I('|□| (Abs)', 'fn:abs'), I('Int(', 'fn:int'), I('Intg(', 'fn:intg'), I('Rnd(', 'fn:rnd'), I('GCD(', 'fn:gcd'), I('LCM(', 'fn:lcm'),
-      I('RanInt#(', 'fn:ranint'), I('Pol(', 'fn:pol'), I('Rec(', 'fn:rec'), I('Π', 'prod'), I('°', 'udeg'), I('ʳ', 'urad'), I('ᵍ', 'ugra')
+      I('RanInt#(', 'fn:ranint'), I('Pol(', 'fn:pol'), I('Rec(', 'fn:rec'), I('Π', 'prod')
     ]
   };
 }
 function variableMenu() {
-  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'X', 'Y', 'M'];
+  const names = M.style === 'mod' ? ['A', 'B', 'C', 'D', 'E', 'F', 'X', 'Y', 'Z'] : ['A', 'B', 'C', 'D', 'E', 'F', 'X', 'Y', 'M'];
+  const nm = n => (M.style !== 'cl' && /[XYZ]/.test(n) ? `<i>${n.toLowerCase()}</i>` : n);
   return {
     title: 'Variables', items: names.map(n => ({
-      label: `${n} = ${short(cfg.vars[n] || E.ZERO, 11)}`, sub: () => ({
+      label: `${nm(n)} = ${short(cfg.vars[n] || E.ZERO, 11)}`, sub: () => ({
         title: n, items: [
           { label: 'Recupera (insereix)', act: insertAct('v' + n) },
           { label: 'Desa-hi el resultat', act: () => storeTo(n) },
@@ -2233,17 +2665,16 @@ function variableMenu() {
 }
 function toolsMenu() {
   if (st.mode === 'stat') return openMenu(statMenu());
-  if (st.mode === 'table') return openMenu({ title: 'Taula', items: [{ label: 'Defineix f(x)', act: () => { st.screen = 'edit'; if (st.tblF) st.ed.set(st.tblF); } }, { label: 'Interval i pas', act: () => { if (st.tblF) { st.ed.set(st.tblF); tableStart(); } } }] });
+  if (st.mode === 'table') return openMenu({ title: 'Taula', items: [{ label: 'Defineix f(<i>x</i>)', act: () => { st.screen = 'edit'; if (st.tblF) st.ed.set(st.tblF); } }, { label: 'Interval i pas', act: () => { if (st.tblF) { st.ed.set(st.tblF); tableStart(); } } }] });
   if (st.mode === 'eqn') return eqnTypeMenu();
-  openMenu({
-    title: 'Eines', items: [
-      { label: 'Resol (SOLVE)', act: startSolve },
-      { label: 'Avalua amb valors (CALC)', act: startCalc },
-      { label: 'Inserta =', act: insertAct('eq') },
-      { label: 'Unitats d’angle', sub: () => ({ items: [['°', 'udeg'], ['ʳ', 'urad'], ['ᵍ', 'ugra']].map(([l, c]) => ({ label: l, act: insertAct(c) })) }) },
-      { label: 'Esborra memòria', sub: clrMenu }
-    ]
-  });
+  if (st.mode === 'ineq') return ineqMenu();
+  if (st.mode === 'dist') return distMenu();
+  if (st.mode === 'ratio') return ratioMenu();
+  if (st.mode === 'box') return boxMenu();
+  const items = [{ label: 'Desfés', act: undo }];
+  if (M.style === 'mod') items.push({ label: 'Resol (Solver)', act: startSolve }, { label: 'Avalua amb valors (CALC)', act: startCalc });
+  items.push({ label: 'Esborra memòria', sub: clrMenu });
+  openMenu({ title: 'Eines', items });
 }
 
 /* ---------- Definició dels models ---------- */
@@ -2282,19 +2713,19 @@ const MODELS = {
     expLbl: '×10<sup>x</sup>'
   },
   mod: {
-    name: 'Moderna FORMAT', style: 'mod', flat: false, impHigh: false,
-    top: [
-      [{ m: 'home', l: '⌂', c: 'k-md k-pill', t: 'Inici' }, { m: 'settings', l: '⚙', c: 'k-md k-pill', t: 'Configuració' }, 'PAD', { m: 'catalog', l: 'CATALOG', c: 'k-md k-pill' }, { m: 'tools', l: 'TOOLS', c: 'k-md k-pill' }],
-      [{ id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh k-pill' }, { id: 'alpha', m: 'alpha', l: 'ALPHA', c: 'k-al k-pill' }, 'PAD', { m: 'back', l: '↩', c: 'k-md k-pill', t: 'Enrere' }, { m: 'format', l: 'FORMAT', c: 'k-fmt k-pill' }]
+    name: 'Moderna FORMAT', style: 'mod', flat: false, impHigh: true,
+    grid: [
+      { m: 'on', l: 'ON', c: 'k-md' }, { m: 'home', l: 'HOME', c: 'k-md' }, null, { m: 'up', l: '▲', c: 'k-nav' }, null, { m: 'pgup', l: '⇈', c: 'k-nav k-pg', t: 'Pàgina amunt' },
+      { m: 'settings', l: 'CONFIG', c: 'k-md' }, { m: 'back', l: '↩', c: 'k-md', t: 'Enrere' }, { m: 'left', l: '◀', c: 'k-nav' }, { m: 'ok', l: 'OK', c: 'k-nav k-ok' }, { m: 'right', l: '▶', c: 'k-nav' }, { m: 'pgdn', l: '⇊', c: 'k-nav k-pg', t: 'Pàgina avall' },
+      { id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh' }, { m: 'variable', l: 'VARIABLE', c: 'k-md k-sm' }, { m: 'function', l: 'FUNCTION', c: 'k-md k-sm' }, { m: 'down', l: '▼', c: 'k-nav' }, { m: 'catalog', l: 'CATALOG', c: 'k-md k-sm' }, { m: 'tools', l: 'TOOLS', c: 'k-md k-sm' }
     ],
     rows: [
-      [{ m: 'vX', s: 'vY', l: '<i>x</i>', sl: '<i>y</i>' }, { m: 'frac', s: 'mixed', l: FR, sl: '□' + '<span class="kfr sm"><i></i><i></i></span>' }, { m: 'fn:sqrt', s: 'fn:cbrt', l: '√' + BOX, sl: '∛□' }, { m: 'sq', s: 'cube', l: '<i>x</i>²', sl: '<i>x</i>³' }, { m: 'pow', s: 'xrt', l: '<i>x</i><sup>□</sup>', sl: 'ˣ√□' }, { m: 'logb', s: 'fn:log', l: 'log<sub>□</sub>□', sl: 'log' }],
-      [{ m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: '<i>e</i><sup>□</sup>' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: 'sin⁻¹', al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: 'cos⁻¹', al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: 'tan⁻¹', al: 'F' }, { m: 'lp', s: 'fn:abs', l: '(', sl: 'Abs' }, { m: 'rp', s: 'comma', l: ')', sl: ',' }],
-      [{ m: 'neg', a: 'vA', l: '(−)', al: 'A' }, { m: 'inv', s: 'fact', a: 'vB', l: '<i>x</i>⁻¹', sl: '<i>x</i>!', al: 'B' }, { m: 'integ', s: 'deriv', a: 'vC', l: '∫<sub>□</sub><sup>□</sup>', sl: 'd/dx', al: 'C' }, { m: 'sum', s: 'prod', l: 'Σ', sl: 'Π' }, { m: 'dms', s: 'tenpowK', l: '°′″', sl: '10<sup>□</sup>' }, { m: 'variable', s: 'sto', a: 'eq', l: 'VAR', sl: 'STO', al: '=' }]
+      [{ m: 'vX', l: '<i>x</i>' }, { m: 'frac', s: 'mixed', l: FR, sl: '□' + '<span class="kfr sm"><i></i><i></i></span>' }, { m: 'fn:sqrt', s: 'xrt', l: '√' + BOX, sl: 'ˣ√□' }, { m: 'pow', s: 'inv', l: '<i>x</i><sup>□</sup>', sl: '<i>x</i>⁻¹' }, { m: 'sq', s: 'fn:log', l: '<i>x</i>²', sl: 'log' }, { m: 'logb', s: 'fn:ln', l: 'log<sub>□</sub>□', sl: 'ln' }],
+      [{ m: 'ans', s: 'preans', l: 'Ans', sl: 'PreAns' }, { m: 'fn:sin', s: 'fn:asin', l: 'sin', sl: 'sin⁻¹' }, { m: 'fn:cos', s: 'fn:acos', l: 'cos', sl: 'cos⁻¹' }, { m: 'fn:tan', s: 'fn:atan', l: 'tan', sl: 'tan⁻¹' }, { m: 'lp', s: 'eq', l: '(', sl: '=' }, { m: 'rp', s: 'comma', l: ')', sl: ',' }]
     ],
-    nums: 'std', numShift: { d0: 'fn:rnd', dot: 'ran', exp: 'pi', ans: 'e', mul: 'npr', div: 'ncr', add: 'fn:pol', sub: 'fn:rec', exe: 'pct' }, numAlpha: { dot: 'fn:ranint' },
-    numLbl: { d0: 'Rnd', dot: 'Ran#', exp: 'π', ans: '<i>e</i>', mul: 'nPr', div: 'nCr', add: 'Pol', sub: 'Rec', exe: '%' }, numALbl: { dot: 'RanInt' },
-    expLbl: '×10<sup>x</sup>'
+    numShift: { d7: 'pi', d8: 'e', d4: 'vA', d5: 'vB', d6: 'vC', d1: 'vD', d2: 'vE', d3: 'vF', add: 'dms', sub: 'neg', d0: 'vX', dot: 'vY', exp: 'vZ', exe: 'approx', del: 'undo' },
+    numLbl: { d7: 'π', d8: '<i>e</i>', d4: 'A', d5: 'B', d6: 'C', d1: 'D', d2: 'E', d3: 'F', add: '°′″', sub: '(−)', d0: '<i>x</i>', dot: '<i>y</i>', exp: '<i>z</i>', exe: '≈', del: 'UNDO' },
+    expLbl: '×10<sup>□</sup>', bottom: 'format'
   }
 };
 
@@ -2302,10 +2733,10 @@ function numRows(md) {
   const S = md.numShift || {}, SL = md.numLbl || {}, A = md.numAlpha || {}, AL = md.numALbl || {};
   const k = (m, l, c) => ({ m, l, s: S[m], sl: SL[m], a: A[m], al: AL[m], c });
   return [
-    [k('d7', '7', 'k-n'), k('d8', '8', 'k-n'), k('d9', '9', 'k-n'), k('del', 'DEL', 'k-del'), k('ac', 'AC', 'k-del')],
+    [k('d7', '7', 'k-n'), k('d8', '8', 'k-n'), k('d9', '9', 'k-n'), k('del', md.bottom === 'format' ? '⌫' : 'DEL', 'k-del'), k('ac', 'AC', 'k-del')],
     [k('d4', '4', 'k-n'), k('d5', '5', 'k-n'), k('d6', '6', 'k-n'), k('mul', '×', 'k-n'), k('div', '÷', 'k-n')],
     [k('d1', '1', 'k-n'), k('d2', '2', 'k-n'), k('d3', '3', 'k-n'), k('add', '+', 'k-n'), k('sub', '−', 'k-n')],
-    [k('d0', '0', 'k-n'), k('dot', md.style === 'cl' ? '•' : '.', 'k-n'), k('exp', md.expLbl, 'k-n'), k('ans', 'Ans', 'k-n'), k('exe', '=', 'k-n k-eq')]
+    [k('d0', '0', 'k-n'), k('dot', md.style === 'cl' ? '•' : '.', 'k-n'), k('exp', md.expLbl, 'k-n'), md.bottom === 'format' ? { m: 'format', l: 'FORMAT', c: 'k-fmt' } : k('ans', 'Ans', 'k-n'), k('exe', md.bottom === 'format' ? 'EXE' : '=', 'k-n k-eq')]
   ];
 }
 
@@ -2328,7 +2759,7 @@ function build(id) {
   freshState();
   const root = $('#calc');
   root.className = 'calc m-' + M.style;
-  const top = `<div class="top">${M.top.map((row, r) => row.map(k => k === 'PAD' ? (r === 0 ? `<div class="padcell">${padEl(M)}</div>` : '') : keyEl(k)).join('')).join('')}</div>`;
+  const top = M.grid ? `<div class="top grid">${M.grid.map(k => k ? keyEl(k) : '<div></div>').join('')}</div>` : `<div class="top">${M.top.map((row, r) => row.map(k => k === 'PAD' ? (r === 0 ? `<div class="padcell">${padEl(M)}</div>` : '') : keyEl(k)).join('')).join('')}</div>`;
   const fnr = `<div class="fnr">${M.rows.map(row => row.map(keyEl).join('')).join('')}</div>`;
   const nr = `<div class="nr">${numRows(M).map(row => row.map(keyEl).join('')).join('')}</div>`;
   root.innerHTML = `<div class="head"><span class="hn">${M.style === 'cl' ? 'CIENTÍFICA' : M.style === 'nat' ? 'NATURAL DISPLAY' : ''}</span>${M.style !== 'mod' ? '<span class="sol"><i></i><i></i><i></i><i></i></span>' : ''}</div>
