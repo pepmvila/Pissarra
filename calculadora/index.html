@@ -315,6 +315,7 @@ sup{font-size:.68em;line-height:0}
 .kt .tx math{font-size:1.4em}
 .top .key .tx math{font-size:1.5em}
 .tx annotation{display:none}
+.ln{white-space:nowrap}
 
 </style>
 </head>
@@ -1525,7 +1526,7 @@ function render() {
     const p = st.prompt;
     let edH = M.style === 'cl' ? inputHTML(true) : rSeq(st.ed.root, st.ed.cur);
     if (st.ed.empty() && p.def) edH += `<span class="dflt">${M.style === 'cl' ? esc(flatText(p.def, { i: 0 }, 16).vis) : rSeq(p.def, null)}</span>`;
-    body = `<div class="l1 pl">${p.label}</div><div class="l2 pin">${edH}</div>${p.hint ? `<div class="ph2">${p.hint}</div>` : ''}`;
+    body = `<div class="l1 pl">${p.label}</div><div class="l2 pin"><span class="ln">${edH}</span></div>${p.hint ? `<div class="ph2">${p.hint}</div>` : ''}`;
   } else if (s === 'lines') body = linesHTML();
   else if (s === 'tblView') body = tableHTML();
   else if (s === 'statEd') body = statEdHTML();
@@ -1534,8 +1535,9 @@ function render() {
   else {
     const res = s === 'result';
     const lab = st.mode === 'table' && s === 'edit' ? '<span class="lab">f(X)=</span>' : '';
-    body = `<div class="l1 ${M.style === 'cl' ? 'mono' : 'nat'}" id="inl">${lab}${inputHTML(!res)}</div>
-      <div class="l2 ${res ? 'res' : ''}">${res ? resultBlock() : (st.mode === 'sd' && st.info ? st.info : '')}</div>`;
+    const rb = res ? resultBlock() : (st.mode === 'sd' && st.info ? st.info : '');
+    body = `<div class="l1 ${M.style === 'cl' ? 'mono' : 'nat'}" id="inl">${lab}<span class="ln">${inputHTML(!res)}</span></div>
+      <div class="l2 ${res ? 'res' : ''}">${/class="(mline|sto|sdn)/.test(rb) ? rb : `<span class="ln">${rb}</span>`}</div>`;
   }
   scr.innerHTML = `<div class="inds">${indicators()}</div><div class="sbody s-${s}">${body}</div>`;
   const inl = $('#inl');
@@ -1547,6 +1549,7 @@ function render() {
       if (cr.left < ir.left + 4) inl.scrollLeft -= ir.left - cr.left + 12;
     } else if (s === 'result') inl.scrollLeft = 0;
   }
+  postHistory();
   document.querySelectorAll('.kb .key').forEach(k => {
     k.classList.toggle('lit-s', st.shift && k.dataset.id === 'shift');
     k.classList.toggle('lit-a', st.alpha && k.dataset.id === 'alpha');
@@ -2993,6 +2996,17 @@ function htmlToText(html) {
     return [...el.childNodes].map(walk).join('');
   };
   return [...box.childNodes].map(walk).join('').replace(/[  ]+/g, ' ').replace(/ *\n */g, '\n').trim();
+}
+let lastHist = '';
+function postHistory() {
+  if (window.parent === window) return;
+  if (st.screen !== 'result' && st.screen !== 'lines') return;
+  let text = '';
+  try { text = exportText(); } catch (e) { return; }
+  if (!text || text === lastHist) return;
+  lastHist = text;
+  const key = st.screen + ':' + (st.screen === 'lines' ? (st.lines && st.lines.title) : text.split(/ = |\n/)[0]);
+  window.parent.postMessage({ type: 'calc-history', text, key }, '*');
 }
 function exportText() {
   const exprH = M.style === 'cl' ? esc(st.ed.root.items.map(it => tokTxt(it.v, true).replace(/<[^>]+>/g, '')).join('')) : rSeq(st.ed.root, null);
