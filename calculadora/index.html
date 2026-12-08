@@ -127,41 +127,47 @@ sup{font-size:.68em;line-height:0}
 .pd.pr{right:0;top:16px;width:40px;height:48px;border-radius:4px 30px 30px 4px}
 .pd.pok{left:46px;top:27px;width:40px;height:26px;border-radius:13px;font:700 11px system-ui,sans-serif}
 
-/* ===== Model clàssic ===== */
-.m-cl{background:linear-gradient(160deg,#4a4d53,#2a2c30 55%,#1f2023);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35);color:#e9e9e9}
-.m-cl .head{color:#b9bcc2}
-.m-cl .sol{background:#1a1b1d}
-.m-cl .sol i{background:linear-gradient(#4a3a2c,#2c231b)}
-.m-cl .lcdw{background:#18191b;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-.m-cl .lcd{height:118px;background:linear-gradient(#b6bfa5,#a9b398);color:#1f2a1d;font-family:"DejaVu Sans Mono","Consolas","Courier New",monospace}
+/* ===== Model clàssic: moble antic de fusta ===== */
+.m-cl{background:
+  radial-gradient(ellipse at 30% 20%,rgba(255,220,170,.18),transparent 60%),
+  repeating-linear-gradient(92deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.07) 7px 9px,rgba(255,255,255,.03) 9px 13px),
+  repeating-linear-gradient(88deg,rgba(60,25,8,.0) 0 31px,rgba(60,25,8,.18) 31px 34px),
+  linear-gradient(160deg,#8a4f26,#6b3a1b 45%,#4e2912);
+  box-shadow:inset 0 0 0 6px #3a1e0c,inset 0 0 0 8px #b88a3e,inset 0 2px 18px rgba(0,0,0,.5),0 12px 30px rgba(40,20,5,.55);color:#f6ead2}
+.m-cl::before,.m-cl::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;top:16px;background:radial-gradient(circle at 35% 35%,#f6dc96,#b0832f 55%,#6d4c16);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.m-cl::before{left:16px}.m-cl::after{right:16px}
+.m-cl .head{color:#e9c877;font-family:Georgia,"Times New Roman",serif;letter-spacing:.32em;justify-content:center;text-shadow:0 1px 0 #2a1406}
+.m-cl .head .sol{display:none}
+.m-cl .lcdw{background:linear-gradient(#e2c071,#a87b2c);box-shadow:inset 0 1px 0 #fff3c4,inset 0 -2px 0 #6d4c16,0 3px 6px rgba(0,0,0,.5);padding:8px}
+.m-cl .lcd{height:118px;background:linear-gradient(#c9c29a,#b3ab80);color:#2b2414;font-family:"DejaVu Sans Mono","Consolas","Courier New",monospace;box-shadow:inset 0 2px 8px rgba(60,40,10,.55)}
 .m-cl .l1{font-size:21px;letter-spacing:.02em;padding-top:2px}
-.m-cl .l2{font-size:40px;font-family:"DejaVu Sans Mono","Consolas",monospace;letter-spacing:-.02em;line-height:1}
+.m-cl .l2{font-size:40px;letter-spacing:-.02em;line-height:1}
 .m-cl .l2 .mline{font-size:26px}
 .m-cl .mrow{font-size:20px}
 .m-cl .s-error .err{font-size:22px}
 .m-cl .s-prompt .l2{font-size:24px;justify-content:flex-start}
 .m-cl .s-lines .li{font-size:18px}
-.m-cl .key{background:linear-gradient(#3a3c41,#232427);color:#f1f1f1;box-shadow:0 2px 0 #111,inset 0 1px 0 rgba(255,255,255,.12)}
-.m-cl .nr .key{background:linear-gradient(#9aa3ad,#7f8893);color:#101214;box-shadow:0 2px 0 #3a3f45,inset 0 1px 0 rgba(255,255,255,.35)}
-.m-cl .nr .key.k-del{background:linear-gradient(#e3a04b,#c97f2c);color:#2a1606}
-.m-cl .key.k-sh{background:linear-gradient(#e0b350,#b98a2a);color:#231805}
-.m-cl .key.k-al{background:linear-gradient(#d55a4d,#a83b30);color:#fff}
-.m-cl .key.k-md{background:linear-gradient(#61656c,#44474d)}
-.m-cl .ks{color:#e7b84e}
-.m-cl .ka{color:#ff8a7a}
-.m-cl .pad{background:linear-gradient(#55585e,#34363a);box-shadow:0 2px 0 #111}
-.m-cl .pd{color:#ddd}
-.m-cl .key.lit-s{outline:2px solid #ffd77a}
-.m-cl .key.lit-a{outline:2px solid #ff9a8c}
-.m-cl .mi.sel{color:#1f2a1d}
+.m-cl .key{background:linear-gradient(#4a2a14,#2e180a);color:#f3e2bf;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 0 #1c0d04,inset 0 1px 0 rgba(255,210,150,.25),0 0 0 1px #8a6328}
+.m-cl .nr .key{background:linear-gradient(#fbf3df,#e5d6b4);color:#3a2210;box-shadow:0 3px 0 #8d7550,inset 0 1px 0 #fff,0 0 0 1px #b8995c}
+.m-cl .nr .key.k-del{background:linear-gradient(#8e2b22,#64180f);color:#f8e1b8;box-shadow:0 3px 0 #3c0c06,inset 0 1px 0 rgba(255,200,170,.3),0 0 0 1px #c9a24c}
+.m-cl .key.k-sh{background:linear-gradient(#e9c977,#b98d34);color:#2e1a06}
+.m-cl .key.k-al{background:linear-gradient(#9a3326,#6e1c12);color:#f8e1b8}
+.m-cl .key.k-md{background:linear-gradient(#6b4325,#4a2a14)}
+.m-cl .ks{color:#f0cd78}
+.m-cl .ka{color:#ffb39a}
+.m-cl .kt{font-family:Georgia,"Times New Roman",serif}
+.m-cl .pad{background:radial-gradient(ellipse at 50% 30%,#d7b261,#9c722a 70%);box-shadow:0 3px 0 #4d3410,inset 0 1px 0 #fff0b8}
+.m-cl .pd{color:#3a2210}
+.m-cl .key.lit-s{outline:2px solid #ffe29a}
+.m-cl .key.lit-a{outline:2px solid #ffb39a}
 
-/* ===== Model natural S⇔D ===== */
-.m-nat{background:linear-gradient(165deg,#2f4560,#1d2b3c 50%,#152030);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35);color:#e8eef5}
-.m-nat .head{color:#a9bdd3}
-.m-nat .sol{background:#0f1720}
+/* ===== Model natural: calculadora de sempre ===== */
+.m-nat{background:linear-gradient(170deg,#3b3e44,#24262a 40%,#1b1c1f);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 0 0 2px #4a4d53,0 10px 26px rgba(0,0,0,.4);color:#eceef1}
+.m-nat .head{color:#b6bac1}
+.m-nat .sol{background:#121315}
 .m-nat .sol i{background:linear-gradient(#3b3028,#241c16)}
-.m-nat .lcdw{background:#0e151e;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-.m-nat .lcd{height:150px;background:linear-gradient(#c9d3bd,#bcc7ae);color:#18241a;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif}
+.m-nat .lcdw{background:linear-gradient(#5d6168,#3f4248);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 4px rgba(0,0,0,.5)}
+.m-nat .lcd{height:150px;background:linear-gradient(#cdd3c2,#bec6b1);color:#17201a;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
 .m-nat .l1{font-size:22px;padding-top:4px;display:flex;align-items:center;min-height:2.3em}
 .m-nat .l2{font-size:30px}
 .m-nat .mi{font-size:18px;font-family:system-ui,sans-serif}
@@ -170,62 +176,65 @@ sup{font-size:.68em;line-height:0}
 .m-nat .s-prompt .l2{font-size:24px;justify-content:flex-start}
 .m-nat .tb{font-size:15px;font-family:system-ui,sans-serif}
 .m-nat .tbv,.m-nat .tin{font-size:19px}
-.m-nat .key{background:linear-gradient(#3b4e66,#2a3a4e);color:#f2f6fb;box-shadow:0 2px 0 #0d141d,inset 0 1px 0 rgba(255,255,255,.14)}
-.m-nat .nr .key{background:linear-gradient(#f3f5f8,#d9dee6);color:#152030;box-shadow:0 2px 0 #6c7787,inset 0 1px 0 #fff}
-.m-nat .nr .key.k-del{background:linear-gradient(#e9836c,#cc5f48);color:#fff}
-.m-nat .nr .key.k-eq{background:linear-gradient(#bfe0ef,#9ccbe1)}
-.m-nat .key.k-sh{background:linear-gradient(#e8b84f,#c3922c);color:#231805}
-.m-nat .key.k-al{background:linear-gradient(#e26e5f,#b9473a);color:#fff}
-.m-nat .key.k-md{background:linear-gradient(#546a85,#3d5068)}
-.m-nat .key.k-sdk{background:linear-gradient(#e6edf5,#c4d0de);color:#152030}
-.m-nat .ks{color:#f0c35d}
-.m-nat .ka{color:#ff9384}
-.m-nat .pad{background:linear-gradient(#4f6480,#34465d);box-shadow:0 2px 0 #0d141d}
-.m-nat .pd{color:#e4ecf5}
-.m-nat .key.lit-s{outline:2px solid #ffd77a}
-.m-nat .key.lit-a{outline:2px solid #ff9a8c}
+.m-nat .key{background:linear-gradient(#3e4147,#2a2c31);color:#f3f4f6;box-shadow:0 2px 0 #0e0f11,inset 0 1px 0 rgba(255,255,255,.14)}
+.m-nat .nr .key{background:linear-gradient(#f4f5f6,#dcdfe3);color:#1a1c20;box-shadow:0 2px 0 #74787f,inset 0 1px 0 #fff}
+.m-nat .nr .key.k-del{background:linear-gradient(#3f6fc4,#2c55a0);color:#fff;box-shadow:0 2px 0 #1b3564}
+.m-nat .nr .key.k-eq{background:linear-gradient(#f4f5f6,#dcdfe3)}
+.m-nat .key.k-sh{background:linear-gradient(#5a5d63,#45484e);color:#f2c14e}
+.m-nat .key.k-al{background:linear-gradient(#5a5d63,#45484e);color:#ff8a7a}
+.m-nat .key.k-md{background:linear-gradient(#5a5d63,#45484e)}
+.m-nat .ks{color:#e9b949}
+.m-nat .ka{color:#ff8676}
+.m-nat .pad{background:linear-gradient(#5e6268,#3f4248);box-shadow:0 2px 0 #0e0f11,inset 0 1px 0 rgba(255,255,255,.2)}
+.m-nat .pd{color:#e8eaee}
+.m-nat .key.lit-s{outline:2px solid #f2c14e}
+.m-nat .key.lit-a{outline:2px solid #ff8a7a}
 
-/* ===== Model modern FORMAT ===== */
-.m-mod{background:linear-gradient(170deg,#f6f5f1,#e6e4dd 60%,#d9d6cd);box-shadow:inset 0 2px 0 #fff,0 0 0 2px #bdb9ad inset,0 10px 30px rgba(0,0,0,.28);color:#2a2d33}
+/* ===== Model modern: aspecte espacial ===== */
+.m-mod{background:
+  radial-gradient(1px 1px at 12% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 4%,#cfe8ff 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 92% 31%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 46%,#bfe3ff 50%,transparent 51%),
+  radial-gradient(1px 1px at 50% 97%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 96% 72%,#e0d4ff 50%,transparent 51%),
+  radial-gradient(1px 1px at 3% 88%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 2%,#fff 50%,transparent 51%),
+  radial-gradient(ellipse at 85% 0%,rgba(120,70,255,.35),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(0,200,255,.25),transparent 55%),
+  linear-gradient(165deg,#141a33,#0a0d1d 55%,#05060f);
+  box-shadow:inset 0 0 0 1.5px rgba(120,220,255,.55),inset 0 0 24px rgba(80,160,255,.25),0 0 24px rgba(60,140,255,.35),0 12px 30px rgba(0,0,0,.6);color:#dff4ff}
 .m-mod .head{height:10px}
-.m-mod .lcdw{background:linear-gradient(#3b3f46,#2b2e34);box-shadow:inset 0 2px 6px rgba(0,0,0,.6);margin-top:8px}
-.m-mod .lcd{height:206px;background:linear-gradient(#f3f6f2,#e3e9e2);color:#15181c;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif}
-.m-mod .inds{height:17px;font-size:10.5px;border-bottom:1px solid rgba(0,0,0,.12);margin-bottom:4px;font-family:system-ui,sans-serif}
+.m-mod .lcdw{background:linear-gradient(#1b2340,#0d1226);box-shadow:inset 0 0 0 1px rgba(120,220,255,.45),0 0 14px rgba(0,190,255,.25);margin-top:8px}
+.m-mod .lcd{height:206px;background:radial-gradient(ellipse at 50% 0%,#0f2a3d,#061320 70%);color:#7ff3ff;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;text-shadow:0 0 6px rgba(0,230,255,.55)}
+.m-mod .inds{height:17px;font-size:10.5px;border-bottom:1px solid rgba(120,240,255,.25);margin-bottom:4px;font-family:system-ui,sans-serif}
 .m-mod .l1{font-size:23px;padding-top:6px;display:flex;align-items:center;min-height:2.5em}
 .m-mod .l2{font-size:30px}
 .m-mod .mi{font-size:16px;font-family:system-ui,sans-serif;padding:2px 6px}
+.m-mod .mi.sel{background:rgba(0,230,255,.85);color:#031018;text-shadow:none}
 .m-mod .mtitle{font-family:system-ui,sans-serif}
 .m-mod .li{font-size:18px}
 .m-mod .tb{font-size:14px;font-family:system-ui,sans-serif}
+.m-mod .tb td{border-left-color:rgba(120,240,255,.25)}
 .m-mod .tbv,.m-mod .tin{font-size:19px}
 .m-mod .eqf{font-size:13px;font-family:system-ui,sans-serif}
-.m-mod .s-error .err{font-size:20px;font-family:system-ui,sans-serif}
+.m-mod .s-error .err{font-size:20px;font-family:system-ui,sans-serif;color:#ff8fd8;text-shadow:0 0 6px rgba(255,80,200,.6)}
 .m-mod .s-prompt .l2{font-size:24px;justify-content:flex-start}
-.m-mod .key{background:linear-gradient(#ffffff,#e9e8e3);color:#23262c;box-shadow:0 2px 0 #a9a59a,inset 0 1px 0 #fff}
-.m-mod .fnr .key{background:linear-gradient(#4a4f58,#353940);color:#f4f5f7;box-shadow:0 2px 0 #1e2025,inset 0 1px 0 rgba(255,255,255,.14)}
-.m-mod .nr .key{background:linear-gradient(#ffffff,#ecebe6);color:#1c1f24}
-.m-mod .nr .key.k-del{background:linear-gradient(#3e5f93,#2b4673);color:#fff;box-shadow:0 2px 0 #1b2c48}
-.m-mod .nr .key.k-eq{background:linear-gradient(#3e5f93,#2b4673);color:#fff;box-shadow:0 2px 0 #1b2c48}
-.m-mod .key.k-pill{border-radius:14px;font-size:10.5px}
-.m-mod .key.k-sh{background:linear-gradient(#f0c766,#d6a63a);color:#2a1d04}
-.m-mod .key.k-al{background:linear-gradient(#e87a68,#cc5442);color:#fff}
-.m-mod .key.k-fmt{background:linear-gradient(#ff9d4d,#e5772a);color:#fff;box-shadow:0 2px 0 #a24f12}
-.m-mod .ks{color:#a0700f}
-.m-mod .ka{color:#c23f2c}
-.m-mod .pad{background:linear-gradient(#d4d1c8,#bfbbb0);box-shadow:0 2px 0 #8e8a7f;border-radius:40px}
-.m-mod .pd{color:#30333a}
-.m-mod .pd.pok{background:#fff;box-shadow:0 1px 0 #8e8a7f}
-.m-mod .key.lit-s{outline:2px solid #c38f1f}
-.m-mod .key.lit-a{outline:2px solid #c23f2c}
+.m-mod .app.sel{background:rgba(0,230,255,.12);border-color:#7ff3ff}
+.m-mod .key{background:linear-gradient(rgba(60,80,140,.55),rgba(20,28,60,.75));color:#e8f7ff;border:1px solid rgba(130,210,255,.45);box-shadow:0 0 8px rgba(70,160,255,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+.m-mod .fnr .key{background:linear-gradient(rgba(40,55,110,.7),rgba(14,20,48,.85))}
+.m-mod .nr .key{background:linear-gradient(rgba(90,110,170,.45),rgba(30,40,80,.7));color:#fff}
+.m-mod .nr .key.k-del{background:linear-gradient(rgba(255,70,190,.55),rgba(120,20,110,.75));border-color:rgba(255,140,230,.7);box-shadow:0 0 10px rgba(255,60,200,.4)}
+.m-mod .nr .key.k-eq{background:linear-gradient(rgba(0,220,255,.65),rgba(0,110,180,.8));border-color:#8ff6ff;box-shadow:0 0 12px rgba(0,220,255,.55);color:#021018}
+.m-mod .key.k-sh{background:linear-gradient(rgba(255,200,60,.75),rgba(180,120,10,.8));color:#1a1200;border-color:#ffd978;box-shadow:0 0 10px rgba(255,200,60,.45)}
+.m-mod .key.k-fmt{background:linear-gradient(rgba(170,90,255,.75),rgba(90,30,190,.85));color:#fff;border-color:#d6b6ff;box-shadow:0 0 12px rgba(160,90,255,.55)}
+.m-mod .key.k-md{background:linear-gradient(rgba(70,90,150,.5),rgba(25,32,68,.8))}
+.m-mod .key.k-nav{background:radial-gradient(circle at 50% 30%,rgba(120,200,255,.35),rgba(20,30,70,.85));color:#bff6ff;font-size:13px}
+.m-mod .key.k-ok{background:radial-gradient(circle,rgba(0,230,255,.6),rgba(0,90,160,.85));color:#021018;font-weight:700;box-shadow:0 0 12px rgba(0,220,255,.5)}
+.m-mod .ks{color:#ffd56a;text-shadow:0 0 4px rgba(255,200,60,.5)}
+.m-mod .ka{color:#ff8fd8}
+.m-mod .key.lit-s{outline:2px solid #ffd56a}
 .m-mod .top .key{font-size:13px}
-.m-mod .top .key.k-pill{font-size:10.5px}
 
 /* Model modern: graella superior */
 .top.grid{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,auto);row-gap:4px}
 .m-mod .top.grid .key{height:34px;border-radius:12px;font-size:11px}
 .m-mod .top.grid .key.k-sm{font-size:9.5px;letter-spacing:-.01em}
-.m-mod .key.k-nav{background:linear-gradient(#d9d6cd,#c4c0b5);color:#2c2f35;box-shadow:0 2px 0 #8e8a7f;font-size:13px}
-.m-mod .key.k-ok{background:#fff;font-weight:700}
 .m-mod .key.k-pg{font-size:17px}
 .m-mod .fnr .key{border-radius:12px}
 .m-mod .nr .key{border-radius:14px}
@@ -238,6 +247,74 @@ sup{font-size:.68em;line-height:0}
 .rel{opacity:.7;font-size:.8em}
 .ineq{white-space:nowrap}
 .dflt{opacity:.55;margin-left:.15em}
+
+/* ===== Revisió: decoració, icones i espais ===== */
+.deco{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:0}
+.calc>*:not(.deco){position:relative;z-index:1}
+.m-cl .deco{border-radius:36px}
+.m-cl{background:#7a4220}
+.tw{animation:tw 3.2s ease-in-out infinite}
+.tw.sp{transform-box:fill-box;transform-origin:center;animation-name:spk}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes spk{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+.shoot{animation:shoot 7s linear infinite;opacity:0}
+@keyframes shoot{0%{transform:translate(60px,120px);opacity:0}3%{opacity:1}12%{transform:translate(330px,205px);opacity:0}100%{transform:translate(330px,205px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tw,.shoot{animation:none}.shoot{opacity:0}}
+.m-mod{background:linear-gradient(165deg,#131a36,#090c1c 55%,#04050d)}
+.m-mod .head{height:30px}
+
+.ki{--ih:1.25em;height:var(--ih);vertical-align:middle;overflow:visible;flex:none}
+.kt .ki{--ih:1.2em}
+.key .ki{--ih:1.55em}
+.top .key .ki{--ih:1.5em}
+.key{letter-spacing:.01em}
+
+/* espais: bloc superior separat, funcions juntes, números omplint la resta */
+.keys{justify-content:flex-start;gap:0}
+.top{margin-bottom:18px}
+.fnr{row-gap:0}
+.fnr .key{height:36px}
+.kb{flex:1;display:flex;flex-direction:column;margin-top:14px}
+.nr{flex:1;grid-template-rows:repeat(4,1fr);margin-top:0}
+.nr .kc .key{flex:1;height:auto;min-height:44px}
+.nr .kc{min-height:0}
+
+/* tecles més treballades */
+.key{border-radius:10px;position:relative}
+.key::after{content:"";position:absolute;inset:1px 1px auto 1px;height:45%;border-radius:9px 9px 6px 6px;background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}
+.nr .key{font-size:22px;font-weight:600}
+.m-cl .key{font-weight:700}
+.m-cl .nr .key{font-size:23px}
+.m-nat .key{border-radius:9px}
+.m-nat .nr .key{border-radius:11px}
+.m-mod .key::after{background:linear-gradient(rgba(190,240,255,.18),rgba(190,240,255,0))}
+.m-mod .key{backdrop-filter:blur(2px)}
+.pad{box-shadow:0 2px 0 rgba(0,0,0,.4)}
+
+.m-cl .nr .key.k-del{font-size:17px;letter-spacing:.04em}
+.kc .key[data-k] .ki{}
+.top .key .ki{--ih:2.1em}
+.key .ki[viewBox='0 0 12 22']{--ih:1.95em}
+
+/* Noms */
+.hn small{font-size:.8em;letter-spacing:.1em}
+.m-cl .head .hn{font:italic 700 17px/1 Georgia,"Times New Roman",serif;letter-spacing:.08em;color:#f0cd78;text-shadow:0 1px 0 #2a1406,0 -1px 0 rgba(255,230,170,.35)}
+.m-nat .head .hn{font:700 12px/1 system-ui,sans-serif;letter-spacing:.22em;color:#c9ccd2}
+.m-nat .head .hn b{color:#7fb0ff;letter-spacing:.1em}
+.m-mod .head{justify-content:flex-start;padding-left:14px}
+.m-mod .head .hn{font:800 13px/1 system-ui,sans-serif;letter-spacing:.32em;color:#bff6ff;text-shadow:0 0 8px rgba(0,220,255,.8)}
+.m-mod .head .hn b{color:#e2b6ff;text-shadow:0 0 10px rgba(190,120,255,.9);letter-spacing:.18em}
+.m-cl .head{margin-top:8px}
+
+/* Etiquetes en LaTeX (MathML) */
+.tx{display:inline-flex;align-items:center;line-height:1}
+.tx .katex{font-size:1em}
+.tx math{font-family:"Latin Modern Math","STIX Two Math","Cambria Math",math;font-size:1.22em}
+.key .tx math{font-size:1.32em}
+.nr .key .tx math{font-size:1.05em}
+.kt .tx math{font-size:1.4em}
+.top .key .tx math{font-size:1.5em}
+.tx annotation{display:none}
 
 </style>
 </head>
@@ -1977,7 +2054,7 @@ function startSolve() {
       st.res = xv; cfg.ans = xv; save();
       st.view = { as: M.style === 'cl' ? 'dec' : 'exact', eng: null };
       st.screen = 'result';
-      st.info = `<div class="mline"><span>${unk}=</span><span>${valueHTML(xv, st.view)}</span></div><div class="mline sm"><span>L−R=</span><span>${decHTML(Math.abs(resid) < 1e-300 ? 0 : resid, { type: 'norm', n: 1 }, null, M.style === 'cl')}</span></div>`;
+      st.info = `<div class="mline"><span>${M.style === 'cl' || !/[XYZ]/.test(unk) ? unk : `<i>${unk.toLowerCase()}</i>`}=</span><span>${valueHTML(xv, st.view)}</span></div><div class="mline sm"><span>L−R=</span><span>${decHTML(Math.abs(resid) < 1e-300 ? 0 : resid, { type: 'norm', n: 1 }, null, M.style === 'cl')}</span></div>`;
       st.calcCtx = null;
     } catch (e) { showErr(e); }
   });
@@ -2678,39 +2755,58 @@ function toolsMenu() {
 }
 
 /* ---------- Definició dels models ---------- */
-const FR = '<span class="kfr"><i></i><i></i></span>';
-const BOX = '<i class="kbx"></i>';
+const TeX = t => `<span class="tx">${t}</span>`;
+/* Icones de les tecles (SVG, prenen el color del text) */
+const SVG = (w, h, body, cls = '') => `<svg class="ki ${cls}" viewBox="0 0 ${w} ${h}" style="width:calc(var(--ih) * ${(w / h).toFixed(3)})" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const Bx = (x, y, s, h = s) => `<rect x="${x}" y="${y}" width="${s}" height="${h}" rx="1"/>`;
+const Tx = (x, y, t, sz = 14, it = false) => `<text x="${x}" y="${y}" font-size="${sz}" ${it ? 'font-style="italic" font-family="Georgia,serif"' : 'font-family="system-ui,sans-serif"'} fill="currentColor" stroke="none">${t}</text>`;
+const RAD = x => `<path d="M${x} 11.5 L${x + 2.6} 10 L${x + 5.6} 16.5 L${x + 9.6} 2.2 H${x + 22}"/>`;
+const IC = {
+  frac: SVG(12, 22, Bx(2.5, 1.5, 7) + '<path d="M0.8 11 H11.2"/>' + Bx(2.5, 13.5, 7)),
+  mixed: SVG(20, 22, Bx(1, 7, 7.5) + Bx(11.5, 1.5, 6) + '<path d="M10 11 H19"/>' + Bx(11.5, 13.5, 6)),
+  sqrt: SVG(26, 18, RAD(1) + Bx(12.5, 5, 9)),
+  cbrt: SVG(26, 18, Tx(0.5, 8, '3', 7) + RAD(1) + Bx(12.5, 5, 9)),
+  xrt: SVG(26, 18, Bx(0.6, 1.2, 4.6) + RAD(1) + Bx(12.5, 5, 9)),
+  pow: SVG(20, 18, Tx(0, 16, 'x', 16, true) + Bx(11, 1, 7)),
+  ten: SVG(26, 18, Tx(0, 16, '10', 14) + Bx(17.5, 1, 7)),
+  epow: SVG(18, 18, Tx(0, 16, 'e', 16, true) + Bx(9.5, 1, 7)),
+  logb: SVG(44, 18, Tx(0, 13, 'log', 13) + Bx(21.5, 10.5, 6) + Bx(31, 2.5, 10, 11)),
+  integ: SVG(26, 22, Tx(0, 18, '∫', 21, true) + Bx(9, 1, 5) + Bx(9, 16, 5) + Bx(16, 6.5, 9)),
+  e10: SVG(30, 18, Tx(0, 16, '×10', 13) + Bx(23, 1, 6.5))
+};
+const FR = IC.frac;
+const BOX = '';
 const MODELS = {
   cl: {
     name: 'Clàssica', style: 'cl', flat: true, impHigh: true,
     top: [
       [{ id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh' }, { id: 'alpha', m: 'alpha', l: 'ALPHA', c: 'k-al' }, 'PAD', { m: 'mode', s: 'clr', l: 'MODE', sl: 'CLR', c: 'k-md' }, { m: 'calc', s: 'solve', a: 'eq', l: 'CALC', sl: 'SOLVE', al: '=', c: 'k-md' }],
-      [{ m: 'inv', s: 'fact', l: 'x⁻¹', sl: 'x!' }, { m: 'ncr', s: 'npr', l: '<i>n</i>C<i>r</i>', sl: '<i>n</i>P<i>r</i>' }, 'PAD', { m: 'fn:pol', s: 'fn:rec', l: 'Pol(', sl: 'Rec(' }, { m: 'cube', s: 'fn:cbrt', l: 'x³', sl: '∛' }]
+      [{ m: 'inv', s: 'fact', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">x^{-1}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo stretchy=\"false\">!</mo></mrow><annotation encoding=\"application/x-tex\">x!</annotation></semantics></math></span></span>" }, { m: 'ncr', s: 'npr', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mi mathvariant=\"normal\">C</mi><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">n\\mathrm{C}r</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mi mathvariant=\"normal\">P</mi><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">n\\mathrm{P}r</annotation></semantics></math></span></span>" }, 'PAD', { m: 'fn:pol', s: 'fn:rec', l: 'Pol(', sl: 'Rec(' }, { m: 'cube', s: 'fn:cbrt', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^{3}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mroot><mi mathvariant=\"normal\">□</mi><mn>3</mn></mroot></mrow><annotation encoding=\"application/x-tex\">\\sqrt[3]{\\square}</annotation></semantics></math></span></span>" }]
     ],
     rows: [
-      [{ m: 'abc', s: 'dc', l: 'a<sup>b</sup>/<sub>c</sub>', sl: 'd/c' }, { m: 'fn:sqrt', l: '√' }, { m: 'sq', l: 'x²' }, { m: 'pow', s: 'xrt', l: '^', sl: 'ˣ√' }, { m: 'fn:log', s: 'fn:tenx', l: 'log', sl: '10ˣ' }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: 'eˣ' }],
-      [{ m: 'neg', a: 'vA', l: '(−)', al: 'A' }, { m: 'dms', s: 'dmsL', a: 'vB', l: '°′″', sl: '←', al: 'B' }, { m: 'hyp', a: 'vC', l: 'hyp', al: 'C' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: 'sin⁻¹', al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: 'cos⁻¹', al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: 'tan⁻¹', al: 'F' }],
+      [{ m: 'abc', s: 'dc', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mstyle scriptlevel=\"0\" displaystyle=\"false\"><mfrac><mi>b</mi><mi>c</mi></mfrac></mstyle></mrow><annotation encoding=\"application/x-tex\">a\\tfrac{b}{c}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mi mathvariant=\"normal\">/</mi><mi>c</mi></mrow><annotation encoding=\"application/x-tex\">d/c</annotation></semantics></math></span></span>" }, { m: 'fn:sqrt', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msqrt><mi mathvariant=\"normal\">□</mi></msqrt></mrow><annotation encoding=\"application/x-tex\">\\sqrt{\\square}</annotation></semantics></math></span></span>" }, { m: 'sq', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^{2}</annotation></semantics></math></span></span>" }, { m: 'pow', s: 'xrt', l: '^', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mroot><mi mathvariant=\"normal\">□</mi><mi>x</mi></mroot></mrow><annotation encoding=\"application/x-tex\">\\sqrt[x]{\\square}</annotation></semantics></math></span></span>" }, { m: 'fn:log', s: 'fn:tenx', l: 'log', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mn>10</mn><mi>x</mi></msup></mrow><annotation encoding=\"application/x-tex\">10^{x}</annotation></semantics></math></span></span>" }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>e</mi><mi>x</mi></msup></mrow><annotation encoding=\"application/x-tex\">e^{x}</annotation></semantics></math></span></span>" }],
+      [{ m: 'neg', a: 'vA', l: '(−)', al: 'A' }, { m: 'dms', s: 'dmsL', a: 'vB', l: '°′″', sl: '←', al: 'B' }, { m: 'hyp', a: 'vC', l: 'hyp', al: 'C' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\sin^{-1}</annotation></semantics></math></span></span>", al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>cos</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\cos^{-1}</annotation></semantics></math></span></span>", al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>tan</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\tan^{-1}</annotation></semantics></math></span></span>", al: 'F' }],
       [{ m: 'rcl', s: 'sto', l: 'RCL', sl: 'STO' }, { m: 'eng', s: 'engL', l: 'ENG', sl: '←' }, { m: 'lp', l: '(' }, { m: 'rp', a: 'vX', l: ')', al: 'X' }, { m: 'comma', a: 'vY', l: ',', al: 'Y' }, { m: 'mplus', s: 'mminus', a: 'vM', l: 'M+', sl: 'M−', al: 'M' }]
     ],
-    nums: 'std', numShift: { d0: 'fn:rnd', d1: 'ssum', d2: 'svar', dot: 'ran', exp: 'pi', ans: 'drg', exe: 'pct', mul: 'npr', div: 'ncr' }, numLbl: { d0: 'Rnd', d1: 'S-SUM', d2: 'S-VAR', dot: 'Ran#', exp: 'π', ans: 'DRG▸', exe: '%' },
+    nums: 'std', numShift: { d0: 'fn:rnd', d1: 'ssum', d2: 'svar', dot: 'ran', exp: 'pi', ans: 'drg', exe: 'pct', mul: 'npr', div: 'ncr' }, numLbl: { d0: 'Rnd', d1: 'S-SUM', d2: 'S-VAR', dot: 'Ran#', exp: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>π</mi></mrow><annotation encoding=\"application/x-tex\">\\pi</annotation></semantics></math></span></span>", ans: 'DRG▸', exe: '%' },
     expLbl: 'EXP'
   },
   nat: {
     name: 'Natural S⇔D', style: 'nat', flat: false, impHigh: true,
     top: [
       [{ id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh k-rnd' }, { id: 'alpha', m: 'alpha', l: 'ALPHA', c: 'k-al k-rnd' }, 'PAD', { m: 'home', s: 'setup', l: 'MENU', sl: 'SETUP', c: 'k-md k-rnd' }, { m: 'on', l: 'ON', c: 'k-md k-rnd' }],
-      [{ m: 'optn', l: 'OPTN' }, { m: 'calc', s: 'solve', a: 'eq', l: 'CALC', sl: 'SOLVE', al: '=' }, 'PAD', { m: 'integ', s: 'deriv', l: '∫<sub>□</sub><sup>□</sup>', sl: 'd/dx' }, { m: 'vX', s: 'sum', a: 'prod', l: '<i>x</i>', sl: 'Σ', al: 'Π' }]
+      [{ m: 'optn', l: 'OPTN' }, { m: 'calc', s: 'solve', a: 'eq', l: 'CALC', sl: 'SOLVE', al: '=' }, 'PAD', { m: 'integ', s: 'deriv', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mo>∫</mo><mi mathvariant=\"normal\">□</mi><mi mathvariant=\"normal\">□</mi></msubsup><mi mathvariant=\"normal\">□</mi></mrow><annotation encoding=\"application/x-tex\">\\int_{\\square}^{\\square}\\square</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mi mathvariant=\"normal\">/</mi><mi>d</mi><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">d/dx</annotation></semantics></math></span></span>" }, { m: 'vX', s: 'sum', a: 'prod', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">x</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">Σ</mi></mrow><annotation encoding=\"application/x-tex\">\\Sigma</annotation></semantics></math></span></span>", al: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">Π</mi></mrow><annotation encoding=\"application/x-tex\">\\Pi</annotation></semantics></math></span></span>" }]
     ],
     rows: [
-      [{ m: 'frac', s: 'mixed', l: FR, sl: '□' + '<span class="kfr sm"><i></i><i></i></span>' }, { m: 'fn:sqrt', s: 'fn:cbrt', l: '√' + BOX, sl: '∛□' }, { m: 'sq', s: 'cube', l: '<i>x</i>²', sl: '<i>x</i>³' }, { m: 'pow', s: 'xrt', l: '<i>x</i><sup>□</sup>', sl: 'ˣ√□' }, { m: 'logb', s: 'fn:tenx', l: 'log<sub>□</sub>□', sl: '10<sup>□</sup>' }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: '<i>e</i><sup>□</sup>' }],
-      [{ m: 'neg', s: 'fn:log', a: 'vA', l: '(−)', sl: 'log', al: 'A' }, { m: 'dms', s: 'factK', a: 'vB', l: '°′″', sl: 'FACT', al: 'B' }, { m: 'inv', s: 'fact', a: 'vC', l: '<i>x</i>⁻¹', sl: '<i>x</i>!', al: 'C' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: 'sin⁻¹', al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: 'cos⁻¹', al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: 'tan⁻¹', al: 'F' }],
-      [{ m: 'sto', s: 'recall', l: 'STO', sl: 'RECALL' }, { m: 'eng', s: 'engL', l: 'ENG', sl: '←' }, { m: 'lp', s: 'fn:abs', l: '(', sl: 'Abs' }, { m: 'rp', s: 'comma', a: 'vX', l: ')', sl: ',', al: 'X' }, { m: 'sd', s: 'dc', a: 'vY', l: 'S⇔D', sl: 'a<sup>b</sup>/<sub>c</sub>⇔d/c', al: 'Y' }, { m: 'mplus', s: 'mminus', a: 'vM', l: 'M+', sl: 'M−', al: 'M' }]
+      [{ m: 'frac', s: 'mixed', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mfrac><mi mathvariant=\"normal\">□</mi><mi mathvariant=\"normal\">□</mi></mfrac></mrow><annotation encoding=\"application/x-tex\">\\frac{\\square}{\\square}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">□</mi><mfrac><mi mathvariant=\"normal\">□</mi><mi mathvariant=\"normal\">□</mi></mfrac></mrow><annotation encoding=\"application/x-tex\">\\square\\frac{\\square}{\\square}</annotation></semantics></math></span></span>" }, { m: 'fn:sqrt', s: 'fn:cbrt', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msqrt><mi mathvariant=\"normal\">□</mi></msqrt></mrow><annotation encoding=\"application/x-tex\">\\sqrt{\\square}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mroot><mi mathvariant=\"normal\">□</mi><mn>3</mn></mroot></mrow><annotation encoding=\"application/x-tex\">\\sqrt[3]{\\square}</annotation></semantics></math></span></span>" }, { m: 'sq', s: 'cube', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^{2}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^{3}</annotation></semantics></math></span></span>" }, { m: 'pow', s: 'xrt', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mi mathvariant=\"normal\">□</mi></msup></mrow><annotation encoding=\"application/x-tex\">x^{\\square}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mroot><mi mathvariant=\"normal\">□</mi><mi mathvariant=\"normal\">□</mi></mroot></mrow><annotation encoding=\"application/x-tex\">\\sqrt[\\square]{\\square}</annotation></semantics></math></span></span>" }, { m: 'logb', s: 'fn:tenx', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi mathvariant=\"normal\">□</mi></msub><mi mathvariant=\"normal\">□</mi></mrow><annotation encoding=\"application/x-tex\">\\log_{\\square}\\square</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mn>10</mn><mi mathvariant=\"normal\">□</mi></msup></mrow><annotation encoding=\"application/x-tex\">10^{\\square}</annotation></semantics></math></span></span>" }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>e</mi><mi mathvariant=\"normal\">□</mi></msup></mrow><annotation encoding=\"application/x-tex\">e^{\\square}</annotation></semantics></math></span></span>" }],
+      [{ m: 'neg', s: 'fn:log', a: 'vA', l: '(−)', sl: 'log', al: 'A' }, { m: 'dms', s: 'factK', a: 'vB', l: '°′″', sl: 'FACT', al: 'B' }, { m: 'inv', s: 'fact', a: 'vC', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">x^{-1}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo stretchy=\"false\">!</mo></mrow><annotation encoding=\"application/x-tex\">x!</annotation></semantics></math></span></span>", al: 'C' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\sin^{-1}</annotation></semantics></math></span></span>", al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>cos</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\cos^{-1}</annotation></semantics></math></span></span>", al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>tan</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\tan^{-1}</annotation></semantics></math></span></span>", al: 'F' }],
+      [{ m: 'sto', s: 'recall', l: 'STO', sl: 'RECALL' }, { m: 'eng', s: 'engL', l: 'ENG', sl: '←' }, { m: 'lp', s: 'fn:abs', l: '(', sl: 'Abs' }, { m: 'rp', s: 'comma', a: 'vX', l: ')', sl: ',', al: 'X' }, { m: 'sd', s: 'dc', a: 'vY', l: 'S⇔D', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mstyle scriptlevel=\"0\" displaystyle=\"false\"><mfrac><mi>b</mi><mi>c</mi></mfrac></mstyle><mo>⇔</mo><mi>d</mi><mi mathvariant=\"normal\">/</mi><mi>c</mi></mrow><annotation encoding=\"application/x-tex\">a\\tfrac{b}{c}\\Leftrightarrow d/c</annotation></semantics></math></span></span>", al: 'Y' }, { m: 'mplus', s: 'mminus', a: 'vM', l: 'M+', sl: 'M−', al: 'M' }]
     ],
     nums: 'std', numShift: { d0: 'fn:rnd', d9: 'clr', dot: 'ran', exp: 'pi', ans: 'pct', exe: 'approx', mul: 'npr', div: 'ncr', add: 'fn:pol', sub: 'fn:rec' },
     numAlpha: { dot: 'fn:ranint', exp: 'e', mul: 'fn:gcd', div: 'fn:lcm', add: 'fn:int', sub: 'fn:intg' },
-    numLbl: { d0: 'Rnd', d9: 'RESET', dot: 'Ran#', exp: 'π', ans: '%', exe: '≈', mul: 'nPr', div: 'nCr', add: 'Pol', sub: 'Rec' },
-    numALbl: { dot: 'RanInt', exp: '<i>e</i>', mul: 'GCD', div: 'LCM', add: 'Int', sub: 'Intg' },
-    expLbl: '×10<sup>x</sup>'
+    numLbl: { d0: 'Rnd', d9: 'RESET', dot: 'Ran#', exp: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>π</mi></mrow><annotation encoding=\"application/x-tex\">\\pi</annotation></semantics></math></span></span>", ans: '%', exe: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>≈</mo></mrow><annotation encoding=\"application/x-tex\">\\approx</annotation></semantics></math></span></span>", mul: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mi mathvariant=\"normal\">P</mi><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">n\\mathrm{P}r</annotation></semantics></math></span></span>", div: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mi mathvariant=\"normal\">C</mi><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">n\\mathrm{C}r</annotation></semantics></math></span></span>", add: 'Pol', sub: 'Rec' },
+    numALbl: { dot: 'RanInt', exp: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>e</mi></mrow><annotation encoding=\"application/x-tex\">e</annotation></semantics></math></span></span>", mul: 'GCD', div: 'LCM', add: 'Int', sub: 'Intg' },
+    expLbl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>×</mo><msup><mn>10</mn><mi>x</mi></msup></mrow><annotation encoding=\"application/x-tex\">\\times10^{x}</annotation></semantics></math></span></span>"
   },
   mod: {
     name: 'Moderna FORMAT', style: 'mod', flat: false, impHigh: true,
@@ -2720,12 +2816,12 @@ const MODELS = {
       { id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh' }, { m: 'variable', l: 'VARIABLE', c: 'k-md k-sm' }, { m: 'function', l: 'FUNCTION', c: 'k-md k-sm' }, { m: 'down', l: '▼', c: 'k-nav' }, { m: 'catalog', l: 'CATALOG', c: 'k-md k-sm' }, { m: 'tools', l: 'TOOLS', c: 'k-md k-sm' }
     ],
     rows: [
-      [{ m: 'vX', l: '<i>x</i>' }, { m: 'frac', s: 'mixed', l: FR, sl: '□' + '<span class="kfr sm"><i></i><i></i></span>' }, { m: 'fn:sqrt', s: 'xrt', l: '√' + BOX, sl: 'ˣ√□' }, { m: 'pow', s: 'inv', l: '<i>x</i><sup>□</sup>', sl: '<i>x</i>⁻¹' }, { m: 'sq', s: 'fn:log', l: '<i>x</i>²', sl: 'log' }, { m: 'logb', s: 'fn:ln', l: 'log<sub>□</sub>□', sl: 'ln' }],
-      [{ m: 'ans', s: 'preans', l: 'Ans', sl: 'PreAns' }, { m: 'fn:sin', s: 'fn:asin', l: 'sin', sl: 'sin⁻¹' }, { m: 'fn:cos', s: 'fn:acos', l: 'cos', sl: 'cos⁻¹' }, { m: 'fn:tan', s: 'fn:atan', l: 'tan', sl: 'tan⁻¹' }, { m: 'lp', s: 'eq', l: '(', sl: '=' }, { m: 'rp', s: 'comma', l: ')', sl: ',' }]
+      [{ m: 'vX', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">x</annotation></semantics></math></span></span>" }, { m: 'frac', s: 'mixed', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mfrac><mi mathvariant=\"normal\">□</mi><mi mathvariant=\"normal\">□</mi></mfrac></mrow><annotation encoding=\"application/x-tex\">\\frac{\\square}{\\square}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">□</mi><mfrac><mi mathvariant=\"normal\">□</mi><mi mathvariant=\"normal\">□</mi></mfrac></mrow><annotation encoding=\"application/x-tex\">\\square\\frac{\\square}{\\square}</annotation></semantics></math></span></span>" }, { m: 'fn:sqrt', s: 'xrt', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msqrt><mi mathvariant=\"normal\">□</mi></msqrt></mrow><annotation encoding=\"application/x-tex\">\\sqrt{\\square}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mroot><mi mathvariant=\"normal\">□</mi><mi mathvariant=\"normal\">□</mi></mroot></mrow><annotation encoding=\"application/x-tex\">\\sqrt[\\square]{\\square}</annotation></semantics></math></span></span>" }, { m: 'pow', s: 'inv', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mi mathvariant=\"normal\">□</mi></msup></mrow><annotation encoding=\"application/x-tex\">x^{\\square}</annotation></semantics></math></span></span>", sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">x^{-1}</annotation></semantics></math></span></span>" }, { m: 'sq', s: 'fn:log', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^{2}</annotation></semantics></math></span></span>", sl: 'log' }, { m: 'logb', s: 'fn:ln', l: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi mathvariant=\"normal\">□</mi></msub><mi mathvariant=\"normal\">□</mi></mrow><annotation encoding=\"application/x-tex\">\\log_{\\square}\\square</annotation></semantics></math></span></span>", sl: 'ln' }],
+      [{ m: 'ans', s: 'preans', l: 'Ans', sl: 'PreAns' }, { m: 'fn:sin', s: 'fn:asin', l: 'sin', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\sin^{-1}</annotation></semantics></math></span></span>" }, { m: 'fn:cos', s: 'fn:acos', l: 'cos', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>cos</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\cos^{-1}</annotation></semantics></math></span></span>" }, { m: 'fn:tan', s: 'fn:atan', l: 'tan', sl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>tan</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding=\"application/x-tex\">\\tan^{-1}</annotation></semantics></math></span></span>" }, { m: 'lp', s: 'eq', l: '(', sl: '=' }, { m: 'rp', s: 'comma', l: ')', sl: ',' }]
     ],
     numShift: { d7: 'pi', d8: 'e', d4: 'vA', d5: 'vB', d6: 'vC', d1: 'vD', d2: 'vE', d3: 'vF', add: 'dms', sub: 'neg', d0: 'vX', dot: 'vY', exp: 'vZ', exe: 'approx', del: 'undo' },
-    numLbl: { d7: 'π', d8: '<i>e</i>', d4: 'A', d5: 'B', d6: 'C', d1: 'D', d2: 'E', d3: 'F', add: '°′″', sub: '(−)', d0: '<i>x</i>', dot: '<i>y</i>', exp: '<i>z</i>', exe: '≈', del: 'UNDO' },
-    expLbl: '×10<sup>□</sup>', bottom: 'format'
+    numLbl: { d7: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>π</mi></mrow><annotation encoding=\"application/x-tex\">\\pi</annotation></semantics></math></span></span>", d8: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>e</mi></mrow><annotation encoding=\"application/x-tex\">e</annotation></semantics></math></span></span>", d4: 'A', d5: 'B', d6: 'C', d1: 'D', d2: 'E', d3: 'F', add: '°′″', sub: '(−)', d0: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">x</annotation></semantics></math></span></span>", dot: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>y</mi></mrow><annotation encoding=\"application/x-tex\">y</annotation></semantics></math></span></span>", exp: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>z</mi></mrow><annotation encoding=\"application/x-tex\">z</annotation></semantics></math></span></span>", exe: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>≈</mo></mrow><annotation encoding=\"application/x-tex\">\\approx</annotation></semantics></math></span></span>", del: 'UNDO' },
+    expLbl: "<span class=\"tx\"><span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>×</mo><msup><mn>10</mn><mi mathvariant=\"normal\">□</mi></msup></mrow><annotation encoding=\"application/x-tex\">\\times10^{\\square}</annotation></semantics></math></span></span>", bottom: 'format'
   }
 };
 
@@ -2751,6 +2847,77 @@ function padEl(md) {
   const mk = (m, l, cls, t) => { const i = KEYS.push({ m }) - 1; return `<button type="button" class="pd ${cls}" data-k="${i}" aria-label="${t}">${l}</button>`; };
   return `<div class="pad ${md.style === 'mod' ? 'pad-ok' : ''}">${mk('up', '▲', 'pu', 'Amunt')}${mk('left', '◀', 'pl', 'Esquerra')}${mk('right', '▶', 'pr', 'Dreta')}${mk('down', '▼', 'pdn', 'Avall')}${md.style === 'mod' ? mk('ok', 'OK', 'pok', 'D’acord') : ''}</div>`;
 }
+function decoHTML(style) {
+  if (style === 'mod') {
+    let stars = '';
+    let seed = 7;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let i = 0; i < 70; i++) {
+      const x = (rnd() * 460).toFixed(1), y = (rnd() * 870).toFixed(1), r = (rnd() * 1.1 + .35).toFixed(2), d = (rnd() * 4).toFixed(2);
+      stars += `<circle class="tw" cx="${x}" cy="${y}" r="${r}" style="animation-delay:-${d}s"/>`;
+    }
+    const spark = (x, y, k) => `<path class="tw sp" style="animation-delay:-${k}s" d="M${x} ${y - 6} L${x + 1.2} ${y - 1.2} L${x + 6} ${y} L${x + 1.2} ${y + 1.2} L${x} ${y + 6} L${x - 1.2} ${y + 1.2} L${x - 6} ${y} L${x - 1.2} ${y - 1.2}Z"/>`;
+    return `<svg class="deco" viewBox="0 0 460 870" preserveAspectRatio="none" aria-hidden="true">
+      <defs><radialGradient id="pl" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#ffb46b"/><stop offset=".55" stop-color="#c4456f"/><stop offset="1" stop-color="#3a1550"/></radialGradient>
+      <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#bff6ff"/></linearGradient>
+      <radialGradient id="neb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7b5cff" stop-opacity=".35"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="70" cy="560" rx="140" ry="60" fill="url(#neb)" transform="rotate(-25 70 560)"/>
+      <ellipse cx="420" cy="300" rx="110" ry="45" fill="url(#neb)" transform="rotate(30 420 300)"/>
+      <g fill="#fff">${stars}</g>
+      <g fill="#dff8ff">${spark(36, 40, 1)}${spark(402, 238, 2.5)}${spark(28, 488, .4)}${spark(440, 600, 3.1)}</g>
+      <g transform="translate(398 34)"><ellipse rx="27" ry="7" fill="none" stroke="#ffd2a1" stroke-opacity=".75" stroke-width="2" transform="rotate(-18)"/>
+        <circle r="14" fill="url(#pl)"/><path d="M-26 8 A27 7 0 0 0 26 -8" fill="none" stroke="#ffd2a1" stroke-width="2" transform="rotate(-18) translate(0 0)" stroke-opacity=".95" clip-path="none"/></g>
+      <g class="shoot"><path d="M0 0 L70 22" stroke="url(#sh)" stroke-width="1.6" stroke-linecap="round"/></g>
+      <g transform="translate(292 14)" opacity=".8"><circle r="2" fill="#bff6ff"/><circle cx="22" cy="6" r="1.5" fill="#bff6ff"/><circle cx="40" cy="-2" r="1.8" fill="#bff6ff"/><path d="M0 0 L22 6 L40 -2" stroke="#bff6ff" stroke-opacity=".35" fill="none"/></g>
+    </svg>`;
+  }
+  if (style === 'cl') {
+    let seed = 23;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    // vetes: línies verticals ondulades que s'obren al voltant dels nusos
+    const knots = [[370, 742, 1], [62, 300, .8], [250, 520, .55]];
+    let veins = '';
+    for (let i = 0; i < 64; i++) {
+      const x0 = i * 7.4 + rnd() * 5 - 6;
+      const amp = 2 + rnd() * 5, ph = rnd() * 6.28, fr = .006 + rnd() * .01;
+      let d = '';
+      for (let y = -10; y <= 880; y += 10) {
+        let x = x0 + Math.sin(y * fr + ph) * amp;
+        for (const [kx, ky, k] of knots) {
+          const dy = (y - ky) / (70 * k), dx = x - kx;
+          const push = Math.exp(-dy * dy) * 34 * k * Math.sign(dx || 1) * Math.exp(-Math.abs(dx) / (60 * k));
+          x += push;
+        }
+        d += (y === -10 ? 'M' : 'L') + x.toFixed(1) + ' ' + y;
+      }
+      const dark = rnd() < .55;
+      veins += `<path d="${d}" stroke="${dark ? '#3a1806' : '#d99a5c'}" stroke-opacity="${(dark ? .18 + rnd() * .3 : .08 + rnd() * .18).toFixed(2)}" stroke-width="${(.6 + rnd() * 2.2).toFixed(2)}"/>`;
+    }
+    const rings = knots.map(([x, y, k]) => [1, 1.7, 2.5, 3.4].map((m, j) => `<ellipse cx="${x}" cy="${y}" rx="${(6 * k * m).toFixed(1)}" ry="${(17 * k * m).toFixed(1)}" stroke="#3a1806" stroke-opacity="${(.45 - j * .09).toFixed(2)}" stroke-width="${1.6 - j * .25}"/>`).join('') + `<ellipse cx="${x}" cy="${y}" rx="${4 * k}" ry="${11 * k}" fill="#2f1405" fill-opacity=".55"/>`).join('');
+    return `<svg class="deco" viewBox="0 0 460 870" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wbase" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#7b3f18"/><stop offset=".18" stop-color="#9a5a2a"/><stop offset=".42" stop-color="#874a20"/>
+          <stop offset=".63" stop-color="#a0612f"/><stop offset=".85" stop-color="#83461d"/><stop offset="1" stop-color="#6c3514"/></linearGradient>
+        <filter id="warp"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.004" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+        <filter id="pores" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2 0.035" numOctaves="2" seed="9"/>
+          <feColorMatrix type="matrix" values="0 0 0 0 .16  0 0 0 0 .06  0 0 0 0 .01  0 0 0 -1.6 .9"/></filter>
+        <radialGradient id="sheen" cx=".3" cy=".18" r=".8"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".28"/><stop offset="1" stop-color="#ffe2b8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="460" height="870" fill="url(#wbase)"/>
+      <rect width="460" height="870" filter="url(#pores)" opacity=".7"/>
+      <g fill="none" filter="url(#warp)">${veins}${rings}</g>
+      <rect width="460" height="870" fill="url(#sheen)"/>
+      <rect x="10" y="10" width="440" height="850" rx="28" fill="none" stroke="#e7c06a" stroke-opacity=".75" stroke-width="1.5"/>
+      <rect x="15" y="15" width="430" height="840" rx="24" fill="none" stroke="#2c1406" stroke-opacity=".55" stroke-width="2"/>
+      <g fill="none" stroke="#e7c06a" stroke-opacity=".8" stroke-width="1.4">
+        <path d="M150 20 q15 10 30 0 q15 -10 30 0 q10 7 20 7 q10 0 20 -7 q15 -10 30 0 q15 10 30 0"/>
+        <path d="M150 850 q15 -10 30 0 q15 10 30 0 q10 -7 20 -7 q10 0 20 7 q15 10 30 0 q15 -10 30 0"/>
+      </g>
+    </svg>`;
+  }
+  return '';
+}
 function build(id) {
   MID = MODELS[id] ? id : 'nat';
   M = MODELS[MID];
@@ -2762,7 +2929,7 @@ function build(id) {
   const top = M.grid ? `<div class="top grid">${M.grid.map(k => k ? keyEl(k) : '<div></div>').join('')}</div>` : `<div class="top">${M.top.map((row, r) => row.map(k => k === 'PAD' ? (r === 0 ? `<div class="padcell">${padEl(M)}</div>` : '') : keyEl(k)).join('')).join('')}</div>`;
   const fnr = `<div class="fnr">${M.rows.map(row => row.map(keyEl).join('')).join('')}</div>`;
   const nr = `<div class="nr">${numRows(M).map(row => row.map(keyEl).join('')).join('')}</div>`;
-  root.innerHTML = `<div class="head"><span class="hn">${M.style === 'cl' ? 'CIENTÍFICA' : M.style === 'nat' ? 'NATURAL DISPLAY' : ''}</span>${M.style !== 'mod' ? '<span class="sol"><i></i><i></i><i></i><i></i></span>' : ''}</div>
+  root.innerHTML = `${decoHTML(M.style)}<div class="head"><span class="hn">${M.style === 'cl' ? 'Pep Vilator <small>v0.1</small>' : M.style === 'nat' ? 'PEP VILATOR <b>2.0</b>' : 'PEP VILATOR <b>3000</b>'}</span>${M.style !== 'mod' ? '<span class="sol"><i></i><i></i><i></i><i></i></span>' : ''}</div>
     <div class="lcdw"><div class="lcd" id="scr" role="status" aria-live="polite"></div></div>
     <div class="keys">${top}${fnr}<div class="kb">${nr}</div></div>`;
   root.querySelectorAll('[data-k]').forEach(b => {
@@ -2788,16 +2955,80 @@ document.addEventListener('keydown', e => {
   press({ m: a });
 });
 
+
+/* ---------- Exportació de text (per enganxar a la pissarra) ---------- */
+const SUPS = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '−': '⁻', '-': '⁻', '+': '⁺', '(': '⁽', ')': '⁾', 'x': 'ˣ', 'n': 'ⁿ' };
+const SUBS = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+function htmlToText(html) {
+  const box = document.createElement('div'); box.innerHTML = html;
+  const wrap = t => (/^[\w.√π²³]+$/u.test(t) ? t : `(${t})`);
+  const walk = n => {
+    if (n.nodeType === 3) return n.nodeValue;
+    if (n.nodeType !== 1) return '';
+    const el = n, cls = el.classList;
+    if (cls.contains('cur') || cls.contains('ccur') && false) return '';
+    if (cls.contains('ph')) return '□';
+    if (cls.contains('fr')) { const [a, b] = [...el.children].map(walk); return `${wrap(a)}/${wrap(b)}`; }
+    if (cls.contains('sq')) {
+      const ri = el.querySelector(':scope > .ri'), ra = el.querySelector(':scope > .ra');
+      const idx = ri ? walk(ri) : '';
+      const arg = walk(ra);
+      return (idx ? [...idx].map(c => SUPS[c] || c).join('') : '') + '√' + wrap(arg);
+    }
+    if (el.tagName === 'SUP') {
+      const t = [...el.childNodes].map(walk).join('');
+      return [...t].every(c => SUPS[c]) ? [...t].map(c => SUPS[c]).join('') : `^(${t})`;
+    }
+    if (el.tagName === 'SUB') {
+      const t = [...el.childNodes].map(walk).join('');
+      return [...t].every(c => SUBS[c]) ? [...t].map(c => SUBS[c]).join('') : `_(${t})`;
+    }
+    if (cls.contains('xe')) return '×10' + [...String(parseInt(el.textContent.replace('−', '-'), 10)).replace('-', '−')].map(c => SUPS[c] || c).join('');
+    if (cls.contains('mline')) return [...el.children].map(walk).join(' ') + '\n';
+    if (cls.contains('big')) {
+      const sym = el.querySelector('.bs'); const up = el.querySelector('.up,.lim > span:first-child'), lo = el.querySelector('.lo,.lim > span:last-child');
+      return `${walk(sym)}[${lo ? walk(lo) : ''}→${up ? walk(up) : ''}]`;
+    }
+    if (cls.contains('dflt') || cls.contains('arr')) return '';
+    return [...el.childNodes].map(walk).join('');
+  };
+  return [...box.childNodes].map(walk).join('').replace(/[  ]+/g, ' ').replace(/ *\n */g, '\n').trim();
+}
+function exportText() {
+  const exprH = M.style === 'cl' ? esc(st.ed.root.items.map(it => tokTxt(it.v, true).replace(/<[^>]+>/g, '')).join('')) : rSeq(st.ed.root, null);
+  const fixCl = t => (M.style === 'cl' ? t.replace(/(\d+)⌟(\d+)⌟(\d+)/g, '$1 $2/$3').replace(/⌟/g, '/') : t);
+  const expr = fixCl(htmlToText(exprH));
+  if (st.screen === 'result' && st.res) {
+    let res;
+    if (st.info) res = htmlToText(st.info).replace(/\n/g, ', ');
+    else if (st.res.multi) res = st.res.multi.map(([k, x]) => `${k}=${htmlToText(valueHTML(x, st.view))}`).join(', ');
+    else res = fixCl(htmlToText(valueHTML(st.res, st.view)));
+    if (st.info || st.res.multi) return `${expr}\n${res}`;
+    return `${expr} = ${res}`;
+  }
+  if (st.screen === 'lines' && st.lines) {
+    const title = htmlToText(st.lines.title || '');
+    const rows = st.lines.list.map(([k, v]) => `${htmlToText(k)} ${htmlToText(v)}`.trim());
+    return [title, ...rows].filter(Boolean).join('\n');
+  }
+  if (st.screen === 'tblView' && st.tbl) {
+    const f = htmlToText(rSeq(st.tblF, null));
+    return [`f(x) = ${f}`, 'x | f(x)', ...st.tbl.rows.map(([x, y]) => `${short(x, 10)} | ${short(y, 12)}`)].join('\n');
+  }
+  if (!st.ed.empty()) return expr;
+  return '';
+}
 window.addEventListener('message', e => {
   const d = e.data;
   if (d && d.type === 'calc-model' && MODELS[d.model]) build(d.model);
+  if (d && d.type === 'calc-export' && e.source) e.source.postMessage({ type: 'calc-export-result', id: d.id, text: exportText() }, '*');
 });
-window.CalcApp = { build, models: Object.keys(MODELS), press: a => press(KEYS.find(k => k.m === a) || { m: a }), state: () => st };
+window.CalcApp = { exportText,build, models: Object.keys(MODELS), press: a => press(KEYS.find(k => k.m === a) || { m: a }), state: () => st };
 document.querySelectorAll('.msel button').forEach(b => b.addEventListener('click', () => build(b.dataset.m)));
 let initial = 'nat';
 try {
   const q = new URLSearchParams(location.search).get('model');
-  initial = q || localStorage.getItem('calc-model') || 'nat';
+  initial = q || 'nat';
 } catch (e) { /* res */ }
 if (window.top !== window) document.documentElement.classList.add('embedded');
 build(initial);
