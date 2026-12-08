@@ -18,6 +18,10 @@ globalThis.pissarraCourseCatalog = [
     "name": "3r ESO",
     "themes": [
       {
+        "id": "plantejament-sistemes",
+        "name": "Plantejament de problemes de sistemes"
+      },
+      {
         "id": "problemes-sistemes-eso",
         "name": "Problemes de sistemes"
       },
