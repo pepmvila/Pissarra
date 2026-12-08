@@ -248,6 +248,54 @@ sup{font-size:.68em;line-height:0}
 .ineq{white-space:nowrap}
 .dflt{opacity:.55;margin-left:.15em}
 
+/* ===== Revisió: decoració, icones i espais ===== */
+.deco{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:0}
+.calc>*:not(.deco){position:relative;z-index:1}
+.m-cl .deco{border-radius:36px}
+.m-cl{background:#7a4220}
+.tw{animation:tw 3.2s ease-in-out infinite}
+.tw.sp{transform-box:fill-box;transform-origin:center;animation-name:spk}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes spk{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+.shoot{animation:shoot 7s linear infinite;opacity:0}
+@keyframes shoot{0%{transform:translate(60px,120px);opacity:0}3%{opacity:1}12%{transform:translate(330px,205px);opacity:0}100%{transform:translate(330px,205px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tw,.shoot{animation:none}.shoot{opacity:0}}
+.m-mod{background:linear-gradient(165deg,#131a36,#090c1c 55%,#04050d)}
+.m-mod .head{height:30px}
+
+.ki{--ih:1.25em;height:var(--ih);vertical-align:middle;overflow:visible;flex:none}
+.kt .ki{--ih:1.2em}
+.key .ki{--ih:1.55em}
+.top .key .ki{--ih:1.5em}
+.key{letter-spacing:.01em}
+
+/* espais: bloc superior separat, funcions juntes, números omplint la resta */
+.keys{justify-content:flex-start;gap:0}
+.top{margin-bottom:18px}
+.fnr{row-gap:0}
+.fnr .key{height:36px}
+.kb{flex:1;display:flex;flex-direction:column;margin-top:14px}
+.nr{flex:1;grid-template-rows:repeat(4,1fr);margin-top:0}
+.nr .kc .key{flex:1;height:auto;min-height:44px}
+.nr .kc{min-height:0}
+
+/* tecles més treballades */
+.key{border-radius:10px;position:relative}
+.key::after{content:"";position:absolute;inset:1px 1px auto 1px;height:45%;border-radius:9px 9px 6px 6px;background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}
+.nr .key{font-size:22px;font-weight:600}
+.m-cl .key{font-weight:700}
+.m-cl .nr .key{font-size:23px}
+.m-nat .key{border-radius:9px}
+.m-nat .nr .key{border-radius:11px}
+.m-mod .key::after{background:linear-gradient(rgba(190,240,255,.18),rgba(190,240,255,0))}
+.m-mod .key{backdrop-filter:blur(2px)}
+.pad{box-shadow:0 2px 0 rgba(0,0,0,.4)}
+
+.m-cl .nr .key.k-del{font-size:17px;letter-spacing:.04em}
+.kc .key[data-k] .ki{}
+.top .key .ki{--ih:2.1em}
+.key .ki[viewBox='0 0 12 22']{--ih:1.95em}
+
 </style>
 </head>
 <body>
@@ -2687,8 +2735,26 @@ function toolsMenu() {
 }
 
 /* ---------- Definició dels models ---------- */
-const FR = '<span class="kfr"><i></i><i></i></span>';
-const BOX = '<i class="kbx"></i>';
+/* Icones de les tecles (SVG, prenen el color del text) */
+const SVG = (w, h, body, cls = '') => `<svg class="ki ${cls}" viewBox="0 0 ${w} ${h}" style="width:calc(var(--ih) * ${(w / h).toFixed(3)})" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const Bx = (x, y, s, h = s) => `<rect x="${x}" y="${y}" width="${s}" height="${h}" rx="1"/>`;
+const Tx = (x, y, t, sz = 14, it = false) => `<text x="${x}" y="${y}" font-size="${sz}" ${it ? 'font-style="italic" font-family="Georgia,serif"' : 'font-family="system-ui,sans-serif"'} fill="currentColor" stroke="none">${t}</text>`;
+const RAD = x => `<path d="M${x} 11.5 L${x + 2.6} 10 L${x + 5.6} 16.5 L${x + 9.6} 2.2 H${x + 22}"/>`;
+const IC = {
+  frac: SVG(12, 22, Bx(2.5, 1.5, 7) + '<path d="M0.8 11 H11.2"/>' + Bx(2.5, 13.5, 7)),
+  mixed: SVG(20, 22, Bx(1, 7, 7.5) + Bx(11.5, 1.5, 6) + '<path d="M10 11 H19"/>' + Bx(11.5, 13.5, 6)),
+  sqrt: SVG(26, 18, RAD(1) + Bx(12.5, 5, 9)),
+  cbrt: SVG(26, 18, Tx(0.5, 8, '3', 7) + RAD(1) + Bx(12.5, 5, 9)),
+  xrt: SVG(26, 18, Bx(0.6, 1.2, 4.6) + RAD(1) + Bx(12.5, 5, 9)),
+  pow: SVG(20, 18, Tx(0, 16, 'x', 16, true) + Bx(11, 1, 7)),
+  ten: SVG(26, 18, Tx(0, 16, '10', 14) + Bx(17.5, 1, 7)),
+  epow: SVG(18, 18, Tx(0, 16, 'e', 16, true) + Bx(9.5, 1, 7)),
+  logb: SVG(44, 18, Tx(0, 13, 'log', 13) + Bx(21.5, 10.5, 6) + Bx(31, 2.5, 10, 11)),
+  integ: SVG(26, 22, Tx(0, 18, '∫', 21, true) + Bx(9, 1, 5) + Bx(9, 16, 5) + Bx(16, 6.5, 9)),
+  e10: SVG(30, 18, Tx(0, 16, '×10', 13) + Bx(23, 1, 6.5))
+};
+const FR = IC.frac;
+const BOX = '';
 const MODELS = {
   cl: {
     name: 'Clàssica', style: 'cl', flat: true, impHigh: true,
@@ -2697,7 +2763,7 @@ const MODELS = {
       [{ m: 'inv', s: 'fact', l: 'x⁻¹', sl: 'x!' }, { m: 'ncr', s: 'npr', l: '<i>n</i>C<i>r</i>', sl: '<i>n</i>P<i>r</i>' }, 'PAD', { m: 'fn:pol', s: 'fn:rec', l: 'Pol(', sl: 'Rec(' }, { m: 'cube', s: 'fn:cbrt', l: 'x³', sl: '∛' }]
     ],
     rows: [
-      [{ m: 'abc', s: 'dc', l: 'a<sup>b</sup>/<sub>c</sub>', sl: 'd/c' }, { m: 'fn:sqrt', l: '√' }, { m: 'sq', l: 'x²' }, { m: 'pow', s: 'xrt', l: '^', sl: 'ˣ√' }, { m: 'fn:log', s: 'fn:tenx', l: 'log', sl: '10ˣ' }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: 'eˣ' }],
+      [{ m: 'abc', s: 'dc', l: 'a<sup>b</sup>/<sub>c</sub>', sl: 'd/c' }, { m: 'fn:sqrt', l: IC.sqrt }, { m: 'sq', l: 'x²' }, { m: 'pow', s: 'xrt', l: '^', sl: 'ˣ√' }, { m: 'fn:log', s: 'fn:tenx', l: 'log', sl: '10ˣ' }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: 'eˣ' }],
       [{ m: 'neg', a: 'vA', l: '(−)', al: 'A' }, { m: 'dms', s: 'dmsL', a: 'vB', l: '°′″', sl: '←', al: 'B' }, { m: 'hyp', a: 'vC', l: 'hyp', al: 'C' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: 'sin⁻¹', al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: 'cos⁻¹', al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: 'tan⁻¹', al: 'F' }],
       [{ m: 'rcl', s: 'sto', l: 'RCL', sl: 'STO' }, { m: 'eng', s: 'engL', l: 'ENG', sl: '←' }, { m: 'lp', l: '(' }, { m: 'rp', a: 'vX', l: ')', al: 'X' }, { m: 'comma', a: 'vY', l: ',', al: 'Y' }, { m: 'mplus', s: 'mminus', a: 'vM', l: 'M+', sl: 'M−', al: 'M' }]
     ],
@@ -2708,10 +2774,10 @@ const MODELS = {
     name: 'Natural S⇔D', style: 'nat', flat: false, impHigh: true,
     top: [
       [{ id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh k-rnd' }, { id: 'alpha', m: 'alpha', l: 'ALPHA', c: 'k-al k-rnd' }, 'PAD', { m: 'home', s: 'setup', l: 'MENU', sl: 'SETUP', c: 'k-md k-rnd' }, { m: 'on', l: 'ON', c: 'k-md k-rnd' }],
-      [{ m: 'optn', l: 'OPTN' }, { m: 'calc', s: 'solve', a: 'eq', l: 'CALC', sl: 'SOLVE', al: '=' }, 'PAD', { m: 'integ', s: 'deriv', l: '∫<sub>□</sub><sup>□</sup>', sl: 'd/dx' }, { m: 'vX', s: 'sum', a: 'prod', l: '<i>x</i>', sl: 'Σ', al: 'Π' }]
+      [{ m: 'optn', l: 'OPTN' }, { m: 'calc', s: 'solve', a: 'eq', l: 'CALC', sl: 'SOLVE', al: '=' }, 'PAD', { m: 'integ', s: 'deriv', l: IC.integ, sl: 'd/dx' }, { m: 'vX', s: 'sum', a: 'prod', l: '<i>x</i>', sl: 'Σ', al: 'Π' }]
     ],
     rows: [
-      [{ m: 'frac', s: 'mixed', l: FR, sl: '□' + '<span class="kfr sm"><i></i><i></i></span>' }, { m: 'fn:sqrt', s: 'fn:cbrt', l: '√' + BOX, sl: '∛□' }, { m: 'sq', s: 'cube', l: '<i>x</i>²', sl: '<i>x</i>³' }, { m: 'pow', s: 'xrt', l: '<i>x</i><sup>□</sup>', sl: 'ˣ√□' }, { m: 'logb', s: 'fn:tenx', l: 'log<sub>□</sub>□', sl: '10<sup>□</sup>' }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: '<i>e</i><sup>□</sup>' }],
+      [{ m: 'frac', s: 'mixed', l: FR, sl: IC.mixed }, { m: 'fn:sqrt', s: 'fn:cbrt', l: IC.sqrt, sl: IC.cbrt }, { m: 'sq', s: 'cube', l: '<i>x</i>²', sl: '<i>x</i>³' }, { m: 'pow', s: 'xrt', l: IC.pow, sl: IC.xrt }, { m: 'logb', s: 'fn:tenx', l: IC.logb, sl: IC.ten }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: IC.epow }],
       [{ m: 'neg', s: 'fn:log', a: 'vA', l: '(−)', sl: 'log', al: 'A' }, { m: 'dms', s: 'factK', a: 'vB', l: '°′″', sl: 'FACT', al: 'B' }, { m: 'inv', s: 'fact', a: 'vC', l: '<i>x</i>⁻¹', sl: '<i>x</i>!', al: 'C' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: 'sin⁻¹', al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: 'cos⁻¹', al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: 'tan⁻¹', al: 'F' }],
       [{ m: 'sto', s: 'recall', l: 'STO', sl: 'RECALL' }, { m: 'eng', s: 'engL', l: 'ENG', sl: '←' }, { m: 'lp', s: 'fn:abs', l: '(', sl: 'Abs' }, { m: 'rp', s: 'comma', a: 'vX', l: ')', sl: ',', al: 'X' }, { m: 'sd', s: 'dc', a: 'vY', l: 'S⇔D', sl: 'a<sup>b</sup>/<sub>c</sub>⇔d/c', al: 'Y' }, { m: 'mplus', s: 'mminus', a: 'vM', l: 'M+', sl: 'M−', al: 'M' }]
     ],
@@ -2719,7 +2785,7 @@ const MODELS = {
     numAlpha: { dot: 'fn:ranint', exp: 'e', mul: 'fn:gcd', div: 'fn:lcm', add: 'fn:int', sub: 'fn:intg' },
     numLbl: { d0: 'Rnd', d9: 'RESET', dot: 'Ran#', exp: 'π', ans: '%', exe: '≈', mul: 'nPr', div: 'nCr', add: 'Pol', sub: 'Rec' },
     numALbl: { dot: 'RanInt', exp: '<i>e</i>', mul: 'GCD', div: 'LCM', add: 'Int', sub: 'Intg' },
-    expLbl: '×10<sup>x</sup>'
+    expLbl: '×10<sup><i>x</i></sup>'
   },
   mod: {
     name: 'Moderna FORMAT', style: 'mod', flat: false, impHigh: true,
@@ -2729,12 +2795,12 @@ const MODELS = {
       { id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh' }, { m: 'variable', l: 'VARIABLE', c: 'k-md k-sm' }, { m: 'function', l: 'FUNCTION', c: 'k-md k-sm' }, { m: 'down', l: '▼', c: 'k-nav' }, { m: 'catalog', l: 'CATALOG', c: 'k-md k-sm' }, { m: 'tools', l: 'TOOLS', c: 'k-md k-sm' }
     ],
     rows: [
-      [{ m: 'vX', l: '<i>x</i>' }, { m: 'frac', s: 'mixed', l: FR, sl: '□' + '<span class="kfr sm"><i></i><i></i></span>' }, { m: 'fn:sqrt', s: 'xrt', l: '√' + BOX, sl: 'ˣ√□' }, { m: 'pow', s: 'inv', l: '<i>x</i><sup>□</sup>', sl: '<i>x</i>⁻¹' }, { m: 'sq', s: 'fn:log', l: '<i>x</i>²', sl: 'log' }, { m: 'logb', s: 'fn:ln', l: 'log<sub>□</sub>□', sl: 'ln' }],
+      [{ m: 'vX', l: '<i>x</i>' }, { m: 'frac', s: 'mixed', l: FR, sl: IC.mixed }, { m: 'fn:sqrt', s: 'xrt', l: IC.sqrt, sl: IC.xrt }, { m: 'pow', s: 'inv', l: IC.pow, sl: '<i>x</i>⁻¹' }, { m: 'sq', s: 'fn:log', l: '<i>x</i>²', sl: 'log' }, { m: 'logb', s: 'fn:ln', l: IC.logb, sl: 'ln' }],
       [{ m: 'ans', s: 'preans', l: 'Ans', sl: 'PreAns' }, { m: 'fn:sin', s: 'fn:asin', l: 'sin', sl: 'sin⁻¹' }, { m: 'fn:cos', s: 'fn:acos', l: 'cos', sl: 'cos⁻¹' }, { m: 'fn:tan', s: 'fn:atan', l: 'tan', sl: 'tan⁻¹' }, { m: 'lp', s: 'eq', l: '(', sl: '=' }, { m: 'rp', s: 'comma', l: ')', sl: ',' }]
     ],
     numShift: { d7: 'pi', d8: 'e', d4: 'vA', d5: 'vB', d6: 'vC', d1: 'vD', d2: 'vE', d3: 'vF', add: 'dms', sub: 'neg', d0: 'vX', dot: 'vY', exp: 'vZ', exe: 'approx', del: 'undo' },
     numLbl: { d7: 'π', d8: '<i>e</i>', d4: 'A', d5: 'B', d6: 'C', d1: 'D', d2: 'E', d3: 'F', add: '°′″', sub: '(−)', d0: '<i>x</i>', dot: '<i>y</i>', exp: '<i>z</i>', exe: '≈', del: 'UNDO' },
-    expLbl: '×10<sup>□</sup>', bottom: 'format'
+    expLbl: IC.e10, bottom: 'format'
   }
 };
 
@@ -2760,6 +2826,77 @@ function padEl(md) {
   const mk = (m, l, cls, t) => { const i = KEYS.push({ m }) - 1; return `<button type="button" class="pd ${cls}" data-k="${i}" aria-label="${t}">${l}</button>`; };
   return `<div class="pad ${md.style === 'mod' ? 'pad-ok' : ''}">${mk('up', '▲', 'pu', 'Amunt')}${mk('left', '◀', 'pl', 'Esquerra')}${mk('right', '▶', 'pr', 'Dreta')}${mk('down', '▼', 'pdn', 'Avall')}${md.style === 'mod' ? mk('ok', 'OK', 'pok', 'D’acord') : ''}</div>`;
 }
+function decoHTML(style) {
+  if (style === 'mod') {
+    let stars = '';
+    let seed = 7;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let i = 0; i < 70; i++) {
+      const x = (rnd() * 460).toFixed(1), y = (rnd() * 870).toFixed(1), r = (rnd() * 1.1 + .35).toFixed(2), d = (rnd() * 4).toFixed(2);
+      stars += `<circle class="tw" cx="${x}" cy="${y}" r="${r}" style="animation-delay:-${d}s"/>`;
+    }
+    const spark = (x, y, k) => `<path class="tw sp" style="animation-delay:-${k}s" d="M${x} ${y - 6} L${x + 1.2} ${y - 1.2} L${x + 6} ${y} L${x + 1.2} ${y + 1.2} L${x} ${y + 6} L${x - 1.2} ${y + 1.2} L${x - 6} ${y} L${x - 1.2} ${y - 1.2}Z"/>`;
+    return `<svg class="deco" viewBox="0 0 460 870" preserveAspectRatio="none" aria-hidden="true">
+      <defs><radialGradient id="pl" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#ffb46b"/><stop offset=".55" stop-color="#c4456f"/><stop offset="1" stop-color="#3a1550"/></radialGradient>
+      <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#bff6ff"/></linearGradient>
+      <radialGradient id="neb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7b5cff" stop-opacity=".35"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="70" cy="560" rx="140" ry="60" fill="url(#neb)" transform="rotate(-25 70 560)"/>
+      <ellipse cx="420" cy="300" rx="110" ry="45" fill="url(#neb)" transform="rotate(30 420 300)"/>
+      <g fill="#fff">${stars}</g>
+      <g fill="#dff8ff">${spark(36, 40, 1)}${spark(402, 238, 2.5)}${spark(28, 488, .4)}${spark(440, 600, 3.1)}</g>
+      <g transform="translate(398 34)"><ellipse rx="27" ry="7" fill="none" stroke="#ffd2a1" stroke-opacity=".75" stroke-width="2" transform="rotate(-18)"/>
+        <circle r="14" fill="url(#pl)"/><path d="M-26 8 A27 7 0 0 0 26 -8" fill="none" stroke="#ffd2a1" stroke-width="2" transform="rotate(-18) translate(0 0)" stroke-opacity=".95" clip-path="none"/></g>
+      <g class="shoot"><path d="M0 0 L70 22" stroke="url(#sh)" stroke-width="1.6" stroke-linecap="round"/></g>
+      <g transform="translate(150 22)" opacity=".85"><circle r="2" fill="#bff6ff"/><circle cx="22" cy="6" r="1.5" fill="#bff6ff"/><circle cx="40" cy="-2" r="1.8" fill="#bff6ff"/><path d="M0 0 L22 6 L40 -2" stroke="#bff6ff" stroke-opacity=".35" fill="none"/></g>
+    </svg>`;
+  }
+  if (style === 'cl') {
+    let seed = 23;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    // vetes: línies verticals ondulades que s'obren al voltant dels nusos
+    const knots = [[370, 742, 1], [62, 300, .8], [250, 520, .55]];
+    let veins = '';
+    for (let i = 0; i < 64; i++) {
+      const x0 = i * 7.4 + rnd() * 5 - 6;
+      const amp = 2 + rnd() * 5, ph = rnd() * 6.28, fr = .006 + rnd() * .01;
+      let d = '';
+      for (let y = -10; y <= 880; y += 10) {
+        let x = x0 + Math.sin(y * fr + ph) * amp;
+        for (const [kx, ky, k] of knots) {
+          const dy = (y - ky) / (70 * k), dx = x - kx;
+          const push = Math.exp(-dy * dy) * 34 * k * Math.sign(dx || 1) * Math.exp(-Math.abs(dx) / (60 * k));
+          x += push;
+        }
+        d += (y === -10 ? 'M' : 'L') + x.toFixed(1) + ' ' + y;
+      }
+      const dark = rnd() < .55;
+      veins += `<path d="${d}" stroke="${dark ? '#3a1806' : '#d99a5c'}" stroke-opacity="${(dark ? .18 + rnd() * .3 : .08 + rnd() * .18).toFixed(2)}" stroke-width="${(.6 + rnd() * 2.2).toFixed(2)}"/>`;
+    }
+    const rings = knots.map(([x, y, k]) => [1, 1.7, 2.5, 3.4].map((m, j) => `<ellipse cx="${x}" cy="${y}" rx="${(6 * k * m).toFixed(1)}" ry="${(17 * k * m).toFixed(1)}" stroke="#3a1806" stroke-opacity="${(.45 - j * .09).toFixed(2)}" stroke-width="${1.6 - j * .25}"/>`).join('') + `<ellipse cx="${x}" cy="${y}" rx="${4 * k}" ry="${11 * k}" fill="#2f1405" fill-opacity=".55"/>`).join('');
+    return `<svg class="deco" viewBox="0 0 460 870" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wbase" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#7b3f18"/><stop offset=".18" stop-color="#9a5a2a"/><stop offset=".42" stop-color="#874a20"/>
+          <stop offset=".63" stop-color="#a0612f"/><stop offset=".85" stop-color="#83461d"/><stop offset="1" stop-color="#6c3514"/></linearGradient>
+        <filter id="warp"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.004" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+        <filter id="pores" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2 0.035" numOctaves="2" seed="9"/>
+          <feColorMatrix type="matrix" values="0 0 0 0 .16  0 0 0 0 .06  0 0 0 0 .01  0 0 0 -1.6 .9"/></filter>
+        <radialGradient id="sheen" cx=".3" cy=".18" r=".8"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".28"/><stop offset="1" stop-color="#ffe2b8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="460" height="870" fill="url(#wbase)"/>
+      <rect width="460" height="870" filter="url(#pores)" opacity=".7"/>
+      <g fill="none" filter="url(#warp)">${veins}${rings}</g>
+      <rect width="460" height="870" fill="url(#sheen)"/>
+      <rect x="10" y="10" width="440" height="850" rx="28" fill="none" stroke="#e7c06a" stroke-opacity=".75" stroke-width="1.5"/>
+      <rect x="15" y="15" width="430" height="840" rx="24" fill="none" stroke="#2c1406" stroke-opacity=".55" stroke-width="2"/>
+      <g fill="none" stroke="#e7c06a" stroke-opacity=".8" stroke-width="1.4">
+        <path d="M150 20 q15 10 30 0 q15 -10 30 0 q10 7 20 7 q10 0 20 -7 q15 -10 30 0 q15 10 30 0"/>
+        <path d="M150 850 q15 -10 30 0 q15 10 30 0 q10 -7 20 -7 q10 0 20 7 q15 10 30 0 q15 -10 30 0"/>
+      </g>
+    </svg>`;
+  }
+  return '';
+}
 function build(id) {
   MID = MODELS[id] ? id : 'nat';
   M = MODELS[MID];
@@ -2771,7 +2908,7 @@ function build(id) {
   const top = M.grid ? `<div class="top grid">${M.grid.map(k => k ? keyEl(k) : '<div></div>').join('')}</div>` : `<div class="top">${M.top.map((row, r) => row.map(k => k === 'PAD' ? (r === 0 ? `<div class="padcell">${padEl(M)}</div>` : '') : keyEl(k)).join('')).join('')}</div>`;
   const fnr = `<div class="fnr">${M.rows.map(row => row.map(keyEl).join('')).join('')}</div>`;
   const nr = `<div class="nr">${numRows(M).map(row => row.map(keyEl).join('')).join('')}</div>`;
-  root.innerHTML = `<div class="head"><span class="hn">${M.style === 'cl' ? 'CIENTÍFICA' : M.style === 'nat' ? 'NATURAL DISPLAY' : ''}</span>${M.style !== 'mod' ? '<span class="sol"><i></i><i></i><i></i><i></i></span>' : ''}</div>
+  root.innerHTML = `${decoHTML(M.style)}<div class="head"><span class="hn">${M.style === 'cl' ? 'CIENTÍFICA' : M.style === 'nat' ? 'NATURAL DISPLAY' : ''}</span>${M.style !== 'mod' ? '<span class="sol"><i></i><i></i><i></i><i></i></span>' : ''}</div>
     <div class="lcdw"><div class="lcd" id="scr" role="status" aria-live="polite"></div></div>
     <div class="keys">${top}${fnr}<div class="kb">${nr}</div></div>`;
   root.querySelectorAll('[data-k]').forEach(b => {

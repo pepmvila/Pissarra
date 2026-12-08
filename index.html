@@ -6967,7 +6967,7 @@ DEALINGS IN THE FONT SOFTWARE.
       const sx=Math.max(20,(r.left-w*zoom)/2), sy=Math.max(80,innerHeight*.3);
       const pos=toWorld(sx,sy);
       insertion=null;
-      placeItem({kind:'textBox',text,x:pos.x,y:pos.y,w,h,textStyle:{...defaultTextStyle,size}});
+      placeItem({kind:'textBox',text,x:pos.x,y:pos.y,w,h,textStyle:{...defaultTextStyle,size,align:'center'}});
     }catch(err){console.error(err);}
   }
   window.addEventListener('message',e=>{
