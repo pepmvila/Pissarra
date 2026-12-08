@@ -1545,7 +1545,7 @@ function act(a, k, wasShift) {
   const scr = st.screen;
   if (a === 'shift') { st.shift = !st.shift; st.alpha = false; return; }
   if (a === 'alpha') { st.alpha = !st.alpha; st.shift = false; return; }
-  if (a === 'on') { freshState(); return; }
+  if (a === 'on') { const m = st.mode; freshState(); if (m !== 'comp' && m !== 'sd') setMode(m); return; }
 
   if (scr === 'menu') return menuKey(a);
   if (scr === 'error') {
@@ -1570,7 +1570,15 @@ function act(a, k, wasShift) {
     case 'settings': return settingsMenu();
     case 'catalog': return openMenu(catalogMenu());
     case 'tools': return toolsMenu();
-    case 'optn': return openMenu(optnMenu());
+    case 'optn':
+      if (st.mode === 'stat') return openMenu(statMenu());
+      if (st.mode === 'table' || st.mode === 'eqn') return toolsMenu();
+      return openMenu(optnMenu());
+    case 'recall': return openMenu(variableMenu());
+    case 'approx':
+      if (scr === 'result' && st.res) { st.view = { as: 'dec', eng: null }; return; }
+      exeKey(); if (st.screen === 'result') st.view = { as: 'dec', eng: null }; return;
+    case 'factK': if (scr === 'result' && st.res && !st.res.multi) st.view = { as: 'fact', eng: null }; return;
     case 'variable': return openMenu(variableMenu());
     case 'sto': st.pending = 'sto'; return;
     case 'rcl': st.pending = 'rcl'; return;
@@ -1917,7 +1925,7 @@ function tableKey(a) {
   else if (a === 'left') t.col = 0;
   else if (a === 'right') t.col = 1;
   else if (a === 'ac' || a === 'back' || a === 'exe') { st.screen = 'edit'; st.ed.set(st.tblF); }
-  else if (a === 'tools') toolsMenu();
+  else if (a === 'tools' || a === 'optn') toolsMenu();
   else if (a === 'home') goHome();
   else if (a === 'mode') modeKey();
 }
@@ -1942,7 +1950,7 @@ function statEdKey(a) {
   if (a === 'up') { st.statSel = Math.max(0, st.statSel - 1); ed.clear(); return; }
   if (a === 'down') { st.statSel = Math.min(cfg.stat.length, st.statSel + 1); ed.clear(); return; }
   if (a === 'exe' || (a === 'ok' && !ed.empty())) {
-    if (ed.empty()) { st.statSel = Math.min(cfg.stat.length, st.statSel + 1); return; }
+    if (ed.empty()) { if (M.style !== 'mod' && st.statSel >= cfg.stat.length) return statResults(); st.statSel = Math.min(cfg.stat.length, st.statSel + 1); return; }
     try {
       const swap = st.ed; st.ed = ed; const v = evalSeq(ed.root); st.ed = swap;
       if (cfg.stat.length >= 160) return showErr(new E.CalcError('Mem'));
@@ -1960,7 +1968,7 @@ function statEdKey(a) {
   if (a === 'back') { st.screen = 'edit'; st.ed.clear(); return; }
   if (a === 'left') { ed.left(); return; }
   if (a === 'right') { ed.right(); return; }
-  if (a === 'tools' || a === 'statmenu') { st.screen = 'edit'; return a === 'tools' ? toolsMenu() : openMenu(statMenu()); }
+  if (a === 'tools' || a === 'statmenu' || a === 'optn') { st.screen = 'edit'; return a === 'tools' ? toolsMenu() : openMenu(statMenu()); }
   if (a === 'home') return goHome();
   if (a === 'mode') return modeKey();
   if (a === 'setup') return setupKey();
@@ -2001,7 +2009,7 @@ function linesKey(a) {
     return;
   }
   if (a === 'home') return goHome();
-  if (a === 'tools') return toolsMenu();
+  if (a === 'tools' || a === 'optn') return toolsMenu();
 }
 
 /* ---------- Equacions (model modern) ---------- */
@@ -2036,7 +2044,7 @@ function eqnEdKey(a) {
   const q = st.eqn, ed = q.ed, t = q.t;
   const move = (dr, dc) => { q.c += dc; if (q.c >= t.cols) { q.c = 0; q.r++; } if (q.c < 0) { q.c = t.cols - 1; q.r--; } q.r = Math.max(0, Math.min(t.rows - 1, q.r)); q.r += dr; q.r = Math.max(0, Math.min(t.rows - 1, q.r)); ed.clear(); };
   if (a === 'exe') {
-    if (ed.empty()) return move(0, 1);
+    if (ed.empty()) return M.style === 'mod' ? move(0, 1) : eqnSolve();
     try { const v = evalSeq(ed.root); q.a[q.r][q.c] = v; move(0, 1); }
     catch (e) { st.errFrom = 'eqnEd'; showErr(e); st.errFrom = 'eqnEd'; }
     return;
@@ -2048,7 +2056,7 @@ function eqnEdKey(a) {
   if (a === 'down') return move(1, 0);
   if (a === 'del') return ed.del();
   if (a === 'ac') { if (!ed.empty()) ed.clear(); else q.a[q.r][q.c] = E.ZERO; return; }
-  if (a === 'back' || a === 'tools') return eqnTypeMenu();
+  if (a === 'back' || a === 'tools' || a === 'optn') return eqnTypeMenu();
   if (a === 'home') return goHome();
   if (a === 'settings') return settingsMenu();
   if (INSERTS(a)) { const swap = st.ed; st.ed = ed; doIns(a); st.ed = swap; }
@@ -2202,6 +2210,8 @@ function optnMenu() {
   const I = (l, a) => ({ label: l, act: insertAct(a) });
   return {
     title: 'Opcions', items: [
+      { label: 'Hiperbòliques', sub: () => ({ items: ['sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh'].map(f => I(FN_TXT[f], 'fn:' + f)) }) },
+      { label: 'Estadística', act: () => setMode('stat') },
       I('|□| (Abs)', 'fn:abs'), I('Int(', 'fn:int'), I('Intg(', 'fn:intg'), I('Rnd(', 'fn:rnd'), I('GCD(', 'fn:gcd'), I('LCM(', 'fn:lcm'),
       I('RanInt#(', 'fn:ranint'), I('Pol(', 'fn:pol'), I('Rec(', 'fn:rec'), I('Π', 'prod'), I('°', 'udeg'), I('ʳ', 'urad'), I('ᵍ', 'ugra')
     ]
@@ -2257,16 +2267,18 @@ const MODELS = {
   nat: {
     name: 'Natural S⇔D', style: 'nat', flat: false, impHigh: true,
     top: [
-      [{ id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh' }, { id: 'alpha', m: 'alpha', l: 'ALPHA', c: 'k-al' }, 'PAD', { m: 'mode', s: 'setup', l: 'MODE', sl: 'SETUP', c: 'k-md' }, { m: 'optn', l: 'OPTN', c: 'k-md' }],
-      [{ m: 'calc', s: 'solve', a: 'eq', l: 'CALC', sl: 'SOLVE', al: '=' }, { m: 'integ', s: 'deriv', l: '∫<sub>□</sub><sup>□</sup>', sl: 'd/dx' }, 'PAD', { m: 'inv', s: 'fact', l: 'x⁻¹', sl: 'x!' }, { m: 'logb', s: 'sum', l: 'log<sub>□</sub>□', sl: 'Σ' }]
+      [{ id: 'shift', m: 'shift', l: 'SHIFT', c: 'k-sh k-rnd' }, { id: 'alpha', m: 'alpha', l: 'ALPHA', c: 'k-al k-rnd' }, 'PAD', { m: 'home', s: 'setup', l: 'MENU', sl: 'SETUP', c: 'k-md k-rnd' }, { m: 'on', l: 'ON', c: 'k-md k-rnd' }],
+      [{ m: 'optn', l: 'OPTN' }, { m: 'calc', s: 'solve', a: 'eq', l: 'CALC', sl: 'SOLVE', al: '=' }, 'PAD', { m: 'integ', s: 'deriv', l: '∫<sub>□</sub><sup>□</sup>', sl: 'd/dx' }, { m: 'vX', s: 'sum', a: 'prod', l: '<i>x</i>', sl: 'Σ', al: 'Π' }]
     ],
     rows: [
-      [{ m: 'frac', s: 'mixed', l: FR, sl: '□' + '<span class="kfr sm"><i></i><i></i></span>' }, { m: 'fn:sqrt', s: 'fn:cbrt', l: '√' + BOX, sl: '∛□' }, { m: 'sq', s: 'cube', l: 'x²', sl: 'x³' }, { m: 'pow', s: 'xrt', l: 'x' + '<sup>□</sup>', sl: 'ˣ√□' }, { m: 'fn:log', s: 'fn:tenx', l: 'log', sl: '10<sup>□</sup>' }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: 'e<sup>□</sup>' }],
-      [{ m: 'neg', a: 'vA', l: '(−)', al: 'A' }, { m: 'dms', s: 'dmsL', a: 'vB', l: '°′″', sl: '←', al: 'B' }, { m: 'hyp', s: 'fn:abs', a: 'vC', l: 'hyp', sl: 'Abs', al: 'C' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: 'sin⁻¹', al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: 'cos⁻¹', al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: 'tan⁻¹', al: 'F' }],
-      [{ m: 'rcl', s: 'sto', l: 'RCL', sl: 'STO' }, { m: 'eng', s: 'engL', l: 'ENG', sl: '←' }, { m: 'lp', s: 'pct', l: '(', sl: '%' }, { m: 'rp', s: 'comma', a: 'vX', l: ')', sl: ',', al: 'X' }, { m: 'sd', s: 'dc', a: 'vY', l: 'S⇔D', sl: 'a<sup>b</sup>/<sub>c</sub>⇔d/c', al: 'Y', c: 'k-sdk' }, { m: 'mplus', s: 'mminus', a: 'vM', l: 'M+', sl: 'M−', al: 'M' }]
+      [{ m: 'frac', s: 'mixed', l: FR, sl: '□' + '<span class="kfr sm"><i></i><i></i></span>' }, { m: 'fn:sqrt', s: 'fn:cbrt', l: '√' + BOX, sl: '∛□' }, { m: 'sq', s: 'cube', l: '<i>x</i>²', sl: '<i>x</i>³' }, { m: 'pow', s: 'xrt', l: '<i>x</i><sup>□</sup>', sl: 'ˣ√□' }, { m: 'logb', s: 'fn:tenx', l: 'log<sub>□</sub>□', sl: '10<sup>□</sup>' }, { m: 'fn:ln', s: 'fn:ex', l: 'ln', sl: '<i>e</i><sup>□</sup>' }],
+      [{ m: 'neg', s: 'fn:log', a: 'vA', l: '(−)', sl: 'log', al: 'A' }, { m: 'dms', s: 'factK', a: 'vB', l: '°′″', sl: 'FACT', al: 'B' }, { m: 'inv', s: 'fact', a: 'vC', l: '<i>x</i>⁻¹', sl: '<i>x</i>!', al: 'C' }, { m: 'fn:sin', s: 'fn:asin', a: 'vD', l: 'sin', sl: 'sin⁻¹', al: 'D' }, { m: 'fn:cos', s: 'fn:acos', a: 'vE', l: 'cos', sl: 'cos⁻¹', al: 'E' }, { m: 'fn:tan', s: 'fn:atan', a: 'vF', l: 'tan', sl: 'tan⁻¹', al: 'F' }],
+      [{ m: 'sto', s: 'recall', l: 'STO', sl: 'RECALL' }, { m: 'eng', s: 'engL', l: 'ENG', sl: '←' }, { m: 'lp', s: 'fn:abs', l: '(', sl: 'Abs' }, { m: 'rp', s: 'comma', a: 'vX', l: ')', sl: ',', al: 'X' }, { m: 'sd', s: 'dc', a: 'vY', l: 'S⇔D', sl: 'a<sup>b</sup>/<sub>c</sub>⇔d/c', al: 'Y' }, { m: 'mplus', s: 'mminus', a: 'vM', l: 'M+', sl: 'M−', al: 'M' }]
     ],
-    nums: 'std', numShift: { d0: 'fn:rnd', d1: 'statmenu', d9: 'clr', dot: 'ran', exp: 'pi', ans: 'drg', mul: 'npr', div: 'ncr', add: 'fn:pol', sub: 'fn:rec' }, numAlpha: { dot: 'fn:ranint' },
-    numLbl: { d0: 'Rnd', d1: 'STAT', d9: 'CLR', dot: 'Ran#', exp: 'π', ans: 'DRG▸', mul: 'nPr', div: 'nCr', add: 'Pol', sub: 'Rec' }, numALbl: { dot: 'RanInt' },
+    nums: 'std', numShift: { d0: 'fn:rnd', d9: 'clr', dot: 'ran', exp: 'pi', ans: 'pct', exe: 'approx', mul: 'npr', div: 'ncr', add: 'fn:pol', sub: 'fn:rec' },
+    numAlpha: { dot: 'fn:ranint', exp: 'e', mul: 'fn:gcd', div: 'fn:lcm', add: 'fn:int', sub: 'fn:intg' },
+    numLbl: { d0: 'Rnd', d9: 'RESET', dot: 'Ran#', exp: 'π', ans: '%', exe: '≈', mul: 'nPr', div: 'nCr', add: 'Pol', sub: 'Rec' },
+    numALbl: { dot: 'RanInt', exp: '<i>e</i>', mul: 'GCD', div: 'LCM', add: 'Int', sub: 'Intg' },
     expLbl: '×10<sup>x</sup>'
   },
   mod: {
