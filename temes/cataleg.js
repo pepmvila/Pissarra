@@ -6,6 +6,10 @@ globalThis.pissarraCourseCatalog = [
       {
         "id": "nombres-enters",
         "name": "Nombres enters"
+      },
+      {
+        "id": "operacions-combinades",
+        "name": "Operacions combinades"
       }
     ]
   },

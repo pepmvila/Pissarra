@@ -32,3 +32,20 @@ veure el canvi abans de publicar, executa python3 genera_cataleg.py a l’arrel.
 
 Les llistes i els pesos de la ruleta venen carregats a index.html.
 Pots editar els grups des d’Opcions de la ruleta.
+
+Solucions pas a pas
+Cada enunciat d'un banc pot portar un camp "solution". A la pissarra, cada
+enunciat (o cada apartat a), b), c)…) mostra un botó vermell:
+  1r clic → el resultat en vermell; 2n clic → el desenvolupament pas a pas;
+  3r clic → s'amaga.
+
+Format:
+  "solution":[{"part":"a","result":"−14","steps":["(−20) : (10 − 6)","= (−20) : 4","= −5"]}]
+- "part" és la lletra de l'apartat. Sense "part", el botó és per a tot l'enunciat.
+  Un nom més llarg ("Anna") fa un botó amb aquest nom sota l'enunciat.
+- Les línies de "steps" que comencen amb # són comentaris (en gris).
+- La darrera línia del desenvolupament surt en vermell.
+
+La carpeta eines/ té el generador del desenvolupament d'operacions combinades
+(pas_a_pas.py) i el script que regenera els bancs de 1r amb les solucions:
+  python3 eines/construeix.py
