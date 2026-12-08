@@ -336,6 +336,24 @@ sup{font-size:.68em;line-height:0}
 .atx{align-self:flex-end;font-size:.6em;margin-left:.05em;white-space:nowrap}
 .big.col .bs,.big.col .up,.big.col .lo{order:0}
 
+/* Clàssica: fusta antiga, sense daurats */
+.m-cl{background:#3f2412;box-shadow:inset 0 0 0 6px #24130a,inset 0 0 0 7px #6b4a2c,inset 0 2px 18px rgba(0,0,0,.55),0 12px 30px rgba(30,15,5,.6)}
+.m-cl::before,.m-cl::after{background:radial-gradient(circle at 35% 35%,#8d7a66,#4b3a2b 60%,#21170f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.6)}
+.m-cl .head .hn{color:#e8d9bd;text-shadow:0 1px 0 #1a0c03,0 -1px 0 rgba(255,240,215,.15)}
+.m-cl .lcdw{background:linear-gradient(#5a3b22,#2f1d0f);box-shadow:inset 0 1px 0 rgba(255,230,200,.18),inset 0 -2px 0 #1a0d05,0 3px 6px rgba(0,0,0,.55)}
+.m-cl .lcd{background:linear-gradient(#bfb894,#a9a17c)}
+.m-cl .key{background:linear-gradient(#3b2414,#24150a);color:#eadcc2;box-shadow:0 3px 0 #120802,inset 0 1px 0 rgba(255,220,180,.16),0 0 0 1px #5a3d24}
+.m-cl .nr .key{background:linear-gradient(#e9dcc0,#cdbb95);color:#33200f;box-shadow:0 3px 0 #6e5a3d,inset 0 1px 0 #f6eedc,0 0 0 1px #8f7752}
+.m-cl .nr .key.k-del{background:linear-gradient(#6e2a1f,#4a1710);color:#eedcc0;box-shadow:0 3px 0 #2a0904,inset 0 1px 0 rgba(255,200,170,.2),0 0 0 1px #7a4a33}
+.m-cl .key.k-sh{background:linear-gradient(#a98a5c,#7d6240);color:#1f1307}
+.m-cl .key.k-al{background:linear-gradient(#7a2f24,#561c14);color:#eedcc0}
+.m-cl .key.k-md{background:linear-gradient(#4d3019,#331e0e)}
+.m-cl .ks{color:#d6bf93}
+.m-cl .ka{color:#e3a58f}
+.m-cl .pad{background:radial-gradient(ellipse at 50% 30%,#6b4627,#3f2714 75%);box-shadow:0 3px 0 #1b0e05,inset 0 1px 0 rgba(255,220,180,.18)}
+.m-cl .pd{color:#e3d2b3}
+.m-cl .key.lit-s{outline:2px solid #d6bf93}
+
 </style>
 </head>
 <body>
@@ -2939,26 +2957,27 @@ function decoHTML(style) {
         d += (y === -10 ? 'M' : 'L') + x.toFixed(1) + ' ' + y;
       }
       const dark = rnd() < .55;
-      veins += `<path d="${d}" stroke="${dark ? '#3a1806' : '#d99a5c'}" stroke-opacity="${(dark ? .18 + rnd() * .3 : .08 + rnd() * .18).toFixed(2)}" stroke-width="${(.6 + rnd() * 2.2).toFixed(2)}"/>`;
+      veins += `<path d="${d}" stroke="${dark ? '#1f0d03' : '#a77a4f'}" stroke-opacity="${(dark ? .18 + rnd() * .3 : .08 + rnd() * .18).toFixed(2)}" stroke-width="${(.6 + rnd() * 2.2).toFixed(2)}"/>`;
     }
     const rings = knots.map(([x, y, k]) => [1, 1.7, 2.5, 3.4].map((m, j) => `<ellipse cx="${x}" cy="${y}" rx="${(6 * k * m).toFixed(1)}" ry="${(17 * k * m).toFixed(1)}" stroke="#3a1806" stroke-opacity="${(.45 - j * .09).toFixed(2)}" stroke-width="${1.6 - j * .25}"/>`).join('') + `<ellipse cx="${x}" cy="${y}" rx="${4 * k}" ry="${11 * k}" fill="#2f1405" fill-opacity=".55"/>`).join('');
     return `<svg class="deco" viewBox="0 0 460 870" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="wbase" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="#7b3f18"/><stop offset=".18" stop-color="#9a5a2a"/><stop offset=".42" stop-color="#874a20"/>
-          <stop offset=".63" stop-color="#a0612f"/><stop offset=".85" stop-color="#83461d"/><stop offset="1" stop-color="#6c3514"/></linearGradient>
+          <stop offset="0" stop-color="#4a2a14"/><stop offset=".18" stop-color="#62391c"/><stop offset=".42" stop-color="#553119"/>
+          <stop offset=".63" stop-color="#6a3f20"/><stop offset=".85" stop-color="#523018"/><stop offset="1" stop-color="#3f2311"/></linearGradient>
         <filter id="warp"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.004" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
         <filter id="pores" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2 0.035" numOctaves="2" seed="9"/>
           <feColorMatrix type="matrix" values="0 0 0 0 .16  0 0 0 0 .06  0 0 0 0 .01  0 0 0 -1.6 .9"/></filter>
-        <radialGradient id="sheen" cx=".3" cy=".18" r=".8"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".28"/><stop offset="1" stop-color="#ffe2b8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="sheen" cx=".3" cy=".18" r=".8"><stop offset="0" stop-color="#e8cfa8" stop-opacity=".14"/><stop offset="1" stop-color="#ffe2b8" stop-opacity="0"/></radialGradient>
       </defs>
       <rect width="460" height="870" fill="url(#wbase)"/>
       <rect width="460" height="870" filter="url(#pores)" opacity=".7"/>
       <g fill="none" filter="url(#warp)">${veins}${rings}</g>
       <rect width="460" height="870" fill="url(#sheen)"/>
-      <rect x="10" y="10" width="440" height="850" rx="28" fill="none" stroke="#e7c06a" stroke-opacity=".75" stroke-width="1.5"/>
+      <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#140700" stop-opacity=".55"/></radialGradient><rect width="460" height="870" fill="url(#vign)"/>
+      <rect x="10" y="10" width="440" height="850" rx="28" fill="none" stroke="#8a6a45" stroke-opacity=".55" stroke-width="1.3"/>
       <rect x="15" y="15" width="430" height="840" rx="24" fill="none" stroke="#2c1406" stroke-opacity=".55" stroke-width="2"/>
-      <g fill="none" stroke="#e7c06a" stroke-opacity=".8" stroke-width="1.4">
+      <g fill="none" stroke="#9c7a52" stroke-opacity=".6" stroke-width="1.3">
         <path d="M150 20 q15 10 30 0 q15 -10 30 0 q10 7 20 7 q10 0 20 -7 q15 -10 30 0 q15 10 30 0"/>
         <path d="M150 850 q15 -10 30 0 q15 10 30 0 q10 -7 20 -7 q10 0 20 7 q15 10 30 0 q15 -10 30 0"/>
       </g>
