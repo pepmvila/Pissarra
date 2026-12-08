@@ -217,9 +217,9 @@ def apply_solver(rel, solver, fix=None):
     return failed
 
 
-def apply_table(rel, table):
+def apply_table(rel, table, fix=None):
     counter = iter(range(10 ** 6))
-    return apply_solver(rel, lambda item: table.get(next(counter)))
+    return apply_solver(rel, lambda item: table.get(next(counter)), fix)
 
 
 def embed(bank_ids):
@@ -280,12 +280,14 @@ if __name__ == "__main__":
     apply_table("bx/logaritmes.js", slog.S)
     import solucions_sistemes as sse
     apply_table("3r/sistemes-equacions.js", sse.S)
+    import solucions_funcions as sfu
+    apply_table("bx/funcions-elementals.js", sfu.S, sfu.fix_markup)
     import solucions_aritmetics as sar
     apply_table("4t/problemes-aritmetics.js", sar.S)
     import potencies as pot
     apply_solver("bx/potencies-arrels.js", lambda item: pot.solve(item["markup"], item["chapter"]))
     import equacions_no_lineals as enl
     apply_solver("bx/equacions-no-lineals.js", lambda item: enl.solve(item["markup"], item["chapter"]))
-    embed(["3r/sistemes-equacions", "4t/problemes-aritmetics", "bx/potencies-arrels", "bx/logaritmes", "bx/equacions-no-lineals", "1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
+    embed(["bx/funcions-elementals", "3r/sistemes-equacions", "4t/problemes-aritmetics", "bx/potencies-arrels", "bx/logaritmes", "bx/equacions-no-lineals", "1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
            "4t/inequacions-eso", "bx/inequacions-batx"])
     theory()
