@@ -317,6 +317,25 @@ sup{font-size:.68em;line-height:0}
 .tx annotation{display:none}
 .ln{white-space:nowrap}
 
+/* Arrels i parèntesis que s'estiren amb el contingut */
+.sq{display:inline-flex;align-items:stretch;vertical-align:middle}
+.rd{display:inline-flex;width:.62em;flex:none;padding:0;font-size:1em}
+.rd svg{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6px;stroke-linejoin:round}
+.ra{display:inline-flex;align-items:center;border-top:1.6px solid currentColor;padding:.06em .12em 0;min-height:1.1em}
+.ri{align-self:flex-start;margin-right:-.42em;position:relative;top:-.15em;font-size:.55em}
+.pg{display:inline-flex;align-items:stretch;vertical-align:middle}
+.pin2{display:inline-flex;align-items:center;white-space:nowrap}
+.pp{display:inline-flex;width:.34em;flex:none;min-height:1.1em}
+.pp svg{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.4px}
+.pb{width:.22em}
+.ig{display:inline-flex;align-items:stretch;vertical-align:middle}
+.is{display:inline-flex;width:.5em;flex:none;min-height:1.6em;margin-right:.05em}
+.is svg{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6px;stroke-linecap:round}
+.ig .lim{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.58em;line-height:1.1;margin-right:.2em;padding:.05em 0}
+.ig .dx{margin-left:.15em}
+.atx{align-self:flex-end;font-size:.6em;margin-left:.05em;white-space:nowrap}
+.big.col .bs,.big.col .up,.big.col .lo{order:0}
+
 </style>
 </head>
 <body>
@@ -1259,17 +1278,43 @@ function tokTxt(v, cl) {
   return TOK[v] !== undefined ? TOK[v] : v;
 }
 const CUR = '<span class="cur"></span>';
+const RADS = '<span class="rd"><svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.4 12.2 L2.4 10.8 L5.2 19.3 L9.4 0.75 L10 0.75" vector-effect="non-scaling-stroke"/></svg></span>';
+const PAR = o => `<span class="pp ${o ? 'po' : 'pc'}"><svg viewBox="0 0 6 20" preserveAspectRatio="none" aria-hidden="true"><path d="${o ? 'M5.2 0.6 Q0.6 10 5.2 19.4' : 'M0.8 0.6 Q5.4 10 0.8 19.4'}" vector-effect="non-scaling-stroke"/></svg></span>`;
+const BAR = '<span class="pp pb"><svg viewBox="0 0 4 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0.5 V19.5" vector-effect="non-scaling-stroke"/></svg></span>';
+const INTS = '<span class="is"><svg viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M8.6 2.2 C8 0.6 6.4 0.6 5.9 2.4 C5.3 5 5.2 9 5 12 C4.8 15 4.7 19 4.1 21.6 C3.6 23.4 2 23.4 1.4 21.8" vector-effect="non-scaling-stroke"/></svg></span>';
+const grp = (inner, l = PAR(true), r = PAR(false)) => `<span class="pg">${l}<span class="pin2">${inner}</span>${r}</span>`;
+const opens = v => v === '(' || (v.startsWith('f:') && (FN_TXT[v.slice(2)] || '').endsWith('(')) || v === 'fnI' || v === 'fnD' || v === 'fnS' || v === 'fnP';
 function rSeq(seq, cur) {
   const it = seq.items;
   const here = cur && cur.seq === seq;
   if (!it.length && seq.parent) return `<span class="ph">${here ? CUR : ''}</span>`;
-  let h = '';
-  for (let i = 0; i < it.length; i++) {
-    if (here && cur.i === i) h += CUR;
-    h += rItem(it[i], cur);
-  }
-  if (here && cur.i === it.length) h += CUR;
-  return h;
+  // aparella parèntesis del mateix nivell
+  const match = new Map(), stack = [];
+  it.forEach((x, i) => {
+    if (x.t !== 'c') return;
+    if (opens(x.v)) stack.push(i);
+    else if (x.v === ')' && stack.length) match.set(stack.pop(), i);
+  });
+  stack.forEach(i => match.set(i, -1));
+  const range = (from, to, withEnd) => {
+    let h = '';
+    for (let i = from; i < to; i++) {
+      if (here && cur.i === i) h += CUR;
+      const x = it[i];
+      if (x.t === 'c' && match.has(i)) {
+        const m = match.get(i), end = m < 0 ? to : m;
+        const name = x.v === '(' ? '' : tokTxt(x.v).replace(/\($/, '');
+        h += `${name}<span class="pg">${PAR(true)}<span class="pin2">${range(i + 1, end, true)}</span>${m >= 0 ? PAR(false) : ''}</span>`;
+        if (m < 0) return h;
+        i = m;
+        continue;
+      }
+      h += rItem(x, cur);
+    }
+    if (withEnd && here && cur.i === to) h += CUR;
+    return h;
+  };
+  return range(0, it.length, true);
 }
 function rItem(it, cur) {
   if (it.t === 'c') {
@@ -1281,18 +1326,18 @@ function rItem(it, cur) {
   switch (it.k) {
     case 'frac': return `<span class="fr"><span>${s[0]}</span><span>${s[1]}</span></span>`;
     case 'mixed': return `${s[0]}<span class="fr"><span>${s[1]}</span><span>${s[2]}</span></span>`;
-    case 'sqrt': return `<span class="sq"><span class="rd">√</span><span class="ra">${s[0]}</span></span>`;
-    case 'root': return `<span class="sq"><sup class="ri">${s[0]}</sup><span class="rd">√</span><span class="ra">${s[1]}</span></span>`;
+    case 'sqrt': return `<span class="sq">${RADS}<span class="ra">${s[0]}</span></span>`;
+    case 'root': return `<span class="sq"><sup class="ri">${s[0]}</sup>${RADS}<span class="ra">${s[1]}</span></span>`;
     case 'pow': return `<sup class="sp">${s[0]}</sup>`;
     case 'e10': return `×10<sup class="sp">${s[0]}</sup>`;
     case 'tenpow': return `10<sup class="sp">${s[0]}</sup>`;
     case 'epow': return `<i>e</i><sup class="sp">${s[0]}</sup>`;
-    case 'logb': return `log<sub class="sb">${s[0]}</sub>(${s[1]})`;
-    case 'abs': return `<span class="ab">|${s[0]}|</span>`;
-    case 'integ': return `<span class="big"><span class="lim"><span>${s[2]}</span><span>${s[1]}</span></span><span class="bs">∫</span></span>${s[0]}<i>dx</i>`;
-    case 'deriv': return `<span class="fr"><span><i>d</i></span><span><i>dx</i></span></span>(${s[0]})<span class="at">|<sub>x=${s[1]}</sub></span>`;
+    case 'logb': return `log<sub class="sb">${s[0]}</sub>${grp(s[1])}`;
+    case 'abs': return grp(s[0], BAR, BAR);
+    case 'integ': return `<span class="ig">${INTS}<span class="lim"><span>${s[2]}</span><span>${s[1]}</span></span><span class="pin2">${s[0]}<i class="dx">dx</i></span></span>`;
+    case 'deriv': return `<span class="fr"><span><i>d</i></span><span><i>dx</i></span></span><span class="pg">${PAR(true)}<span class="pin2">${s[0]}</span>${PAR(false)}${BAR}<span class="atx"><i>x</i>=${s[1]}</span></span>`;
     case 'sum': case 'prod':
-      return `<span class="big col"><span class="up">${s[2]}</span><span class="bs">${it.k === 'sum' ? 'Σ' : 'Π'}</span><span class="lo">x=${s[1]}</span></span>(${s[0]})`;
+      return `<span class="big col"><span class="up">${s[2]}</span><span class="bs">${it.k === 'sum' ? 'Σ' : 'Π'}</span><span class="lo"><i>x</i>=${s[1]}</span></span>${grp(s[0])}`;
   }
   return '';
 }
@@ -1346,7 +1391,7 @@ function exactHTML(ef, mixed) {
   }
   if (ef.t === 'surd') {
     const neg = ef.k < 0, a = Math.abs(ef.k);
-    const top = (a === 1 ? '' : a) + `<span class="sq"><span class="rd">√</span><span class="ra">${ef.m}</span></span>`;
+    const top = (a === 1 ? '' : a) + `<span class="sq">${RADS}<span class="ra">${ef.m}</span></span>`;
     return (neg ? '−' : '') + (ef.d === 1 ? top : frH(top, ef.d));
   }
   return '';
