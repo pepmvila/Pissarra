@@ -278,12 +278,14 @@ if __name__ == "__main__":
         apply_solver(rel, lambda item: ineq.solve(item["markup"]))
     import solucions_logaritmes as slog
     apply_table("bx/logaritmes.js", slog.S)
+    import solucions_sistemes as sse
+    apply_table("3r/sistemes-equacions.js", sse.S)
     import solucions_aritmetics as sar
     apply_table("4t/problemes-aritmetics.js", sar.S)
     import potencies as pot
     apply_solver("bx/potencies-arrels.js", lambda item: pot.solve(item["markup"], item["chapter"]))
     import equacions_no_lineals as enl
     apply_solver("bx/equacions-no-lineals.js", lambda item: enl.solve(item["markup"], item["chapter"]))
-    embed(["4t/problemes-aritmetics", "bx/potencies-arrels", "bx/logaritmes", "bx/equacions-no-lineals", "1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
+    embed(["3r/sistemes-equacions", "4t/problemes-aritmetics", "bx/potencies-arrels", "bx/logaritmes", "bx/equacions-no-lineals", "1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
            "4t/inequacions-eso", "bx/inequacions-batx"])
     theory()

@@ -167,7 +167,15 @@ def linear_system(e1, e2, x="x", y="y"):
 
 
 def reduction(a1, b1, c1, a2, b2, c2, x, y, steps):
-    """Reducció: eliminem la x."""
+    """Reducció: si una incògnita té coeficients oposats, sumem; si no, eliminem la x."""
+    if b1 == -b2 and b1 != 0:
+        steps.add(f"# Els coeficients de la {y} són oposats: sumem les equacions.")
+        xv = solve_linear_1(a1 + a2, 0, c1 + c2, x, steps)
+        steps.add(f"# Substituïm {x} = {num(xv)} a la 1a equació:")
+        steps.add(f"{num(a1) if a1 != 1 else ''}{'· ' if a1 != 1 else ''}{show_value(xv)}{term(b1, y, False)} = {num(c1)}"
+                  if False else f"{lin([(a1, '')])}{' · ' if abs(a1) != 1 else ''}{show_value(xv)}{term(b1, y, False)} = {num(c1)}")
+        yv = solve_linear_1(b1, a1 * xv, c1, y, steps)
+        return list(steps), xv, yv
     if a1.denominator == a2.denominator == 1:
         l = abs(a1 * a2) // math.gcd(int(a1), int(a2))
     else:
