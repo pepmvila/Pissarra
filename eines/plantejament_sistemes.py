@@ -1,4 +1,4 @@
-"""Genera temes/3r/plantejament-sistemes.js: la fitxa de plantejament de problemes de sistemes (24 problemes).
+"""Genera temes/3r/plantejament-sistemes.js: la fitxa de plantejament de problemes de sistemes (30 problemes).
 
 La solució de cada problema dona primer el sistema (1r clic) i després les incògnites,
 d'on surt cada equació i la solució final (2n clic)."""
@@ -14,6 +14,18 @@ PROBLEMES = [
      ["x = nombre gran", "y = nombre petit"], [("Un és el triple de l'altre", "x = 3y"), ("Sumen 48", "x + y = 48")], "36 i 12"),
     ("Nombres", "La suma de dos nombres és 30. Si al doble del primer li restem el segon, obtenim 24. Quins són aquests nombres?",
      ["x = primer nombre", "y = segon nombre"], [("La suma és 30", "x + y = 30"), ("El doble del primer menys el segon", "2x − y = 24")], "18 i 12"),
+    ("Nombres", "El doble d'un nombre més el triple d'un altre és 31, i el primer supera el segon en 3 unitats. Quins són aquests nombres?",
+     ["x = primer nombre", "y = segon nombre"], [("El doble del primer més el triple del segon", "2x + 3y = 31"), ("El primer supera el segon en 3", "x = y + 3")], "8 i 5"),
+    ("Nombres", "El doble d'un nombre augmentat en 2 unitats és 2 unitats menys que el triple d'un altre. A més, els dos nombres sumen 13. Quins són aquests nombres?",
+     ["x = primer nombre", "y = segon nombre"], [("El doble del primer augmentat en 2 = el triple del segon menys 2", "2x + 2 = 3y − 2"), ("Sumen 13", "x + y = 13")], "7 i 6"),
+    ("Nombres", "Si al doble d'un nombre li sumem la meitat d'un altre, obtenim 22. Entre tots dos sumen 17. Quins són aquests nombres?",
+     ["x = primer nombre", "y = segon nombre"], [("El doble del primer més la meitat del segon", "2x + y/2 = 22"), ("Sumen 17", "x + y = 17")], "9 i 8"),
+    ("Nombres", "La tercera part d'un nombre més la meitat d'un altre és 9, i el primer supera el segon en 2 unitats. Quins són aquests nombres?",
+     ["x = primer nombre", "y = segon nombre"], [("Un terç del primer més la meitat del segon", "x/3 + y/2 = 9"), ("El primer supera el segon en 2", "x = y + 2")], "12 i 10"),
+    ("Nombres", "La meitat de la suma de dos nombres és 11, i la tercera part de la seva diferència és 2. Quins són aquests nombres?",
+     ["x = nombre gran", "y = nombre petit"], [("La meitat de la suma", "(x + y)/2 = 11"), ("La tercera part de la diferència", "(x − y)/3 = 2")], "14 i 8"),
+    ("Nombres", "Si a un nombre li sumem 3, obtenim el triple d'un altre menys 1. A més, la meitat del primer menys la quarta part del segon és 3. Quins són aquests nombres?",
+     ["x = primer nombre", "y = segon nombre"], [("El primer més 3 = el triple del segon menys 1", "x + 3 = 3y − 1"), ("La meitat del primer menys la quarta part del segon", "x/2 − y/4 = 3")], "8 i 4"),
     ("Xifres", "Les dues xifres d'un nombre sumen 9. Si n'intercanviem l'ordre, el nombre que obtenim és 27 unitats més gran. Quin és el nombre?",
      ["x = xifra de les desenes", "y = xifra de les unitats", "El nombre és 10x + y; invertit és 10y + x"],
      [("Les xifres sumen 9", "x + y = 9"), ("Invertit és 27 més gran", "10y + x = 10x + y + 27")], "El nombre és 36"),
