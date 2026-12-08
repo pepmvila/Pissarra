@@ -296,6 +296,16 @@ sup{font-size:.68em;line-height:0}
 .top .key .ki{--ih:2.1em}
 .key .ki[viewBox='0 0 12 22']{--ih:1.95em}
 
+/* Noms */
+.hn small{font-size:.8em;letter-spacing:.1em}
+.m-cl .head .hn{font:italic 700 17px/1 Georgia,"Times New Roman",serif;letter-spacing:.08em;color:#f0cd78;text-shadow:0 1px 0 #2a1406,0 -1px 0 rgba(255,230,170,.35)}
+.m-nat .head .hn{font:700 12px/1 system-ui,sans-serif;letter-spacing:.22em;color:#c9ccd2}
+.m-nat .head .hn b{color:#7fb0ff;letter-spacing:.1em}
+.m-mod .head{justify-content:flex-start;padding-left:14px}
+.m-mod .head .hn{font:800 13px/1 system-ui,sans-serif;letter-spacing:.32em;color:#bff6ff;text-shadow:0 0 8px rgba(0,220,255,.8)}
+.m-mod .head .hn b{color:#e2b6ff;text-shadow:0 0 10px rgba(190,120,255,.9);letter-spacing:.18em}
+.m-cl .head{margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -2847,7 +2857,7 @@ function decoHTML(style) {
       <g transform="translate(398 34)"><ellipse rx="27" ry="7" fill="none" stroke="#ffd2a1" stroke-opacity=".75" stroke-width="2" transform="rotate(-18)"/>
         <circle r="14" fill="url(#pl)"/><path d="M-26 8 A27 7 0 0 0 26 -8" fill="none" stroke="#ffd2a1" stroke-width="2" transform="rotate(-18) translate(0 0)" stroke-opacity=".95" clip-path="none"/></g>
       <g class="shoot"><path d="M0 0 L70 22" stroke="url(#sh)" stroke-width="1.6" stroke-linecap="round"/></g>
-      <g transform="translate(150 22)" opacity=".85"><circle r="2" fill="#bff6ff"/><circle cx="22" cy="6" r="1.5" fill="#bff6ff"/><circle cx="40" cy="-2" r="1.8" fill="#bff6ff"/><path d="M0 0 L22 6 L40 -2" stroke="#bff6ff" stroke-opacity=".35" fill="none"/></g>
+      <g transform="translate(292 14)" opacity=".8"><circle r="2" fill="#bff6ff"/><circle cx="22" cy="6" r="1.5" fill="#bff6ff"/><circle cx="40" cy="-2" r="1.8" fill="#bff6ff"/><path d="M0 0 L22 6 L40 -2" stroke="#bff6ff" stroke-opacity=".35" fill="none"/></g>
     </svg>`;
   }
   if (style === 'cl') {
@@ -2908,7 +2918,7 @@ function build(id) {
   const top = M.grid ? `<div class="top grid">${M.grid.map(k => k ? keyEl(k) : '<div></div>').join('')}</div>` : `<div class="top">${M.top.map((row, r) => row.map(k => k === 'PAD' ? (r === 0 ? `<div class="padcell">${padEl(M)}</div>` : '') : keyEl(k)).join('')).join('')}</div>`;
   const fnr = `<div class="fnr">${M.rows.map(row => row.map(keyEl).join('')).join('')}</div>`;
   const nr = `<div class="nr">${numRows(M).map(row => row.map(keyEl).join('')).join('')}</div>`;
-  root.innerHTML = `${decoHTML(M.style)}<div class="head"><span class="hn">${M.style === 'cl' ? 'CIENTÍFICA' : M.style === 'nat' ? 'NATURAL DISPLAY' : ''}</span>${M.style !== 'mod' ? '<span class="sol"><i></i><i></i><i></i><i></i></span>' : ''}</div>
+  root.innerHTML = `${decoHTML(M.style)}<div class="head"><span class="hn">${M.style === 'cl' ? 'Pep Vilator <small>v0.1</small>' : M.style === 'nat' ? 'PEP VILATOR <b>2.0</b>' : 'PEP VILATOR <b>3000</b>'}</span>${M.style !== 'mod' ? '<span class="sol"><i></i><i></i><i></i><i></i></span>' : ''}</div>
     <div class="lcdw"><div class="lcd" id="scr" role="status" aria-live="polite"></div></div>
     <div class="keys">${top}${fnr}<div class="kb">${nr}</div></div>`;
   root.querySelectorAll('[data-k]').forEach(b => {
