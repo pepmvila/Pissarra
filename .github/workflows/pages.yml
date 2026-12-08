@@ -22,7 +22,7 @@ jobs:
       - name: Prepara el web i genera el catàleg
         run: |
           mkdir -p _site
-          cp -R index.html Visor_de_classes.html temes visor _site/
+          cp -R index.html Visor_de_classes.html temes visor calculadora _site/
           python3 genera_cataleg.py _site
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
