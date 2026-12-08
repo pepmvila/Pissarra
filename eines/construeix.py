@@ -268,5 +268,9 @@ if __name__ == "__main__":
     import problemes_sistemes as ps
     for rel in ("3r/problemes-sistemes-eso.js", "bx/problemes-sistemes-batx.js"):
         apply_solver(rel, lambda item: ps.solve(item["markup"]), ps.fix_markup)
-    embed(["1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx"])
+    import inequacions as ineq
+    for rel in ("4t/inequacions-eso.js", "bx/inequacions-batx.js"):
+        apply_solver(rel, lambda item: ineq.solve(item["markup"]))
+    embed(["1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
+           "4t/inequacions-eso", "bx/inequacions-batx"])
     theory()

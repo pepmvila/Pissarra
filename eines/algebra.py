@@ -192,6 +192,20 @@ def quadratic(a, b, c, var="x"):
         steps.append(f"# Dividim per {num(g)}:")
         steps.append(f"{poly([a, b, c], var)} = 0")
     disc = b * b - 4 * a * c
+    if b == 0 and c != 0:
+        v = -c / a
+        if a != 1:
+            steps.append(f"{num(a)}{var}² = {num(-c)}")
+        steps.append(f"{var}² = {num(v)}")
+        if v < 0:
+            steps.append(f"# Un quadrat no pot ser negatiu: no hi ha solució.")
+            return steps, []
+        r = math.isqrt(v.numerator) if v.denominator == 1 else None
+        if r is not None and r * r == v:
+            steps.append(f"{var} = ±√{num(v)} = ±{num(r)}")
+            return steps, [F(-r), F(r)]
+        steps.append(f"{var} = ±√{num(v)}")
+        return steps, None
     bb = wrap(num(b)) if b < 0 else num(b)
     steps.append(f"{var} = [{num(-b)} ± √({bb}² − 4 · {num(a)} · {wrap(num(c)) if c < 0 else num(c)})] : {num(2 * a)}")
     if disc < 0:
