@@ -194,12 +194,41 @@ def operacions_combinades():
     return len(entries)
 
 
+def apply_solver(rel, solver, fix=None):
+    """Afegeix solucions a tots els enunciats d'un banc amb un resolutor automàtic."""
+    path = ROOT / "temes" / rel
+    header, bank_id, items = load(path)
+    failed = []
+    for i, item in enumerate(items):
+        if fix:
+            item["markup"] = fix(item["markup"])
+        try:
+            sol = solver(item)
+        except Exception as error:  # noqa: BLE001 — es llisten al final
+            failed.append((i, f"{type(error).__name__}: {error}"))
+            continue
+        if sol:
+            item["solution"] = sol
+        else:
+            item.pop("solution", None)
+    save(path, header, bank_id, items)
+    done = sum(1 for x in items if x.get("solution"))
+    print(f"{rel}: {done}/{len(items)} amb solució", *(f"\n   sense: {i} {e}" for i, e in failed[:12]))
+    return failed
+
+
+def apply_table(rel, table):
+    counter = iter(range(10 ** 6))
+    return apply_solver(rel, lambda item: table.get(next(counter)))
+
+
 def embed(bank_ids):
     """Copia els bancs dins d'index.html (s'hi recorre si no es pot llegir la carpeta temes/)."""
     path = ROOT / "index.html"
     html = path.read_text(encoding="utf-8")
-    for bank_id in bank_ids:
-        _, _, entries = load(ROOT / "temes" / "1r" / f"{bank_id}.js")
+    for rel in bank_ids:
+        bank_id = rel.split("/")[-1]
+        _, _, entries = load(ROOT / "temes" / f"{rel}.js")
         raw = json.dumps(entries, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         blob = base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode("ascii")
         tag = f'<script id="bank-{bank_id}" type="application/octet-stream">{blob}</script>'
@@ -241,5 +270,22 @@ def theory():
 if __name__ == "__main__":
     print("nombres-enters:", nombres_enters())
     print("operacions-combinades:", operacions_combinades())
-    embed(["nombres-enters", "operacions-combinades"])
+    import problemes_sistemes as ps
+    for rel in ("3r/problemes-sistemes-eso.js", "bx/problemes-sistemes-batx.js"):
+        apply_solver(rel, lambda item: ps.solve(item["markup"]), ps.fix_markup)
+    import inequacions as ineq
+    for rel in ("4t/inequacions-eso.js", "bx/inequacions-batx.js"):
+        apply_solver(rel, lambda item: ineq.solve(item["markup"]))
+    import solucions_logaritmes as slog
+    apply_table("bx/logaritmes.js", slog.S)
+    import solucions_sistemes as sse
+    apply_table("3r/sistemes-equacions.js", sse.S)
+    import solucions_aritmetics as sar
+    apply_table("4t/problemes-aritmetics.js", sar.S)
+    import potencies as pot
+    apply_solver("bx/potencies-arrels.js", lambda item: pot.solve(item["markup"], item["chapter"]))
+    import equacions_no_lineals as enl
+    apply_solver("bx/equacions-no-lineals.js", lambda item: enl.solve(item["markup"], item["chapter"]))
+    embed(["3r/sistemes-equacions", "4t/problemes-aritmetics", "bx/potencies-arrels", "bx/logaritmes", "bx/equacions-no-lineals", "1r/nombres-enters", "1r/operacions-combinades", "3r/problemes-sistemes-eso", "bx/problemes-sistemes-batx",
+           "4t/inequacions-eso", "bx/inequacions-batx"])
     theory()
