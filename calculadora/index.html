@@ -127,41 +127,47 @@ sup{font-size:.68em;line-height:0}
 .pd.pr{right:0;top:16px;width:40px;height:48px;border-radius:4px 30px 30px 4px}
 .pd.pok{left:46px;top:27px;width:40px;height:26px;border-radius:13px;font:700 11px system-ui,sans-serif}
 
-/* ===== Model clàssic ===== */
-.m-cl{background:linear-gradient(160deg,#4a4d53,#2a2c30 55%,#1f2023);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35);color:#e9e9e9}
-.m-cl .head{color:#b9bcc2}
-.m-cl .sol{background:#1a1b1d}
-.m-cl .sol i{background:linear-gradient(#4a3a2c,#2c231b)}
-.m-cl .lcdw{background:#18191b;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-.m-cl .lcd{height:118px;background:linear-gradient(#b6bfa5,#a9b398);color:#1f2a1d;font-family:"DejaVu Sans Mono","Consolas","Courier New",monospace}
+/* ===== Model clàssic: moble antic de fusta ===== */
+.m-cl{background:
+  radial-gradient(ellipse at 30% 20%,rgba(255,220,170,.18),transparent 60%),
+  repeating-linear-gradient(92deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.07) 7px 9px,rgba(255,255,255,.03) 9px 13px),
+  repeating-linear-gradient(88deg,rgba(60,25,8,.0) 0 31px,rgba(60,25,8,.18) 31px 34px),
+  linear-gradient(160deg,#8a4f26,#6b3a1b 45%,#4e2912);
+  box-shadow:inset 0 0 0 6px #3a1e0c,inset 0 0 0 8px #b88a3e,inset 0 2px 18px rgba(0,0,0,.5),0 12px 30px rgba(40,20,5,.55);color:#f6ead2}
+.m-cl::before,.m-cl::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;top:16px;background:radial-gradient(circle at 35% 35%,#f6dc96,#b0832f 55%,#6d4c16);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.m-cl::before{left:16px}.m-cl::after{right:16px}
+.m-cl .head{color:#e9c877;font-family:Georgia,"Times New Roman",serif;letter-spacing:.32em;justify-content:center;text-shadow:0 1px 0 #2a1406}
+.m-cl .head .sol{display:none}
+.m-cl .lcdw{background:linear-gradient(#e2c071,#a87b2c);box-shadow:inset 0 1px 0 #fff3c4,inset 0 -2px 0 #6d4c16,0 3px 6px rgba(0,0,0,.5);padding:8px}
+.m-cl .lcd{height:118px;background:linear-gradient(#c9c29a,#b3ab80);color:#2b2414;font-family:"DejaVu Sans Mono","Consolas","Courier New",monospace;box-shadow:inset 0 2px 8px rgba(60,40,10,.55)}
 .m-cl .l1{font-size:21px;letter-spacing:.02em;padding-top:2px}
-.m-cl .l2{font-size:40px;font-family:"DejaVu Sans Mono","Consolas",monospace;letter-spacing:-.02em;line-height:1}
+.m-cl .l2{font-size:40px;letter-spacing:-.02em;line-height:1}
 .m-cl .l2 .mline{font-size:26px}
 .m-cl .mrow{font-size:20px}
 .m-cl .s-error .err{font-size:22px}
 .m-cl .s-prompt .l2{font-size:24px;justify-content:flex-start}
 .m-cl .s-lines .li{font-size:18px}
-.m-cl .key{background:linear-gradient(#3a3c41,#232427);color:#f1f1f1;box-shadow:0 2px 0 #111,inset 0 1px 0 rgba(255,255,255,.12)}
-.m-cl .nr .key{background:linear-gradient(#9aa3ad,#7f8893);color:#101214;box-shadow:0 2px 0 #3a3f45,inset 0 1px 0 rgba(255,255,255,.35)}
-.m-cl .nr .key.k-del{background:linear-gradient(#e3a04b,#c97f2c);color:#2a1606}
-.m-cl .key.k-sh{background:linear-gradient(#e0b350,#b98a2a);color:#231805}
-.m-cl .key.k-al{background:linear-gradient(#d55a4d,#a83b30);color:#fff}
-.m-cl .key.k-md{background:linear-gradient(#61656c,#44474d)}
-.m-cl .ks{color:#e7b84e}
-.m-cl .ka{color:#ff8a7a}
-.m-cl .pad{background:linear-gradient(#55585e,#34363a);box-shadow:0 2px 0 #111}
-.m-cl .pd{color:#ddd}
-.m-cl .key.lit-s{outline:2px solid #ffd77a}
-.m-cl .key.lit-a{outline:2px solid #ff9a8c}
-.m-cl .mi.sel{color:#1f2a1d}
+.m-cl .key{background:linear-gradient(#4a2a14,#2e180a);color:#f3e2bf;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 0 #1c0d04,inset 0 1px 0 rgba(255,210,150,.25),0 0 0 1px #8a6328}
+.m-cl .nr .key{background:linear-gradient(#fbf3df,#e5d6b4);color:#3a2210;box-shadow:0 3px 0 #8d7550,inset 0 1px 0 #fff,0 0 0 1px #b8995c}
+.m-cl .nr .key.k-del{background:linear-gradient(#8e2b22,#64180f);color:#f8e1b8;box-shadow:0 3px 0 #3c0c06,inset 0 1px 0 rgba(255,200,170,.3),0 0 0 1px #c9a24c}
+.m-cl .key.k-sh{background:linear-gradient(#e9c977,#b98d34);color:#2e1a06}
+.m-cl .key.k-al{background:linear-gradient(#9a3326,#6e1c12);color:#f8e1b8}
+.m-cl .key.k-md{background:linear-gradient(#6b4325,#4a2a14)}
+.m-cl .ks{color:#f0cd78}
+.m-cl .ka{color:#ffb39a}
+.m-cl .kt{font-family:Georgia,"Times New Roman",serif}
+.m-cl .pad{background:radial-gradient(ellipse at 50% 30%,#d7b261,#9c722a 70%);box-shadow:0 3px 0 #4d3410,inset 0 1px 0 #fff0b8}
+.m-cl .pd{color:#3a2210}
+.m-cl .key.lit-s{outline:2px solid #ffe29a}
+.m-cl .key.lit-a{outline:2px solid #ffb39a}
 
-/* ===== Model natural S⇔D ===== */
-.m-nat{background:linear-gradient(165deg,#2f4560,#1d2b3c 50%,#152030);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35);color:#e8eef5}
-.m-nat .head{color:#a9bdd3}
-.m-nat .sol{background:#0f1720}
+/* ===== Model natural: calculadora de sempre ===== */
+.m-nat{background:linear-gradient(170deg,#3b3e44,#24262a 40%,#1b1c1f);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 0 0 2px #4a4d53,0 10px 26px rgba(0,0,0,.4);color:#eceef1}
+.m-nat .head{color:#b6bac1}
+.m-nat .sol{background:#121315}
 .m-nat .sol i{background:linear-gradient(#3b3028,#241c16)}
-.m-nat .lcdw{background:#0e151e;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-.m-nat .lcd{height:150px;background:linear-gradient(#c9d3bd,#bcc7ae);color:#18241a;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif}
+.m-nat .lcdw{background:linear-gradient(#5d6168,#3f4248);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 4px rgba(0,0,0,.5)}
+.m-nat .lcd{height:150px;background:linear-gradient(#cdd3c2,#bec6b1);color:#17201a;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
 .m-nat .l1{font-size:22px;padding-top:4px;display:flex;align-items:center;min-height:2.3em}
 .m-nat .l2{font-size:30px}
 .m-nat .mi{font-size:18px;font-family:system-ui,sans-serif}
@@ -170,62 +176,65 @@ sup{font-size:.68em;line-height:0}
 .m-nat .s-prompt .l2{font-size:24px;justify-content:flex-start}
 .m-nat .tb{font-size:15px;font-family:system-ui,sans-serif}
 .m-nat .tbv,.m-nat .tin{font-size:19px}
-.m-nat .key{background:linear-gradient(#3b4e66,#2a3a4e);color:#f2f6fb;box-shadow:0 2px 0 #0d141d,inset 0 1px 0 rgba(255,255,255,.14)}
-.m-nat .nr .key{background:linear-gradient(#f3f5f8,#d9dee6);color:#152030;box-shadow:0 2px 0 #6c7787,inset 0 1px 0 #fff}
-.m-nat .nr .key.k-del{background:linear-gradient(#e9836c,#cc5f48);color:#fff}
-.m-nat .nr .key.k-eq{background:linear-gradient(#bfe0ef,#9ccbe1)}
-.m-nat .key.k-sh{background:linear-gradient(#e8b84f,#c3922c);color:#231805}
-.m-nat .key.k-al{background:linear-gradient(#e26e5f,#b9473a);color:#fff}
-.m-nat .key.k-md{background:linear-gradient(#546a85,#3d5068)}
-.m-nat .key.k-sdk{background:linear-gradient(#e6edf5,#c4d0de);color:#152030}
-.m-nat .ks{color:#f0c35d}
-.m-nat .ka{color:#ff9384}
-.m-nat .pad{background:linear-gradient(#4f6480,#34465d);box-shadow:0 2px 0 #0d141d}
-.m-nat .pd{color:#e4ecf5}
-.m-nat .key.lit-s{outline:2px solid #ffd77a}
-.m-nat .key.lit-a{outline:2px solid #ff9a8c}
+.m-nat .key{background:linear-gradient(#3e4147,#2a2c31);color:#f3f4f6;box-shadow:0 2px 0 #0e0f11,inset 0 1px 0 rgba(255,255,255,.14)}
+.m-nat .nr .key{background:linear-gradient(#f4f5f6,#dcdfe3);color:#1a1c20;box-shadow:0 2px 0 #74787f,inset 0 1px 0 #fff}
+.m-nat .nr .key.k-del{background:linear-gradient(#3f6fc4,#2c55a0);color:#fff;box-shadow:0 2px 0 #1b3564}
+.m-nat .nr .key.k-eq{background:linear-gradient(#f4f5f6,#dcdfe3)}
+.m-nat .key.k-sh{background:linear-gradient(#5a5d63,#45484e);color:#f2c14e}
+.m-nat .key.k-al{background:linear-gradient(#5a5d63,#45484e);color:#ff8a7a}
+.m-nat .key.k-md{background:linear-gradient(#5a5d63,#45484e)}
+.m-nat .ks{color:#e9b949}
+.m-nat .ka{color:#ff8676}
+.m-nat .pad{background:linear-gradient(#5e6268,#3f4248);box-shadow:0 2px 0 #0e0f11,inset 0 1px 0 rgba(255,255,255,.2)}
+.m-nat .pd{color:#e8eaee}
+.m-nat .key.lit-s{outline:2px solid #f2c14e}
+.m-nat .key.lit-a{outline:2px solid #ff8a7a}
 
-/* ===== Model modern FORMAT ===== */
-.m-mod{background:linear-gradient(170deg,#f6f5f1,#e6e4dd 60%,#d9d6cd);box-shadow:inset 0 2px 0 #fff,0 0 0 2px #bdb9ad inset,0 10px 30px rgba(0,0,0,.28);color:#2a2d33}
+/* ===== Model modern: aspecte espacial ===== */
+.m-mod{background:
+  radial-gradient(1px 1px at 12% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 4%,#cfe8ff 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 92% 31%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 46%,#bfe3ff 50%,transparent 51%),
+  radial-gradient(1px 1px at 50% 97%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 96% 72%,#e0d4ff 50%,transparent 51%),
+  radial-gradient(1px 1px at 3% 88%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 2%,#fff 50%,transparent 51%),
+  radial-gradient(ellipse at 85% 0%,rgba(120,70,255,.35),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(0,200,255,.25),transparent 55%),
+  linear-gradient(165deg,#141a33,#0a0d1d 55%,#05060f);
+  box-shadow:inset 0 0 0 1.5px rgba(120,220,255,.55),inset 0 0 24px rgba(80,160,255,.25),0 0 24px rgba(60,140,255,.35),0 12px 30px rgba(0,0,0,.6);color:#dff4ff}
 .m-mod .head{height:10px}
-.m-mod .lcdw{background:linear-gradient(#3b3f46,#2b2e34);box-shadow:inset 0 2px 6px rgba(0,0,0,.6);margin-top:8px}
-.m-mod .lcd{height:206px;background:linear-gradient(#f3f6f2,#e3e9e2);color:#15181c;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif}
-.m-mod .inds{height:17px;font-size:10.5px;border-bottom:1px solid rgba(0,0,0,.12);margin-bottom:4px;font-family:system-ui,sans-serif}
+.m-mod .lcdw{background:linear-gradient(#1b2340,#0d1226);box-shadow:inset 0 0 0 1px rgba(120,220,255,.45),0 0 14px rgba(0,190,255,.25);margin-top:8px}
+.m-mod .lcd{height:206px;background:radial-gradient(ellipse at 50% 0%,#0f2a3d,#061320 70%);color:#7ff3ff;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;text-shadow:0 0 6px rgba(0,230,255,.55)}
+.m-mod .inds{height:17px;font-size:10.5px;border-bottom:1px solid rgba(120,240,255,.25);margin-bottom:4px;font-family:system-ui,sans-serif}
 .m-mod .l1{font-size:23px;padding-top:6px;display:flex;align-items:center;min-height:2.5em}
 .m-mod .l2{font-size:30px}
 .m-mod .mi{font-size:16px;font-family:system-ui,sans-serif;padding:2px 6px}
+.m-mod .mi.sel{background:rgba(0,230,255,.85);color:#031018;text-shadow:none}
 .m-mod .mtitle{font-family:system-ui,sans-serif}
 .m-mod .li{font-size:18px}
 .m-mod .tb{font-size:14px;font-family:system-ui,sans-serif}
+.m-mod .tb td{border-left-color:rgba(120,240,255,.25)}
 .m-mod .tbv,.m-mod .tin{font-size:19px}
 .m-mod .eqf{font-size:13px;font-family:system-ui,sans-serif}
-.m-mod .s-error .err{font-size:20px;font-family:system-ui,sans-serif}
+.m-mod .s-error .err{font-size:20px;font-family:system-ui,sans-serif;color:#ff8fd8;text-shadow:0 0 6px rgba(255,80,200,.6)}
 .m-mod .s-prompt .l2{font-size:24px;justify-content:flex-start}
-.m-mod .key{background:linear-gradient(#ffffff,#e9e8e3);color:#23262c;box-shadow:0 2px 0 #a9a59a,inset 0 1px 0 #fff}
-.m-mod .fnr .key{background:linear-gradient(#4a4f58,#353940);color:#f4f5f7;box-shadow:0 2px 0 #1e2025,inset 0 1px 0 rgba(255,255,255,.14)}
-.m-mod .nr .key{background:linear-gradient(#ffffff,#ecebe6);color:#1c1f24}
-.m-mod .nr .key.k-del{background:linear-gradient(#3e5f93,#2b4673);color:#fff;box-shadow:0 2px 0 #1b2c48}
-.m-mod .nr .key.k-eq{background:linear-gradient(#3e5f93,#2b4673);color:#fff;box-shadow:0 2px 0 #1b2c48}
-.m-mod .key.k-pill{border-radius:14px;font-size:10.5px}
-.m-mod .key.k-sh{background:linear-gradient(#f0c766,#d6a63a);color:#2a1d04}
-.m-mod .key.k-al{background:linear-gradient(#e87a68,#cc5442);color:#fff}
-.m-mod .key.k-fmt{background:linear-gradient(#ff9d4d,#e5772a);color:#fff;box-shadow:0 2px 0 #a24f12}
-.m-mod .ks{color:#a0700f}
-.m-mod .ka{color:#c23f2c}
-.m-mod .pad{background:linear-gradient(#d4d1c8,#bfbbb0);box-shadow:0 2px 0 #8e8a7f;border-radius:40px}
-.m-mod .pd{color:#30333a}
-.m-mod .pd.pok{background:#fff;box-shadow:0 1px 0 #8e8a7f}
-.m-mod .key.lit-s{outline:2px solid #c38f1f}
-.m-mod .key.lit-a{outline:2px solid #c23f2c}
+.m-mod .app.sel{background:rgba(0,230,255,.12);border-color:#7ff3ff}
+.m-mod .key{background:linear-gradient(rgba(60,80,140,.55),rgba(20,28,60,.75));color:#e8f7ff;border:1px solid rgba(130,210,255,.45);box-shadow:0 0 8px rgba(70,160,255,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+.m-mod .fnr .key{background:linear-gradient(rgba(40,55,110,.7),rgba(14,20,48,.85))}
+.m-mod .nr .key{background:linear-gradient(rgba(90,110,170,.45),rgba(30,40,80,.7));color:#fff}
+.m-mod .nr .key.k-del{background:linear-gradient(rgba(255,70,190,.55),rgba(120,20,110,.75));border-color:rgba(255,140,230,.7);box-shadow:0 0 10px rgba(255,60,200,.4)}
+.m-mod .nr .key.k-eq{background:linear-gradient(rgba(0,220,255,.65),rgba(0,110,180,.8));border-color:#8ff6ff;box-shadow:0 0 12px rgba(0,220,255,.55);color:#021018}
+.m-mod .key.k-sh{background:linear-gradient(rgba(255,200,60,.75),rgba(180,120,10,.8));color:#1a1200;border-color:#ffd978;box-shadow:0 0 10px rgba(255,200,60,.45)}
+.m-mod .key.k-fmt{background:linear-gradient(rgba(170,90,255,.75),rgba(90,30,190,.85));color:#fff;border-color:#d6b6ff;box-shadow:0 0 12px rgba(160,90,255,.55)}
+.m-mod .key.k-md{background:linear-gradient(rgba(70,90,150,.5),rgba(25,32,68,.8))}
+.m-mod .key.k-nav{background:radial-gradient(circle at 50% 30%,rgba(120,200,255,.35),rgba(20,30,70,.85));color:#bff6ff;font-size:13px}
+.m-mod .key.k-ok{background:radial-gradient(circle,rgba(0,230,255,.6),rgba(0,90,160,.85));color:#021018;font-weight:700;box-shadow:0 0 12px rgba(0,220,255,.5)}
+.m-mod .ks{color:#ffd56a;text-shadow:0 0 4px rgba(255,200,60,.5)}
+.m-mod .ka{color:#ff8fd8}
+.m-mod .key.lit-s{outline:2px solid #ffd56a}
 .m-mod .top .key{font-size:13px}
-.m-mod .top .key.k-pill{font-size:10.5px}
 
 /* Model modern: graella superior */
 .top.grid{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,auto);row-gap:4px}
 .m-mod .top.grid .key{height:34px;border-radius:12px;font-size:11px}
 .m-mod .top.grid .key.k-sm{font-size:9.5px;letter-spacing:-.01em}
-.m-mod .key.k-nav{background:linear-gradient(#d9d6cd,#c4c0b5);color:#2c2f35;box-shadow:0 2px 0 #8e8a7f;font-size:13px}
-.m-mod .key.k-ok{background:#fff;font-weight:700}
 .m-mod .key.k-pg{font-size:17px}
 .m-mod .fnr .key{border-radius:12px}
 .m-mod .nr .key{border-radius:14px}
@@ -1977,7 +1986,7 @@ function startSolve() {
       st.res = xv; cfg.ans = xv; save();
       st.view = { as: M.style === 'cl' ? 'dec' : 'exact', eng: null };
       st.screen = 'result';
-      st.info = `<div class="mline"><span>${unk}=</span><span>${valueHTML(xv, st.view)}</span></div><div class="mline sm"><span>L−R=</span><span>${decHTML(Math.abs(resid) < 1e-300 ? 0 : resid, { type: 'norm', n: 1 }, null, M.style === 'cl')}</span></div>`;
+      st.info = `<div class="mline"><span>${M.style === 'cl' || !/[XYZ]/.test(unk) ? unk : `<i>${unk.toLowerCase()}</i>`}=</span><span>${valueHTML(xv, st.view)}</span></div><div class="mline sm"><span>L−R=</span><span>${decHTML(Math.abs(resid) < 1e-300 ? 0 : resid, { type: 'norm', n: 1 }, null, M.style === 'cl')}</span></div>`;
       st.calcCtx = null;
     } catch (e) { showErr(e); }
   });
@@ -2788,16 +2797,80 @@ document.addEventListener('keydown', e => {
   press({ m: a });
 });
 
+
+/* ---------- Exportació de text (per enganxar a la pissarra) ---------- */
+const SUPS = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '−': '⁻', '-': '⁻', '+': '⁺', '(': '⁽', ')': '⁾', 'x': 'ˣ', 'n': 'ⁿ' };
+const SUBS = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+function htmlToText(html) {
+  const box = document.createElement('div'); box.innerHTML = html;
+  const wrap = t => (/^[\w.√π²³]+$/u.test(t) ? t : `(${t})`);
+  const walk = n => {
+    if (n.nodeType === 3) return n.nodeValue;
+    if (n.nodeType !== 1) return '';
+    const el = n, cls = el.classList;
+    if (cls.contains('cur') || cls.contains('ccur') && false) return '';
+    if (cls.contains('ph')) return '□';
+    if (cls.contains('fr')) { const [a, b] = [...el.children].map(walk); return `${wrap(a)}/${wrap(b)}`; }
+    if (cls.contains('sq')) {
+      const ri = el.querySelector(':scope > .ri'), ra = el.querySelector(':scope > .ra');
+      const idx = ri ? walk(ri) : '';
+      const arg = walk(ra);
+      return (idx ? [...idx].map(c => SUPS[c] || c).join('') : '') + '√' + wrap(arg);
+    }
+    if (el.tagName === 'SUP') {
+      const t = [...el.childNodes].map(walk).join('');
+      return [...t].every(c => SUPS[c]) ? [...t].map(c => SUPS[c]).join('') : `^(${t})`;
+    }
+    if (el.tagName === 'SUB') {
+      const t = [...el.childNodes].map(walk).join('');
+      return [...t].every(c => SUBS[c]) ? [...t].map(c => SUBS[c]).join('') : `_(${t})`;
+    }
+    if (cls.contains('xe')) return '×10' + [...String(parseInt(el.textContent.replace('−', '-'), 10)).replace('-', '−')].map(c => SUPS[c] || c).join('');
+    if (cls.contains('mline')) return [...el.children].map(walk).join(' ') + '\n';
+    if (cls.contains('big')) {
+      const sym = el.querySelector('.bs'); const up = el.querySelector('.up,.lim > span:first-child'), lo = el.querySelector('.lo,.lim > span:last-child');
+      return `${walk(sym)}[${lo ? walk(lo) : ''}→${up ? walk(up) : ''}]`;
+    }
+    if (cls.contains('dflt') || cls.contains('arr')) return '';
+    return [...el.childNodes].map(walk).join('');
+  };
+  return [...box.childNodes].map(walk).join('').replace(/[  ]+/g, ' ').replace(/ *\n */g, '\n').trim();
+}
+function exportText() {
+  const exprH = M.style === 'cl' ? esc(st.ed.root.items.map(it => tokTxt(it.v, true).replace(/<[^>]+>/g, '')).join('')) : rSeq(st.ed.root, null);
+  const fixCl = t => (M.style === 'cl' ? t.replace(/(\d+)⌟(\d+)⌟(\d+)/g, '$1 $2/$3').replace(/⌟/g, '/') : t);
+  const expr = fixCl(htmlToText(exprH));
+  if (st.screen === 'result' && st.res) {
+    let res;
+    if (st.info) res = htmlToText(st.info).replace(/\n/g, ', ');
+    else if (st.res.multi) res = st.res.multi.map(([k, x]) => `${k}=${htmlToText(valueHTML(x, st.view))}`).join(', ');
+    else res = fixCl(htmlToText(valueHTML(st.res, st.view)));
+    if (st.info || st.res.multi) return `${expr}\n${res}`;
+    return `${expr} = ${res}`;
+  }
+  if (st.screen === 'lines' && st.lines) {
+    const title = htmlToText(st.lines.title || '');
+    const rows = st.lines.list.map(([k, v]) => `${htmlToText(k)} ${htmlToText(v)}`.trim());
+    return [title, ...rows].filter(Boolean).join('\n');
+  }
+  if (st.screen === 'tblView' && st.tbl) {
+    const f = htmlToText(rSeq(st.tblF, null));
+    return [`f(x) = ${f}`, 'x | f(x)', ...st.tbl.rows.map(([x, y]) => `${short(x, 10)} | ${short(y, 12)}`)].join('\n');
+  }
+  if (!st.ed.empty()) return expr;
+  return '';
+}
 window.addEventListener('message', e => {
   const d = e.data;
   if (d && d.type === 'calc-model' && MODELS[d.model]) build(d.model);
+  if (d && d.type === 'calc-export' && e.source) e.source.postMessage({ type: 'calc-export-result', id: d.id, text: exportText() }, '*');
 });
-window.CalcApp = { build, models: Object.keys(MODELS), press: a => press(KEYS.find(k => k.m === a) || { m: a }), state: () => st };
+window.CalcApp = { exportText,build, models: Object.keys(MODELS), press: a => press(KEYS.find(k => k.m === a) || { m: a }), state: () => st };
 document.querySelectorAll('.msel button').forEach(b => b.addEventListener('click', () => build(b.dataset.m)));
 let initial = 'nat';
 try {
   const q = new URLSearchParams(location.search).get('model');
-  initial = q || localStorage.getItem('calc-model') || 'nat';
+  initial = q || 'nat';
 } catch (e) { /* res */ }
 if (window.top !== window) document.documentElement.classList.add('embedded');
 build(initial);
