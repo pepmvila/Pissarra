@@ -49,3 +49,12 @@ Format:
 La carpeta eines/ té el generador del desenvolupament d'operacions combinades
 (pas_a_pas.py) i el script que regenera els bancs de 1r amb les solucions:
   python3 eines/construeix.py
+
+Temporitzador
+El botó del rellotge (a dalt a la dreta) obre el temporitzador. A dalt del
+diàleg tries «Analògic» o «Digital» (la pissarra recorda l'última tria):
+- Digital: el compte enrere surt al botó i, els darrers 30 s, en gran al fons.
+- Analògic: surt una esfera a la part superior dreta de la pissarra amb un
+  disc vermell que es va buidant. L'escala s'adapta a la durada (1, 5, 10, 15,
+  30 o 60 minuts). Clicant l'esfera s'obre el diàleg; quan s'acaba el temps
+  parpelleja, i un clic l'amaga.

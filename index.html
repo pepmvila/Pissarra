@@ -309,6 +309,23 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #recordPauseWatermark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;z-index:3;fill:#e4af00;opacity:.45}
 #recordPauseWatermark text{font:900 245px system-ui,sans-serif}
 #timerWatermark text{font:800 110px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.timer-mode{display:inline-flex;margin:0 auto 12px;padding:3px;gap:3px;background:#fff0f2;border:1px solid #f0bec9;border-radius:999px}
+.timer-mode button{min-height:0;padding:.45em 1.1em;border:0;border-radius:999px;background:transparent;color:#a71935;font:600 .95rem system-ui,sans-serif;cursor:pointer}
+.timer-mode button[aria-pressed=true]{background:#b52143;color:#fff}
+#analogTimer{position:absolute;z-index:3;top:62px;right:58px;width:min(190px,30vw);aspect-ratio:120/142;pointer-events:auto;cursor:pointer;user-select:none;touch-action:manipulation;filter:drop-shadow(0 3px 8px #0002)}
+#analogTimer[hidden]{display:none}
+#analogTimer svg{display:block;width:100%;height:100%;overflow:visible}
+#analogTimer .face{fill:#fff;stroke:#b52143;stroke-width:3}
+#analogTimer .sector{fill:#d9304f;opacity:.85}
+#analogTimer .tick{stroke:#4a3036;stroke-linecap:round}
+#analogTimer .num{font:600 9px system-ui,sans-serif;fill:#4a3036;text-anchor:middle;dominant-baseline:central}
+#analogTimer .hand{stroke:#7d1028;stroke-width:2.4;stroke-linecap:round}
+#analogTimer .hub{fill:#7d1028}
+#analogTimer .pill{fill:#fff;stroke:#b52143;stroke-width:1.5}
+#analogTimer .readout{font:700 11px ui-monospace,monospace;fill:#a71935;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+#analogTimer.paused .sector{opacity:.45}
+#analogTimer.finished .face{animation:analogBlink 1s steps(2) infinite}
+@keyframes analogBlink{50%{fill:#fbd5dc}}
 
 #selectionTools{bottom:calc(var(--toolbar-height,76px) + 8px)}
 @media(min-width:620px){
@@ -634,7 +651,7 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
 <button id="openBoardFile" class="icon-button" type="button" title="Obre una pissarra o gravació" aria-label="Obre una pissarra o gravació"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h7l2 2h9v3M3 19l4-8h15l-4 8Z"/></svg></button>
 <button id="recordBoard" class="icon-button" type="button" aria-pressed="false" title="Grava la pissarra" aria-label="Grava la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></button><button id="pauseRecording" class="icon-button" type="button" title="Pausa la gravació" aria-label="Pausa la gravació" aria-pressed="false" hidden>Ⅱ</button>
 <button id="retryClassDownload" class="icon-button" type="button" title="Torna a descarregar la darrera classe" aria-label="Torna a descarregar la darrera classe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2 5m-2-9v5h5M12 8v8m-3-3 3 3 3-3"/></svg></button><input type="file" id="boardImport" accept=".zip,.json,application/zip,application/json" hidden></div><button id="changeSession" class="icon-button" type="button" title="Canvia de sessió" aria-label="Canvia de sessió" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4z M8 12h8m-3-3 3 3-3 3"/></svg></button><span id="sessionBadge" aria-live="polite"></span><span class="spacer"></span><span class="clock-controls"><time id="wallClock" aria-label="Hora actual"></time><button id="timerButton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4m-2 0v3m6 1 2-2m-8 4v5l3 2 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/></svg><span id="timerReadout" hidden>00:00</span></button></span></div><nav id="boardTabs" aria-label="Pissarres"><button type="button" class="icon-button" id="resetBoard" title="Reinicia la pissarra" aria-label="Reinicia la pissarra" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button type="button" id="scrollTabsUp" class="icon-button" title="Pissarra anterior o desplaça amunt" aria-label="Pissarra anterior o desplaça amunt" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button><div id="tabList" role="tablist" aria-label="Finestres de la pissarra"></div><button type="button" id="scrollTabsDown" class="icon-button" title="Pissarra següent o desplaça avall" aria-label="Pissarra següent o desplaça avall" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button><button id="addTab" class="icon-button" type="button" title="Nova finestra" aria-label="Nova finestra" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg></button><button id="closeTab" class="icon-button" type="button" title="Elimina la finestra" aria-label="Elimina la finestra" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7"/></svg></button></nav></header><output id="status" aria-live="polite"></output>
-<main id="board" tabindex="0" aria-label="Pissarra blanca infinita"><svg id="timerWatermark" viewBox="-10 -110 160 135" preserveAspectRatio="xMidYMid meet" hidden aria-hidden="true" focusable="false"><text id="timerWatermarkDigits" x="0" y="0">00</text></svg><svg id="recordPauseWatermark" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid meet" hidden aria-hidden="true"><text x="500" y="210" text-anchor="middle">PAUSA</text></svg><svg id="studentWatermark" hidden aria-hidden="true" focusable="false">
+<main id="board" tabindex="0" aria-label="Pissarra blanca infinita"><div id="analogTimer" hidden role="button" tabindex="0" aria-label="Temporitzador analògic"><svg viewBox="-60 -60 120 142" aria-hidden="true" focusable="false"><circle class="face" r="56"/><path class="sector" d=""/><g class="ticks"></g><g class="nums"></g><line class="hand" x1="0" y1="0" x2="0" y2="-44"/><circle class="hub" r="4"/><rect class="pill" x="-24" y="63" width="48" height="18" rx="9"/><text class="readout" y="72">00:00</text></svg></div><svg id="timerWatermark" viewBox="-10 -110 160 135" preserveAspectRatio="xMidYMid meet" hidden aria-hidden="true" focusable="false"><text id="timerWatermarkDigits" x="0" y="0">00</text></svg><svg id="recordPauseWatermark" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid meet" hidden aria-hidden="true"><text x="500" y="210" text-anchor="middle">PAUSA</text></svg><svg id="studentWatermark" hidden aria-hidden="true" focusable="false">
 <defs><pattern id="studentNamePattern" patternUnits="userSpaceOnUse" x="8" y="7" width="120" height="48" patternTransform="rotate(-24)">
 <text id="watermarkStudentName" x="0" y="12"></text><text id="watermarkStaggered" x="60" y="36"></text><text id="watermarkWrapped" x="-60" y="36"></text>
 </pattern></defs><rect width="100%" height="100%" fill="url(#studentNamePattern)"/>
@@ -791,6 +808,7 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
 </dialog>
 <dialog id="timerDialog" aria-labelledby="timerTitle">
   <h2 id="timerTitle">Temporitzador</h2>
+  <div class="timer-mode" role="group" aria-label="Tipus de temporitzador"><button type="button" data-timer-mode="analog">Analògic</button><button type="button" data-timer-mode="digital">Digital</button></div>
   <div class="timer-wheels">
     <div><label id="minutesLabel">Minuts</label><div class="time-wheel" id="minutesWheel" tabindex="0" role="listbox" aria-labelledby="minutesLabel"></div></div>
     <span aria-hidden="true">:</span>
@@ -3389,7 +3407,7 @@ function startPalmErase(event,ids=null){
   capturePointer(event);requestPaint();
 }
 board.addEventListener('pointerdown',event=>{
-  if(event.button!==0 || event.target.closest('.card-controls,#selectionTools,#selectionActions,#selectionFrame,#lineControls,.cover-toggle,.sol-toggle,#textBoxInput,#textBoxResize'))return;
+  if(event.button!==0 || event.target.closest('#analogTimer,.card-controls,#selectionTools,#selectionActions,#selectionFrame,#lineControls,.cover-toggle,.sol-toggle,#textBoxInput,#textBoxResize'))return;
   if(event.pointerType!=='touch'&&pointers.has(event.pointerId)){
     finishPointer(event,false);
   }
@@ -3728,6 +3746,9 @@ let watermarkReached=false;
 let watermarkDismissed=false;
 let timerRemaining = 0;
 let timerFinished = false;
+let timerTotal = 0;
+let timerMode = readStore('pissarra-timer-mode','digital')==='analog'?'analog':'digital';
+let analogDismissed = false;
 
 function makeTimeWheel(wheel) {
   const row = 39;
@@ -3789,7 +3810,7 @@ const minuteWheel = makeTimeWheel($('minutesWheel'));
 const secondWheel = makeTimeWheel($('secondsWheel'));
 function updateTimerWatermark(){
   if(((timerDeadline!==null&&timerRemaining>0&&timerRemaining<=30)||timerFinished)&&!watermarkDismissed)watermarkReached=true;
-  const visible=watermarkReached&&!watermarkDismissed;
+  const visible=watermarkReached&&!watermarkDismissed&&timerMode==='digital';
   $('timerWatermark').toggleAttribute('hidden',!visible);
   if(visible){
     const digits=$('timerWatermarkDigits'),value=twoDigits(timerRemaining);
@@ -3810,6 +3831,62 @@ function updateTimerWatermark(){
   $('timerButton').classList.toggle('running',running);
 }
 
+// Temporitzador analògic: un disc vermell que es buida en sentit antihorari
+// cap a les 12. L'escala de l'esfera s'adapta a la durada total.
+const analogScales=[[60,5,1,'s'],[300,60,30,'min'],[600,60,30,'min'],[900,300,60,'min'],[1800,300,60,'min'],[3600,300,60,'min']];
+let analogScale=null;
+function analogPoint(fraction,radius){const angle=fraction*2*Math.PI;return [radius*Math.sin(angle),-radius*Math.cos(angle)];}
+function drawAnalogFace(total){
+  const scale=analogScales.find(([limit])=>limit>=total)??analogScales.at(-1);
+  if(analogScale===scale)return;
+  analogScale=scale;
+  const [limit,major,minor,unit]=scale,svg=$('analogTimer').querySelector('svg'),ns='http://www.w3.org/2000/svg';
+  const ticks=svg.querySelector('.ticks'),nums=svg.querySelector('.nums');ticks.replaceChildren();nums.replaceChildren();
+  for(let value=0;value<limit;value+=minor){
+    const big=value%major===0,[x1,y1]=analogPoint(value/limit,big?47:50),[x2,y2]=analogPoint(value/limit,54);
+    const line=document.createElementNS(ns,'line');line.setAttribute('class','tick');
+    line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);line.setAttribute('stroke-width',big?1.8:.8);
+    ticks.append(line);
+    if(big){
+      const [x,y]=analogPoint(value/limit,39),text=document.createElementNS(ns,'text');
+      text.setAttribute('class','num');text.setAttribute('x',x);text.setAttribute('y',y);
+      text.textContent=unit==='s'?value:value/60;nums.append(text);
+    }
+  }
+}
+function updateAnalogTimer(){
+  const box=$('analogTimer');
+  const active=timerDeadline!==null||timerRemaining>0||timerFinished;
+  const visible=timerMode==='analog'&&active&&!analogDismissed;
+  box.hidden=!visible;
+  if(!visible)return;
+  const total=Math.max(timerTotal,timerRemaining,1);
+  drawAnalogFace(total);
+  const exact=timerDeadline!==null?Math.max(0,(timerDeadline-Date.now())/1000):timerRemaining;
+  const fraction=Math.min(1,exact/analogScale[0]);
+  const svg=box.querySelector('svg'),[x,y]=analogPoint(fraction,52);
+  svg.querySelector('.sector').setAttribute('d',fraction<=0?'':fraction>=1?'M0 -52A52 52 0 1 1 0 52A52 52 0 1 1 0 -52Z':`M0 0L0 -52A52 52 0 ${fraction>.5?1:0} 1 ${x} ${y}Z`);
+  const [hx,hy]=analogPoint(fraction,44),hand=svg.querySelector('.hand');hand.setAttribute('x2',hx);hand.setAttribute('y2',hy);
+  svg.querySelector('.readout').textContent=twoDigits(Math.floor(timerRemaining/60))+':'+twoDigits(timerRemaining%60);
+  box.classList.toggle('finished',timerFinished);
+  box.classList.toggle('paused',timerDeadline===null&&!timerFinished);
+  box.setAttribute('aria-label',(timerFinished?'Temps esgotat. Clica per amagar':'Temporitzador analògic '+twoDigits(Math.floor(timerRemaining/60))+':'+twoDigits(timerRemaining%60)));
+}
+function setTimerMode(mode){
+  timerMode=mode;saveStore('pissarra-timer-mode',mode);
+  for(const button of document.querySelectorAll('[data-timer-mode]'))button.setAttribute('aria-pressed',String(button.dataset.timerMode===mode));
+  analogDismissed=false;updateClock();
+}
+for(const button of document.querySelectorAll('[data-timer-mode]'))button.onclick=()=>setTimerMode(button.dataset.timerMode);
+function analogTimerClick(event){
+  event.stopPropagation();event.preventDefault();
+  if(timerFinished){analogDismissed=true;updateClock();return;}
+  $('timerButton').click();
+}
+$('analogTimer').addEventListener('pointerdown',event=>event.stopPropagation());
+$('analogTimer').addEventListener('click',analogTimerClick);
+$('analogTimer').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')analogTimerClick(event);});
+
 function updateClock() {
   const now = new Date();
   $('wallClock').textContent = clockFormat.format(now);
@@ -3826,15 +3903,20 @@ function updateClock() {
   $('timerButton').classList.toggle('finished',timerFinished);
   $('pauseTimer').disabled = timerDeadline === null;
   updateTimerWatermark();
+  updateAnalogTimer();
 }
 $('timerButton').onclick = () => {
   if(watermarkReached&&!watermarkDismissed){watermarkDismissed=true;updateClock();return;}
+  if(timerMode==='analog'&&timerFinished&&!analogDismissed){analogDismissed=true;updateClock();return;}
+  setTimerMode(timerMode);
   timerDialog.showModal();
   minuteWheel.set(Math.floor(timerRemaining / 60));
   secondWheel.set(timerRemaining % 60);
 };
 function startCountdown(seconds) {
-  watermarkReached=false;watermarkDismissed=false;
+  watermarkReached=false;watermarkDismissed=false;analogDismissed=false;
+  const resuming=timerDeadline===null&&!timerFinished&&timerTotal>=seconds&&seconds===timerRemaining&&seconds>0;
+  if(!resuming)timerTotal=seconds;
   timerRemaining=seconds;
   timerDeadline=Date.now()+seconds*1000;
   timerFinished=false;updateClock();
@@ -3855,6 +3937,7 @@ $('resetTimer').onclick = () => {
   watermarkReached=false;watermarkDismissed=false;
   timerDeadline = null;
   timerRemaining = 0;
+  timerTotal = 0;
   timerFinished = false;
   minuteWheel.set(0);
   secondWheel.set(0);
