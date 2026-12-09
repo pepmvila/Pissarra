@@ -3374,9 +3374,9 @@ function capturePointer(event) {
   try {board.setPointerCapture(event.pointerId);}catch {}
 }
 // Darrer traç de tinta: serveix per no confondre amb el palmell un dit que
-// torna a aparèixer després d'un tall del senyal tàctil i per continuar el traç.
+// torna a aparèixer després d'un tall del senyal tàctil.
 let lastInk=null;
-const INK_RESUME_MS=380,INK_RESUME_PX=70,PALM_GUARD_MS=900,PALM_GUARD_PX=140;
+const PALM_GUARD_MS=900,PALM_GUARD_PX=140;
 function nearRecentInk(event,ms,px){
   return Boolean(lastInk&&performance.now()-lastInk.time<ms
     &&Math.hypot(event.clientX-lastInk.x,event.clientY-lastInk.y)<px);
@@ -3480,14 +3480,9 @@ board.addEventListener('pointerdown',event=>{
     const {camera}=current();action={id,type:'pan',x,y,cameraX:camera.x,cameraY:camera.y};
   }else if(tool==='paint'){
     action={id,type:'fill',item,x,y,event};
-  }else if(lastInk&&lastInk.page===current()&&lastInk.kind===tool&&lastInk.type===event.pointerType
-    &&nearRecentInk(event,INK_RESUME_MS,INK_RESUME_PX)&&current().strokes.includes(lastInk.stroke)&&!lastInk.straight){
-    // El senyal s'ha tallat un moment: continua el mateix traç.
-    event.preventDefault();cancelHold();
-    const stroke=lastInk.stroke;
-    action={id,type:'draw',stroke,drawIndex:current().strokes.indexOf(stroke),resumed:true};
-    appendInkPoint(action,start);noteInk(event,stroke);requestPaint();
   }else{
+    // Cada contacte comença un traç nou: si el senyal es talla un moment,
+    // no s'uneix amb el traç anterior (abans feia una línia entre els dos punts).
     event.preventDefault();
     const drawIndex=current().strokes.length;
     const size=Number($('inkWidth').value);
