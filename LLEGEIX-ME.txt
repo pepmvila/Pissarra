@@ -52,7 +52,8 @@ La carpeta eines/ té el generador del desenvolupament d'operacions combinades
 
 Temporitzador
 El botó del rellotge (a dalt a la dreta) obre el temporitzador. A dalt del
-diàleg tries «Analògic» o «Digital» (la pissarra recorda l'última tria):
+diàleg tries «Analògic» o «Digital». Per defecte s'obre sempre en analògic
+i amb 5 minuts; si hi ha un compte enrere en marxa o en pausa, mostra el seu.
 - Digital: el compte enrere surt al botó i, els darrers 30 s, en gran al fons.
 - Analògic: surt una esfera a la part superior dreta de la pissarra amb un
   disc vermell que es va buidant. L'escala s'adapta a la durada (1, 5, 10, 15,
