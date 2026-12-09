@@ -3747,7 +3747,8 @@ let watermarkDismissed=false;
 let timerRemaining = 0;
 let timerFinished = false;
 let timerTotal = 0;
-let timerMode = readStore('pissarra-timer-mode','digital')==='analog'?'analog':'digital';
+let timerMode = 'analog';
+const defaultTimerSeconds = 5*60;
 let analogDismissed = false;
 
 function makeTimeWheel(wheel) {
@@ -3873,7 +3874,7 @@ function updateAnalogTimer(){
   box.setAttribute('aria-label',(timerFinished?'Temps esgotat. Clica per amagar':'Temporitzador analògic '+twoDigits(Math.floor(timerRemaining/60))+':'+twoDigits(timerRemaining%60)));
 }
 function setTimerMode(mode){
-  timerMode=mode;saveStore('pissarra-timer-mode',mode);
+  timerMode=mode;
   for(const button of document.querySelectorAll('[data-timer-mode]'))button.setAttribute('aria-pressed',String(button.dataset.timerMode===mode));
   analogDismissed=false;updateClock();
 }
@@ -3908,10 +3909,13 @@ function updateClock() {
 $('timerButton').onclick = () => {
   if(watermarkReached&&!watermarkDismissed){watermarkDismissed=true;updateClock();return;}
   if(timerMode==='analog'&&timerFinished&&!analogDismissed){analogDismissed=true;updateClock();return;}
-  setTimerMode(timerMode);
+  const idle=timerDeadline===null&&timerRemaining===0;
+  if(idle||timerFinished){timerFinished=false;timerRemaining=0;analogDismissed=false;}
+  setTimerMode(idle||timerRemaining===0?'analog':timerMode);
   timerDialog.showModal();
-  minuteWheel.set(Math.floor(timerRemaining / 60));
-  secondWheel.set(timerRemaining % 60);
+  const shown=timerRemaining||defaultTimerSeconds;
+  minuteWheel.set(Math.floor(shown / 60));
+  secondWheel.set(shown % 60);
 };
 function startCountdown(seconds) {
   watermarkReached=false;watermarkDismissed=false;analogDismissed=false;
@@ -3939,8 +3943,8 @@ $('resetTimer').onclick = () => {
   timerRemaining = 0;
   timerTotal = 0;
   timerFinished = false;
-  minuteWheel.set(0);
-  secondWheel.set(0);
+  minuteWheel.set(Math.floor(defaultTimerSeconds / 60));
+  secondWheel.set(defaultTimerSeconds % 60);
   updateClock();
 };
 $('closeTimer').onclick = () => timerDialog.close();
