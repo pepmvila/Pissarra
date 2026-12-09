@@ -35,9 +35,9 @@ Pots editar els grups des d’Opcions de la ruleta.
 
 Solucions pas a pas
 Cada enunciat d'un banc pot portar un camp "solution". A la pissarra, cada
-enunciat (o cada apartat a), b), c)…) mostra un botó vermell:
-  1r clic → el resultat en vermell; 2n clic → el desenvolupament pas a pas;
-  3r clic → s'amaga.
+enunciat (o cada apartat a), b), c)…) mostra dos botons vermells:
+  «Sol» → el resultat final en vermell; «Passos» → el desenvolupament pas a pas.
+  Tornar a clicar el botó actiu ho amaga; clicar l'altre canvia de mode.
 
 Format:
   "solution":[{"part":"a","result":"−14","steps":["(−20) : (10 − 6)","= (−20) : 4","= −5"]}]

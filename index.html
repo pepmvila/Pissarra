@@ -438,8 +438,11 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .cover-toggle svg{width:17px;height:17px}
 .sol-mark{color:#c62828;font-weight:700}
 .sol-toggle{pointer-events:auto;display:inline-flex;align-items:center;gap:.3em;min-height:0;margin:0 0 0 .55em;padding:.18em .75em;border:1.5px solid #c62828;border-radius:999px;background:#fff;color:#c62828;font:600 .52em/1.2 system-ui,sans-serif;vertical-align:.25em;cursor:pointer;touch-action:manipulation}
-.sol-toggle[data-state='1']{background:#fdecea}
-.sol-toggle[data-state='2']{background:#c62828;color:#fff}
+.sol-toggle+.sol-toggle,.sol-footer .sol-toggle+.sol-toggle{margin-left:.3em}
+.sol-toggle[aria-pressed='true']{background:#c62828;color:#fff}
+.sol-label{margin-left:.55em;color:#c62828;font:600 .52em/1.2 system-ui,sans-serif;vertical-align:.25em}
+.sol-footer .sol-label{margin-left:0}
+.sol-label+.sol-toggle,.sol-footer .sol-label+.sol-toggle{margin-left:.35em}
 .sol-result{color:#c62828;font-weight:700;margin-left:.35em}
 .sol-steps{margin:.3em 0 .5em;padding:.15em 0 .15em .7em;border-left:3px solid #c62828}
 .sol-steps>div{white-space:pre-wrap}
@@ -2537,10 +2540,10 @@ function renderExerciseMath(container) {
 }
 
 
-// Solucions: cada enunciat (o cada apartat) té un botó que cicla entre
-// amagat → resultat en vermell → desenvolupament pas a pas → amagat.
-const solutionLabels=['Solució','Pas a pas','Amaga'];
-const solutionTitles=['Mostra el resultat','Mostra el desenvolupament pas a pas','Amaga la solució'];
+// Solucions: cada enunciat (o cada apartat) té dos botons: «Sol» mostra el
+// resultat final i «Passos» el desenvolupament. Tornar a clicar el botó actiu
+// ho amaga; clicar l'altre canvia de mode.
+const solutionModes=[null,{label:'Sol',title:'Mostra el resultat'},{label:'Passos',title:'Mostra el desenvolupament pas a pas'}];
 function solutionMarkup(html){return cleanMarkup(String(html??''));}
 function solutionSteps(steps){
   const box=document.createElement('div');box.className='sol-steps';
@@ -2561,16 +2564,27 @@ function solutionSteps(steps){
 }
 function solutionToggle(item,key,label){
   const state=item.solutionView?.[key]??0;
-  const button=document.createElement('button');
-  button.type='button';button.className='sol-toggle';button.dataset.state=String(state);
-  button.textContent=(label?(label.length===1?label+') ':label+': '):'')+solutionLabels[state];
-  button.title=solutionTitles[state];button.setAttribute('aria-label',(label?'Apartat '+label+': ':'')+solutionTitles[state]);
-  button.onclick=event=>{
-    event.stopPropagation();
-    item.solutionView={...item.solutionView,[key]:(state+1)%3};
-    renderCards();scheduleSave();
-  };
-  return button;
+  const group=document.createDocumentFragment();
+  if(label){
+    const tag=document.createElement('span');tag.className='sol-label';
+    tag.textContent=label.length===1?label+')':label+':';group.append(tag);
+  }
+  for(const mode of [1,2]){
+    const active=state===mode;
+    const button=document.createElement('button');
+    button.type='button';button.className='sol-toggle';button.dataset.mode=String(mode);
+    button.textContent=solutionModes[mode].label;
+    button.setAttribute('aria-pressed',String(active));
+    const title=active?'Amaga la solució':solutionModes[mode].title;
+    button.title=title;button.setAttribute('aria-label',(label?'Apartat '+label+': ':'')+title);
+    button.onclick=event=>{
+      event.stopPropagation();
+      item.solutionView={...item.solutionView,[key]:active?0:mode};
+      renderCards();scheduleSave();
+    };
+    group.append(button);
+  }
+  return group;
 }
 function solutionReveal(part,state){
   const nodes=[];
