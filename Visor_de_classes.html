@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Visor de classes</title>
 <style>
+@font-face{font-family:'Patrick Hand';src:url(fonts/patrick-hand-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Caveat;src:url(fonts/caveat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Caveat;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Comic Neue';src:url(fonts/comic-neue-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Comic Neue';src:url(fonts/comic-neue-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{font:15px/1.4 system-ui,sans-serif;color:#192b36;--line:#dbe3e9;--blue:#145c72;--wash:#f2f7f9}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -1364,6 +1369,13 @@ function control(container,label,title,handler) {
   button.onclick = handler;container.append(button);
   return button;
 }
+document.fonts?.addEventListener('loadingdone',()=>{
+  for(const item of current().items)if(item.kind==='textBox'){
+    const body=nodes.get(item.id)?.firstElementChild;
+    if(body)fitTextBox(body,{...defaultTextStyle,...item.textStyle});
+  }
+  if(typeof textDraft!=='undefined'&&textDraft&&!textDraft.exercise)fitTextBox(textDraft.input,textDraft.style);
+});
 function renderCards() {
   world.replaceChildren();$('coverLayer').replaceChildren();nodes.clear();
   for (const item of current().items) {
@@ -1686,7 +1698,10 @@ for(const [label,key,kind] of [
 }
 
 // Format parcial del text: només es conserven aquests estils, desats a data-fmt.
-const richFonts=['Verdana','Arial','Georgia','Trebuchet MS','Courier New'];
+const richFonts=['Verdana','Arial','Georgia','Trebuchet MS','Courier New','Comic Sans MS','Patrick Hand','Caveat'];
+// Lletres amb alternativa: Comic Sans no és a totes les pissarres (Android, Linux).
+const fontStacks={'Comic Sans MS':"'Comic Sans MS','Comic Neue',cursive",'Patrick Hand':"'Patrick Hand',cursive",'Caveat':'Caveat,cursive'};
+const fontStack=font=>fontStacks[font]??font;
 function richStyleText(style){
   const parts=[];
   const color=style.color.trim();
@@ -1696,8 +1711,8 @@ function richStyleText(style){
   const decoration=(style.textDecorationLine||'').trim();
   if(/^(none|underline|line-through|underline line-through)$/.test(decoration))parts.push('text-decoration:'+decoration);
   if(/^(left|center|right|justify)$/.test(style.textAlign))parts.push('text-align:'+style.textAlign);
-  const family=style.fontFamily.replace(/["']/g,'').trim();
-  if(richFonts.includes(family))parts.push('font-family:'+family);
+  const family=style.fontFamily.split(',')[0].replace(/["']/g,'').trim();
+  if(richFonts.includes(family))parts.push('font-family:'+fontStack(family));
   return parts.join(';');
 }
 function richFormat(value){
@@ -4303,7 +4318,7 @@ const textNumberRows=['÷ × − +','7 8 9','4 5 6','1 2 3','0 , Intro'].map(row
 let keyboardWidth=clamp(Number(readStore('pissarra-text-keyboard-width',780))||780,280,1050);
 function textAppearance(node,style){
   const {font,size,color,align,bold,italic,underline}=style;
-  Object.assign(node.style,{fontFamily:font,fontSize:size+'px',color,textAlign:align,
+  Object.assign(node.style,{fontFamily:fontStack(font),fontSize:size+'px',color,textAlign:align,
     fontWeight:bold?'bold':'normal',fontStyle:italic?'italic':'normal',
     textDecoration:underline?'underline':'none'});
   rectangularBorder(node,style);
