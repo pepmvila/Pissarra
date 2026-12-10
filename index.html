@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pissarra blanca</title>
 <style>
+@font-face{font-family:'Lletra Pep';src:url(fonts/lletra-pep-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Lletra Pep';src:url(fonts/lletra-pep-700.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Patrick Hand';src:url(fonts/patrick-hand-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Caveat;src:url(fonts/caveat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Caveat;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
@@ -768,7 +770,7 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
   
   <button id="textAlign" type="button" title="Alineació" aria-label="Alineació"></button>
   <button id="textRegular" type="button" title="Text normal" aria-label="Text normal">N</button><button data-text-format="bold" type="button" title="Negreta" aria-label="Negreta"><b>B</b></button><button data-text-format="italic" type="button" title="Cursiva" aria-label="Cursiva"><i>I</i></button><button data-text-format="underline" type="button" title="Subratllat" aria-label="Subratllat"><u>U</u></button>
-  <select id="textFont" aria-label="Tipus de lletra"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Trebuchet MS</option><option>Courier New</option><option style="font-family:'Comic Sans MS','Comic Neue',cursive">Comic Sans MS</option><option style="font-family:'Patrick Hand',cursive">Patrick Hand</option><option style="font-family:Caveat,cursive;font-size:1.2em">Caveat</option></select>
+  <select id="textFont" aria-label="Tipus de lletra"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Trebuchet MS</option><option>Courier New</option><option style="font-family:'Comic Sans MS','Comic Neue',cursive">Comic Sans MS</option><option style="font-family:'Patrick Hand',cursive">Patrick Hand</option><option style="font-family:Caveat,cursive;font-size:1.2em">Caveat</option><option style="font-family:'Lletra Pep',cursive;font-size:1.1em">Lletra Pep</option></select>
   <button id="textColors" type="button" title="Color del text" aria-label="Color del text" aria-expanded="false"><span></span></button>
  <div id="textPalette" hidden></div>
   <button id="textBorder" type="button"></button><button id="textBorderWidth" type="button"></button>
@@ -2364,9 +2366,9 @@ for(const [keys,kind,label] of [
 }
 
 // Format parcial del text: només es conserven aquests estils, desats a data-fmt.
-const richFonts=['Verdana','Arial','Georgia','Trebuchet MS','Courier New','Comic Sans MS','Patrick Hand','Caveat'];
+const richFonts=['Verdana','Arial','Georgia','Trebuchet MS','Courier New','Comic Sans MS','Patrick Hand','Caveat','Lletra Pep'];
 // Lletres amb alternativa: Comic Sans no és a totes les pissarres (Android, Linux).
-const fontStacks={'Comic Sans MS':"'Comic Sans MS','Comic Neue',cursive",'Patrick Hand':"'Patrick Hand',cursive",'Caveat':'Caveat,cursive'};
+const fontStacks={'Comic Sans MS':"'Comic Sans MS','Comic Neue',cursive",'Patrick Hand':"'Patrick Hand',cursive",'Caveat':'Caveat,cursive','Lletra Pep':"'Lletra Pep',cursive"};
 const fontStack=font=>fontStacks[font]??font;
 function richStyleText(style){
   const parts=[];
