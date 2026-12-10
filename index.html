@@ -1312,20 +1312,36 @@ $('fullscreen').onclick = async () => {
   try {if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen();}
   catch {alert('Obre el fitxer en una pestanya del navegador per activar la pantalla completa.');}
 };
-function changeText(scale) {
-  const value = clamp(Math.round(current().text * scale * 100) / 100,.55,3);
-  if (value === current().text) return;
-  const before = snapshot();current().text = value;commit(before);requestPaint();
+// A+ i A−: amb requadres seleccionats (text, enunciats, taules), només canvien
+// aquells; sense selecció, canvien tots els de la finestra.
+const scalableKinds=['textBox','exercise','table'];
+function scaleItemText(item,direction){
+  if(item.kind==='textBox'){
+    const node=nodes.get(item.id)?.firstElementChild;
+    const style={...defaultTextStyle,...item.textStyle};
+    style.size=clamp((parseFloat(node?.style.fontSize)||style.size)*1.15**direction,.25,600);
+    if(direction>0)style.manualSize=true;
+    item.textStyle=style;
+  }else{
+    item.contentScale=clamp((item.contentScale??(item.small?.8:1))*1.15**direction,.2,8);
+  }
 }
-// Amb un requadre de text seleccionat o en edició, A+ i A− en canvien la lletra;
-// si no, canvien la mida del text de tota la finestra (enunciats i traços).
-function selectedTextBox(){
-  if(textDraft)return textDraft.exercise?null:textDraft.item;
-  const items=currentSelectionItems();
-  return items.length===1&&items[0].kind==='textBox'?items[0]:null;
+function changeTextSizes(direction){
+  if(action||pinch)return;
+  if(textDraft&&!textDraft.exercise){changeBoxTextSize(direction);return;}
+  let items;
+  if(textDraft)items=current().items.filter(item=>item.id===textDraft.item.id);
+  else{
+    const selected=currentSelectionItems().filter(item=>scalableKinds.includes(item.kind));
+    items=selected.length?selected:current().items.filter(item=>scalableKinds.includes(item.kind));
+  }
+  if(!items.length)return;
+  const before=snapshot();
+  for(const item of items)scaleItemText(item,direction);
+  renderCards();commit(before);requestPaint();
 }
-$('textSmaller').onclick = () => selectedTextBox()?changeBoxTextSize(-1):changeText(1 / 1.12);
-$('textLarger').onclick = () => selectedTextBox()?changeBoxTextSize(1):changeText(1.12);
+$('textSmaller').onclick = () => changeTextSizes(-1);
+$('textLarger').onclick = () => changeTextSizes(1);
 for(const id of ['textSmaller','textLarger'])$(id).addEventListener('mousedown',event=>{if(textDraft)event.preventDefault();});
 window.addEventListener('resize',requestPaint);
 const SVG = 'http://www.w3.org/2000/svg';
