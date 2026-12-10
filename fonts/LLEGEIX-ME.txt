@@ -3,3 +3,5 @@ Lletres incloses a la pissarra (llicència SIL Open Font License 1.1, ús lliure
 - Caveat (Impallari Type)
 - Comic Neue (Craig Rozynski): s'usa quan l'equip no té Comic Sans MS.
 Fitxers obtinguts de Fontsource (subconjunt llatí, que inclou el català).
+- Lletra Pep: tipografia feta a partir de la lletra manuscrita d'en Pep Vila (desembre 2026),
+  escrita a la mateixa pissarra; regular i negreta.

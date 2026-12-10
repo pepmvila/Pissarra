@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Visor de classes</title>
 <style>
+@font-face{font-family:'Lletra Pep';src:url(fonts/lletra-pep-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Lletra Pep';src:url(fonts/lletra-pep-700.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Patrick Hand';src:url(fonts/patrick-hand-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Caveat;src:url(fonts/caveat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Caveat;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
@@ -1698,9 +1700,9 @@ for(const [label,key,kind] of [
 }
 
 // Format parcial del text: només es conserven aquests estils, desats a data-fmt.
-const richFonts=['Verdana','Arial','Georgia','Trebuchet MS','Courier New','Comic Sans MS','Patrick Hand','Caveat'];
+const richFonts=['Verdana','Arial','Georgia','Trebuchet MS','Courier New','Comic Sans MS','Patrick Hand','Caveat','Lletra Pep'];
 // Lletres amb alternativa: Comic Sans no és a totes les pissarres (Android, Linux).
-const fontStacks={'Comic Sans MS':"'Comic Sans MS','Comic Neue',cursive",'Patrick Hand':"'Patrick Hand',cursive",'Caveat':'Caveat,cursive'};
+const fontStacks={'Comic Sans MS':"'Comic Sans MS','Comic Neue',cursive",'Patrick Hand':"'Patrick Hand',cursive",'Caveat':'Caveat,cursive','Lletra Pep':"'Lletra Pep',cursive"};
 const fontStack=font=>fontStacks[font]??font;
 function richStyleText(style){
   const parts=[];
