@@ -3697,7 +3697,11 @@ function handleBoardShortcut(event){
   if(event.ctrlKey){
     if(key==='>'||key==='<')action=()=>$(key==='>'?'textLarger':'textSmaller').click();
   }else if(!event.shiftKey){
-    if(Object.hasOwn(boardToolShortcuts,key)){
+    if(key==='pageup'||key==='pagedown'){
+      const target=active+(key==='pageup'?-1:1);
+      if(windows[target])action=()=>switchTab(target);
+      else action=()=>{};
+    }else if(Object.hasOwn(boardToolShortcuts,key)){
       action=()=>{
         if(!$('shapeDialog').hidden)setShapesPopover(false);
         document.querySelector('button[data-tool="'+boardToolShortcuts[key]+'"]').click();
@@ -3727,6 +3731,8 @@ for(const [key,name] of Object.entries(boardToolShortcuts)){
   document.querySelector('button[data-tool="'+name+'"]').setAttribute('aria-keyshortcuts',key);
 }
 for(const [key,id] of Object.entries(insertionShortcuts))$(id).setAttribute('aria-keyshortcuts',key);
+$('scrollTabsUp').setAttribute('aria-keyshortcuts','PageUp');
+$('scrollTabsDown').setAttribute('aria-keyshortcuts','PageDown');
 for(const [index,button] of shapeShortcuts.entries()){
   const key=shapeKeys[index];
   button.title+=' ('+key.toUpperCase()+')';
