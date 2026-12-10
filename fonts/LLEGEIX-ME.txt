@@ -1,0 +1,5 @@
+Lletres incloses a la pissarra (llicència SIL Open Font License 1.1, ús lliure):
+- Patrick Hand (Patrick Wagesreiter)
+- Caveat (Impallari Type)
+- Comic Neue (Craig Rozynski): s'usa quan l'equip no té Comic Sans MS.
+Fitxers obtinguts de Fontsource (subconjunt llatí, que inclou el català).
