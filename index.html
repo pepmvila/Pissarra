@@ -3829,12 +3829,18 @@ const shapeKeys='qwertyu';
 
 function handleBoardShortcut(event){
   const key=event.key.toLowerCase();
-  let action;
+  let action,repeatable=false;
   if(event.altKey||event.metaKey)return false;
   if(event.ctrlKey){
     if(key==='>'||key==='<')action=()=>$(key==='>'?'textLarger':'textSmaller').click();
   }else if(!event.shiftKey){
-    if(key==='pageup'||key==='pagedown'){
+    const panArrows={arrowup:[0,1],arrowdown:[0,-1],arrowleft:[1,0],arrowright:[-1,0]};
+    if(tool==='pan'&&Object.hasOwn(panArrows,key)){
+      // Mode mà: les fletxes mouen la pissarra (pas més curt que la roda)
+      const [dx,dy]=panArrows[key];
+      repeatable=true;
+      action=()=>{current().camera.x+=dx*40;current().camera.y+=dy*40;requestPaint();scheduleSave();};
+    }else if(key==='pageup'||key==='pagedown'){
       const target=active+(key==='pageup'?-1:1);
       if(windows[target])action=()=>switchTab(target);
       else action=()=>{};
@@ -3860,7 +3866,7 @@ function handleBoardShortcut(event){
   }
   if(!action)return false;
   event.preventDefault();
-  if(!event.repeat||event.ctrlKey)action();
+  if(!event.repeat||event.ctrlKey||repeatable)action();
   return true;
 }
 
