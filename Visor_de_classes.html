@@ -972,7 +972,10 @@ function switchTab(index) {
   clearExtraSelection();
   selected = null;
   graphPointTarget = null;
+  const sharedZoom=windows[active]?.camera?.zoom;
   active = index;
+  // El zoom és el mateix a totes les pestanyes
+  if(Number.isFinite(sharedZoom)&&current().camera.zoom!==sharedZoom)zoomAt(sharedZoom,innerWidth/2,innerHeight/2);
   renderTabs();
   renderCards();
   updateHistory();
@@ -2776,8 +2779,12 @@ board.addEventListener('wheel',event=>{
   if(scroller&&scroller.scrollHeight>scroller.clientHeight&&!event.ctrlKey&&!event.metaKey)return;
   event.preventDefault();
   const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
-  if(event.ctrlKey || event.metaKey){
-    // Ctrl + roda: zoom de 25 en 25 % (un pas per cada clic de roda)
+  const mouseWheel=event.deltaMode!==0||(event.deltaX===0&&Math.abs(event.deltaY)>=40&&Number.isInteger(event.deltaY));
+  if((event.ctrlKey||event.metaKey)&&!mouseWheel){
+    // Pessic del touchpad o de la pantalla: zoom gradual
+    zoomAt(current().camera.zoom*Math.exp(-event.deltaY*unit/270),event.clientX,event.clientY);
+  }else if(event.ctrlKey || event.metaKey){
+    // Ctrl + roda del ratolí: zoom de 25 en 25 % (un pas per cada clic de roda)
     const time=performance.now();
     if(time-wheelZoomStep.time>350)wheelZoomStep.amount=0;
     wheelZoomStep.time=time;wheelZoomStep.amount+=event.deltaY*unit;
