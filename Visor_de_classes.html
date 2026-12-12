@@ -504,6 +504,19 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #replayBoard{overflow:visible}
 #replayShortcuts{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;width:max-content;margin:0;color:#616b72;font-size:.75rem;line-height:1.3;pointer-events:none}
 #replayShortcuts kbd{display:inline-block;min-width:3em;text-align:right;margin-inline-end:.35em}
+#replayShortcuts .replay-help-gap{height:.45em}
+#replayLens{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:2}
+#replayLensButtons{display:flex;gap:6px;align-items:center;background:#fffffff0;border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 2px 10px #0002}
+#replayLensButtons button{min-width:44px;height:44px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:1.35rem;line-height:1;cursor:pointer;touch-action:manipulation}
+#replayLensButtons button:disabled{opacity:.4;cursor:default}
+#replayLensLevel{min-width:3.6em;text-align:center;font-variant-numeric:tabular-nums;font-size:.9rem;color:#33414a}
+#replayLensReset{font-size:.85rem!important;padding:0 8px}
+#replayMinimap{display:block;background:#fff;border:2px solid #1f5f7a;border-radius:8px;box-shadow:0 3px 14px #0003;cursor:pointer;touch-action:none}
+#replayMinimap[hidden],#replayLensReset[hidden]{display:none}
+#replayBoard,#replayBoard::backdrop{touch-action:none}
+#replayControls,#replayLens button,#replayMarkers{touch-action:manipulation}
+html.replay-zoomed #replayBoard::backdrop{cursor:grab}
+html.replay-panning #replayBoard::backdrop{cursor:grabbing}
 @media(max-height:420px){#replayShortcuts{font-size:.65rem;line-height:1.12}}
 @media(max-width:500px){#replayControls{flex-wrap:wrap}#replaySeek{flex:1 1 calc(100% - 56px)}}
 #studentStart{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,calc(100vw - 30px));box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
@@ -644,7 +657,14 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 <div><kbd>↓</kbd> Abaixa el volum</div>
 <div><kbd>+</kbd> Augmenta la velocitat</div>
 <div><kbd>−</kbd> Redueix la velocitat</div>
-</aside><button type="button" id="replaySkipQuiet" hidden></button><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replayQuietAuto" aria-pressed="true">⏩</button><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+<div class="replay-help-gap"></div>
+<div><kbd>Pessic</kbd> Amplia o redueix (dos dits)</div>
+<div><kbd>Ctrl+roda</kbd> Amplia o redueix</div>
+<div><kbd>Arrossega</kbd> Mou la vista ampliada</div>
+<div><kbd>Doble clic</kbd> Amplia aquell punt / torna a 100 %</div>
+<div><kbd>Minimapa</kbd> Clica-hi per anar a una altra part</div>
+<div><kbd>0</kbd> Torna a 100 %</div>
+</aside><div id="replayLens"><div id="replayLensButtons" role="group" aria-label="Zoom de la reproducció"><button type="button" id="replayLensOut" title="Redueix" aria-label="Redueix el zoom">−</button><output id="replayLensLevel" aria-live="polite">100 %</output><button type="button" id="replayLensIn" title="Amplia" aria-label="Amplia el zoom">+</button><button type="button" id="replayLensReset" title="Torna a 100 %" aria-label="Torna a 100 %" hidden>100 %</button></div><canvas id="replayMinimap" width="200" height="120" aria-label="Minimapa: clica per moure la vista ampliada" hidden></canvas></div><button type="button" id="replaySkipQuiet" hidden></button><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replayQuietAuto" aria-pressed="true">⏩</button><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
 <dialog id="zoomDialog"><h2>Zoom</h2><div class="actions"><button type="button" data-zoom="25">25 %</button><button type="button" data-zoom="50">50 %</button><button type="button" data-zoom="75">75 %</button><button type="button" data-zoom="100">100 %</button><button type="button" data-zoom="125">125 %</button><button type="button" data-zoom="150">150 %</button><button type="button" data-zoom="200">200 %</button><button type="button" data-zoom="400">400 %</button></div>
 <form id="zoomForm"><div class="actions"><input id="zoomInput" type="number" min="8" max="1000" required aria-label="Percentatge de zoom"> %
 <button type="submit" class="icon-button primary" title="Aplica" aria-label="Aplica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" class="icon-button" data-close aria-label="Tanca" title="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form></dialog>
@@ -1130,7 +1150,11 @@ function replayLayout(camera){
   const scale=Math.min(innerWidth/width,availableHeight/height);
   const left=(innerWidth-width*scale)/2,top=(availableHeight-height*scale)/2;
   const inset=[top,Math.max(0,innerWidth-left-width*scale),Math.max(0,innerHeight-top-height*scale),left];
-  return {camera:{x:camera.x*scale+left,y:camera.y*scale+top,zoom:camera.zoom*scale},
+  const base={x:camera.x*scale+left,y:camera.y*scale+top,zoom:camera.zoom*scale};
+  const frame={left,top,width:width*scale,height:height*scale};
+  replay.layout={base,frame};
+  const lens=replayLensOffset(replay,frame);
+  return {camera:{x:base.x*lens.zoom+lens.x,y:base.y*lens.zoom+lens.y,zoom:base.zoom*lens.zoom},
     clip:'inset('+inset.map(value=>value+'px').join(' ')+')'};
 }
 
@@ -1139,6 +1163,7 @@ function paint() {
   const {camera:sourceCamera,strokes,text} = current();
   const {camera,clip}=replayLayout(sourceCamera);
   board.style.clipPath=clip;
+  if(boardReplay)scheduleReplayMinimap();
   world.style.transform = 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.zoom + ')';
   world.style.setProperty('--text-scale',text);
   $('coverLayer').style.transform=world.style.transform;
@@ -4998,6 +5023,7 @@ $('replayBoard').addEventListener('keydown',event=>{
     case 'ArrowRight':seekBoardReplay(boardReplay.time+10000);break;
     case 'ArrowUp':audio.volume=clamp(audio.volume+.1,0,1);break;
     case 'ArrowDown':audio.volume=clamp(audio.volume-.1,0,1);break;
+    case '0':setReplayLens(1);break;
     case '+':case '-':case '−':
       speed.selectedIndex=clamp(speed.selectedIndex+(event.key==='+'?1:-1),0,speed.options.length-1);
       speed.onchange();break;
@@ -5016,7 +5042,8 @@ $('viewBoardRecording').onclick=()=>{
   if(textDraft)finishTextDraft(true);
   selected=null;clearExtraSelection();
   const fallbackViewport=frames.every(replayFrameSize)?null:legacyReplaySize(frames);
-  boardReplay={frames,duration,fallbackViewport,index:0,view:null,time:0,animation:null,rate:Number($('replaySpeed').value)};
+  boardReplay={frames,duration,fallbackViewport,index:0,view:null,time:0,animation:null,rate:Number($('replaySpeed').value),lens:{zoom:1,u:.5,v:.5}};
+  syncReplayLens();
   $('replaySeek').max=duration;showReplayTime(0);
   void analyseQuiet(boardReplay,openedRecording.audio);
   $('replayBoard').showModal();requestPaint();
@@ -5024,7 +5051,7 @@ $('viewBoardRecording').onclick=()=>{
 };
 $('restoreBoardRecording').onclick=()=>{$('recordingOptions').close();importBoardSheets(openedRecording);};
 $('replayBoard').addEventListener('close',()=>{
-  pauseBoardReplay();releaseReplayAudio();boardReplay=null;$('replaySkipQuiet').hidden=true;$('replayBoard').classList.remove('replay-fast');invalidateInk();renderCards();requestPaint();
+  pauseBoardReplay();releaseReplayAudio();boardReplay=null;syncReplayLens();$('replaySkipQuiet').hidden=true;$('replayBoard').classList.remove('replay-fast');invalidateInk();renderCards();requestPaint();
 });
 
 $('replaySpeed').onchange=()=>{
@@ -5079,6 +5106,202 @@ async function saveReplaySnapshot(){
 }
 $('replaySnapshot').onclick=()=>saveReplaySnapshot().catch(()=>alert('No s’ha pogut desar la instantània.'));
 
+
+// --- Zoom de la reproducció (lupa): pessic, Ctrl+roda, botons i minimapa ---
+// La lupa amplia la vista gravada sense canviar la gravació. Es desa com a
+// zoom i punt central (u,v) en proporcions del requadre de la classe.
+const replayLensSteps=[1,1.5,2,3,4,6],replayLensMax=6;
+function replayLensClamp(lens){
+  lens.zoom=clamp(lens.zoom,1,replayLensMax);
+  const half=.5/lens.zoom;
+  lens.u=clamp(lens.u,half,1-half);lens.v=clamp(lens.v,half,1-half);
+  return lens;
+}
+function replayLensOffset(replay,frame){
+  const lens=replay.lens??{zoom:1,u:.5,v:.5};
+  if(lens.zoom<=1)return {zoom:1,x:0,y:0};
+  const zoom=lens.zoom;
+  return {zoom,
+    x:frame.left+frame.width/2-(frame.left+lens.u*frame.width)*zoom,
+    y:frame.top+frame.height/2-(frame.top+lens.v*frame.height)*zoom};
+}
+function replayFrame(){return boardReplay?.layout?.frame??null;}
+// Punt de la pantalla → proporcions del requadre (abans de la lupa)
+function replayLensPoint(x,y){
+  const frame=replayFrame(),lens=boardReplay.lens,offset=replayLensOffset(boardReplay,frame);
+  return {u:((x-offset.x)/offset.zoom-frame.left)/frame.width,v:((y-offset.y)/offset.zoom-frame.top)/frame.height};
+}
+function setReplayLens(zoom,x,y){
+  const replay=boardReplay,frame=replayFrame();
+  if(!replay||!frame)return;
+  const lens=replay.lens;
+  zoom=clamp(zoom,1,replayLensMax);
+  if(Math.abs(zoom-1)<.02)zoom=1;
+  if(x===undefined){x=frame.left+frame.width/2;y=frame.top+frame.height/2;}
+  const point=replayLensPoint(x,y);
+  lens.u=point.u-(x-frame.left-frame.width/2)/(frame.width*zoom);
+  lens.v=point.v-(y-frame.top-frame.height/2)/(frame.height*zoom);
+  lens.zoom=zoom;replayLensClamp(lens);
+  syncReplayLens();requestPaint();
+}
+function panReplayLens(dx,dy){
+  const replay=boardReplay,frame=replayFrame();
+  if(!replay||!frame||replay.lens.zoom<=1)return;
+  replay.lens.u-=dx/(frame.width*replay.lens.zoom);
+  replay.lens.v-=dy/(frame.height*replay.lens.zoom);
+  replayLensClamp(replay.lens);requestPaint();
+}
+function stepReplayLens(direction){
+  const zoom=boardReplay?.lens.zoom??1;
+  const next=direction>0?replayLensSteps.find(step=>step>zoom+.01):[...replayLensSteps].reverse().find(step=>step<zoom-.01);
+  setReplayLens(next??(direction>0?replayLensMax:1));
+}
+function syncReplayLens(){
+  const zoom=boardReplay?.lens.zoom??1,zoomed=zoom>1;
+  $('replayLensLevel').textContent=Math.round(zoom*100)+' %';
+  $('replayLensOut').disabled=!zoomed;$('replayLensIn').disabled=zoom>=replayLensMax;
+  $('replayLensReset').hidden=!zoomed;$('replayMinimap').hidden=!zoomed;
+  document.documentElement.classList.toggle('replay-zoomed',Boolean(boardReplay)&&zoomed);
+  if(zoomed)drawReplayMinimap();
+}
+$('replayLensIn').onclick=()=>stepReplayLens(1);
+$('replayLensOut').onclick=()=>stepReplayLens(-1);
+$('replayLensReset').onclick=()=>setReplayLens(1);
+
+// Minimapa: tota la classe en petit amb un requadre de la part ampliada.
+let replayMinimapTimer=null;
+function scheduleReplayMinimap(){
+  if(!boardReplay||boardReplay.lens.zoom<=1||replayMinimapTimer!==null)return;
+  replayMinimapTimer=setTimeout(()=>{replayMinimapTimer=null;drawReplayMinimap();},120);
+}
+function drawReplayMinimap(){
+  const replay=boardReplay,layout=replay?.layout,canvas=$('replayMinimap');
+  if(!layout||replay.lens.zoom<=1)return;
+  const {base,frame}=layout,dpr=devicePixelRatio||1;
+  const maxWidth=Math.min(220,innerWidth*.3),maxHeight=Math.min(160,innerHeight*.3);
+  const k=Math.min(maxWidth/frame.width,maxHeight/frame.height);
+  const width=Math.max(40,Math.round(frame.width*k)),height=Math.max(30,Math.round(frame.height*k));
+  if(canvas.width!==width*dpr||canvas.height!==height*dpr){canvas.width=width*dpr;canvas.height=height*dpr;}
+  canvas.style.width=width+'px';canvas.style.height=height+'px';
+  const context=canvas.getContext('2d'),{items,strokes,text}=current();
+  context.setTransform(1,0,0,1,0,0);context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+  const scale=k*base.zoom*dpr;
+  context.setTransform(scale,0,0,scale,k*(base.x-frame.left)*dpr,k*(base.y-frame.top)*dpr);
+  context.fillStyle='#e6eef3';context.strokeStyle='#9fb3bf';context.lineWidth=1/(k*base.zoom);
+  for(const item of items??[]){
+    if(!Number.isFinite(item.x)||!Number.isFinite(item.w))continue;
+    const h=Number.isFinite(item.h)?item.h:40;
+    context.fillRect(item.x,item.y,item.w,h);context.strokeRect(item.x,item.y,item.w,h);
+  }
+  for(const stroke of strokes??[]){try{paintInkStroke(context,stroke,text);}catch{}}
+  context.setTransform(dpr,0,0,dpr,0,0);
+  const zoom=replay.lens.zoom;
+  const box=[(replay.lens.u-.5/zoom)*width,(replay.lens.v-.5/zoom)*height,width/zoom,height/zoom];
+  context.fillStyle='#1f5f7a22';context.fillRect(...box);
+  context.strokeStyle='#d1495b';context.lineWidth=2;context.strokeRect(box[0]+1,box[1]+1,box[2]-2,box[3]-2);
+}
+function moveLensFromMinimap(event){
+  const replay=boardReplay,canvas=$('replayMinimap');
+  if(!replay)return;
+  const rect=canvas.getBoundingClientRect();
+  replay.lens.u=(event.clientX-rect.left)/rect.width;replay.lens.v=(event.clientY-rect.top)/rect.height;
+  replayLensClamp(replay.lens);requestPaint();drawReplayMinimap();
+}
+let minimapDrag=null;
+$('replayMinimap').addEventListener('pointerdown',event=>{
+  event.preventDefault();event.stopPropagation();
+  minimapDrag=event.pointerId;$('replayMinimap').setPointerCapture(event.pointerId);moveLensFromMinimap(event);
+});
+$('replayMinimap').addEventListener('pointermove',event=>{if(minimapDrag===event.pointerId)moveLensFromMinimap(event);});
+for(const name of ['pointerup','pointercancel'])$('replayMinimap').addEventListener(name,event=>{if(minimapDrag===event.pointerId)minimapDrag=null;});
+
+// Gestos sobre la pissarra (que, amb el reproductor obert, és el fons del diàleg)
+const replayDialog=$('replayBoard');
+function onReplayBackdrop(event){
+  if(!boardReplay||event.target!==replayDialog)return false;
+  const rect=replayDialog.getBoundingClientRect(),x=event.clientX,y=event.clientY;
+  return !(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom);
+}
+replayDialog.addEventListener('wheel',event=>{
+  if(!onReplayBackdrop(event))return;
+  event.preventDefault();
+  const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
+  if(event.ctrlKey||event.metaKey){
+    setReplayLens(boardReplay.lens.zoom*Math.exp(-event.deltaY*unit/250),event.clientX,event.clientY);
+  }else if(event.shiftKey)panReplayLens(-(event.deltaX||event.deltaY)*unit,0);
+  else panReplayLens(-event.deltaX*unit,-event.deltaY*unit);
+},{passive:false});
+// Ratolí i llapis: arrossegar per moure, doble clic per ampliar o tornar a 100 %
+let replayMouseDrag=null;
+replayDialog.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='touch'||event.button!==0||!onReplayBackdrop(event))return;
+  if(boardReplay.lens.zoom<=1)return;
+  replayMouseDrag={id:event.pointerId,x:event.clientX,y:event.clientY};
+  document.documentElement.classList.add('replay-panning');
+});
+document.addEventListener('pointermove',event=>{
+  if(replayMouseDrag?.id!==event.pointerId)return;
+  panReplayLens(event.clientX-replayMouseDrag.x,event.clientY-replayMouseDrag.y);
+  replayMouseDrag.x=event.clientX;replayMouseDrag.y=event.clientY;
+});
+for(const name of ['pointerup','pointercancel'])document.addEventListener(name,event=>{
+  if(replayMouseDrag?.id!==event.pointerId)return;
+  replayMouseDrag=null;document.documentElement.classList.remove('replay-panning');
+});
+function toggleReplayLensAt(x,y){
+  if(boardReplay.lens.zoom>1)setReplayLens(1);else setReplayLens(2,x,y);
+}
+replayDialog.addEventListener('dblclick',event=>{
+  if(!onReplayBackdrop(event))return;
+  event.preventDefault();toggleReplayLensAt(event.clientX,event.clientY);
+});
+// Tàctil: un dit mou la vista ampliada, dos dits fan pessic; doble toc amplia o torna a 100 %
+let replayTouch=null,replayLastTap=null;
+function touchCenter(touches){
+  const list=[...touches];
+  return {x:list.reduce((sum,t)=>sum+t.clientX,0)/list.length,y:list.reduce((sum,t)=>sum+t.clientY,0)/list.length,
+    distance:list.length>1?Math.hypot(list[0].clientX-list[1].clientX,list[0].clientY-list[1].clientY):0};
+}
+function startReplayTouch(event){
+  const center=touchCenter(event.touches);
+  replayTouch={count:event.touches.length,...center,zoom:boardReplay.lens.zoom,moved:false,started:performance.now()};
+}
+replayDialog.addEventListener('touchstart',event=>{
+  if(!boardReplay)return;
+  if(!replayTouch){
+    const touch=event.changedTouches[0];
+    if(!onReplayBackdrop({target:event.target,clientX:touch.clientX,clientY:touch.clientY}))return;
+  }
+  event.preventDefault();startReplayTouch(event);
+},{passive:false});
+replayDialog.addEventListener('touchmove',event=>{
+  if(!replayTouch||!boardReplay)return;
+  event.preventDefault();
+  const center=touchCenter(event.touches);
+  if(event.touches.length!==replayTouch.count){startReplayTouch(event);return;}
+  if(Math.hypot(center.x-replayTouch.x,center.y-replayTouch.y)>6||event.touches.length>1)replayTouch.moved=true;
+  if(event.touches.length>1&&replayTouch.distance>0){
+    const point=replayLensPoint(replayTouch.x,replayTouch.y);
+    setReplayLens(replayTouch.zoom*center.distance/replayTouch.distance,replayTouch.x,replayTouch.y);
+    panReplayLens(center.x-replayTouch.x,center.y-replayTouch.y);
+    replayTouch.x=center.x;replayTouch.y=center.y;replayTouch.zoom=boardReplay.lens.zoom;replayTouch.distance=center.distance;
+  }else{
+    panReplayLens(center.x-replayTouch.x,center.y-replayTouch.y);
+    replayTouch.x=center.x;replayTouch.y=center.y;
+  }
+},{passive:false});
+for(const name of ['touchend','touchcancel'])replayDialog.addEventListener(name,event=>{
+  if(!replayTouch)return;
+  if(event.touches.length){startReplayTouch(event);replayTouch.moved=true;return;}
+  const tap=!replayTouch.moved&&replayTouch.count===1&&performance.now()-replayTouch.started<300&&name==='touchend';
+  const touch=event.changedTouches[0];replayTouch=null;
+  if(!tap||!boardReplay)return;
+  const now=performance.now();
+  if(replayLastTap&&now-replayLastTap.time<350&&Math.hypot(touch.clientX-replayLastTap.x,touch.clientY-replayLastTap.y)<40){
+    replayLastTap=null;toggleReplayLensAt(touch.clientX,touch.clientY);
+  }else replayLastTap={time:now,x:touch.clientX,y:touch.clientY};
+},{passive:true});
+window.addEventListener('resize',()=>{if(boardReplay)syncReplayLens();});
 
 // --- Silencis: acceleració automàtica i botó per saltar-los ---
 const quietFastRate=4,quietMinimum=5000,quietKey='pissarra-accelera-silencis';
