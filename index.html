@@ -592,7 +592,11 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 @media(max-width:500px){#header .session-bar{flex-wrap:wrap;gap:3px}}
 #recordBoard circle{fill:#bb344a;stroke:none}
 #recordBoard[aria-pressed=true]{background:#ffe0e2}
-#replayBoard{position:fixed;margin:auto auto 12px;max-width:calc(100vw - 12px);padding:7px}
+#replayBoard{position:fixed;margin:auto auto 12px;max-width:calc(100vw - 12px);padding:7px;overflow:visible}
+#replaySkipQuiet{position:absolute;right:8px;bottom:calc(100% + 10px);padding:8px 14px;border-radius:999px;border:0;background:#1f5f7a;color:#fff;font-weight:600;box-shadow:0 3px 12px #0004;cursor:pointer;white-space:nowrap}
+#replaySkipQuiet[hidden]{display:none}
+#replayQuietAuto[aria-pressed=true]{background:#dff0f6;border-color:#1f5f7a}
+#replayBoard.replay-fast #replayTime::after{content:' ⏩';color:#1f5f7a}
 #replayBoard::backdrop{background:transparent}
 #replayControls{display:flex;gap:8px;align-items:center}
 #replaySeek{flex:1;min-width:0}
@@ -793,7 +797,7 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
 <div><kbd>↓</kbd> Abaixa el volum</div>
 <div><kbd>+</kbd> Augmenta la velocitat</div>
 <div><kbd>−</kbd> Redueix la velocitat</div>
-</aside><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><select id="replayMarkers" aria-label="Ves a un marcador" hidden></select><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+</aside><button type="button" id="replaySkipQuiet" hidden></button><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replayQuietAuto" aria-pressed="true">⏩</button><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><select id="replayMarkers" aria-label="Ves a un marcador" hidden></select><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
 <dialog id="zoomDialog"><h2>Zoom</h2><div class="actions"><button type="button" data-zoom="25">25 %</button><button type="button" data-zoom="50">50 %</button><button type="button" data-zoom="75">75 %</button><button type="button" data-zoom="100">100 %</button><button type="button" data-zoom="125">125 %</button><button type="button" data-zoom="150">150 %</button><button type="button" data-zoom="200">200 %</button><button type="button" data-zoom="400">400 %</button></div>
 <form id="zoomForm"><div class="actions"><input id="zoomInput" type="number" min="8" max="1000" required aria-label="Percentatge de zoom"> %
 <button type="submit" class="icon-button primary" title="Aplica" aria-label="Aplica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" class="icon-button" data-close aria-label="Tanca" title="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form></dialog>
@@ -6627,15 +6631,119 @@ function classFilename(startedAt){
   const label=periods.find(([end])=>minutes<end)?.[1]??'Per la tarda';
   return local.day+'.'+local.month+'.'+local.year+' - '+label+'.zip';
 }
-async function downloadClass(data,audio){
+async function classZip(data,audio){
   const bytes=new TextEncoder().encode(JSON.stringify({...data,recording:{...data.recording,...(audio?.size?{audioType:audio.type}:{})}}));
   if(bytes.length>maxBoardFile||bytes.length+(audio?.size??0)>maxClassFile-1024){
     throw new Error('La classe supera el límit de mida del fitxer.');
   }
   const entries=[['classe.pissarra.json',bytes]];
   if(audio?.size)entries.push(['veu',new Uint8Array(await audio.arrayBuffer())]);
-  downloadBlob(storedZip(entries),classFilename(data.recording.startedAt));
+  return storedZip(entries);
 }
+async function downloadClass(data,audio){
+  downloadBlob(await classZip(data,audio),classFilename(data.recording.startedAt));
+}
+// --- Pujada automàtica de classes (Google Drive + Classroom via Apps Script) ---
+const classUploadKey='pissarra-pujada-classes-v1';
+const classUploadChunk=8*1024*1024;
+let classUploadBusy=false,classUploadDoneFor=null,classUploadTimer=0;
+function classUploadNotice(message,ms=6000){
+  const status=$('status');
+  clearTimeout(paintNoticeTimer);clearTimeout(classUploadTimer);
+  status.textContent=message;
+  if(ms)classUploadTimer=setTimeout(()=>{if(status.textContent===message)status.textContent='';},ms);
+}
+function classUploadSettings(ask=false){
+  let settings=null;
+  try{settings=JSON.parse(localStorage.getItem(classUploadKey)||'null');}catch{}
+  if(settings?.url&&settings?.key&&!ask)return settings;
+  const url=prompt('Pujada automàtica de classes: enganxa l’adreça de l’aplicació web d’Apps Script (acaba en /exec). Deixa-ho buit per no pujar-les.',settings?.url??'');
+  if(!url?.trim())return null;
+  const key=prompt('Enganxa la clau que t’ha donat la funció «configura» de l’Apps Script.',settings?.key??'');
+  if(!key?.trim())return null;
+  settings={url:url.trim(),key:key.trim()};
+  try{localStorage.setItem(classUploadKey,JSON.stringify(settings));}catch{}
+  return settings;
+}
+async function classUploadCall(settings,body){
+  const response=await fetch(settings.url,{method:'POST',redirect:'follow',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,clau:settings.key})});
+  if(!response.ok)throw new Error('El servidor ha respost '+response.status+'.');
+  let answer;
+  try{answer=await response.json();}catch{throw new Error('La resposta de l’Apps Script no és vàlida. Revisa l’adreça /exec i el desplegament.');}
+  if(answer.error==='clau'){
+    try{localStorage.removeItem(classUploadKey);}catch{}
+    throw new Error('La clau no és correcta. Te la tornaré a demanar la propera vegada.');
+  }
+  if(answer.error)throw new Error(answer.error);
+  return answer;
+}
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result).slice(String(reader.result).indexOf(',')+1));
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+function chooseUploadGroup(groups,startedAt){
+  return new Promise(resolve=>{
+    const dialog=document.createElement('dialog');
+    dialog.setAttribute('aria-label','A quin grup pujo la classe?');
+    const when=new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',weekday:'long',hour:'2-digit',minute:'2-digit'}).format(startedAt);
+    const title=document.createElement('h2');title.textContent='A quin grup pujo la classe?';
+    const note=document.createElement('p');note.textContent='La gravació ha començat '+when+' i no coincideix amb cap hora de l’horari.';
+    const actions=document.createElement('div');actions.className='actions';
+    let answer=null;
+    for(const group of groups){
+      const button=document.createElement('button');button.type='button';button.textContent=group;
+      button.onclick=()=>{answer=group;dialog.close();};
+      actions.append(button);
+    }
+    const skip=document.createElement('button');skip.type='button';skip.textContent='No la pugis';
+    skip.onclick=()=>dialog.close();actions.append(skip);
+    dialog.append(title,note,actions);
+    dialog.addEventListener('close',()=>{dialog.remove();resolve(answer);});
+    document.body.append(dialog);dialog.showModal();
+  });
+}
+async function uploadClass(data,audio,{ask=false}={}){
+  if(studentMode||classUploadBusy)return;
+  const startedAt=data.recording.startedAt;
+  const settings=classUploadSettings(ask);
+  if(!settings){classUploadNotice('La classe s’ha descarregat però no s’ha pujat: falta configurar la pujada.');return;}
+  classUploadBusy=true;
+  try{
+    const blob=await classZip(data,audio);
+    let start=await classUploadCall(settings,{accio:'inici',startedAt,mida:blob.size});
+    if(start.triaGrup){
+      const group=await chooseUploadGroup(start.grups,startedAt);
+      if(!group){classUploadNotice('No s’ha pujat la classe.');return;}
+      start=await classUploadCall(settings,{accio:'inici',startedAt,mida:blob.size,grup:group});
+    }
+    let offset=0,result=null,failures=0;
+    while(!result){
+      const end=Math.min(offset+classUploadChunk,blob.size);
+      classUploadNotice('Pujant la classe a '+start.grup+'… '+Math.round(100*offset/blob.size)+' %',0);
+      try{
+        const answer=await classUploadCall(settings,{accio:'tros',id:start.id,inici:offset,reintent:failures>0,dades:await blobToBase64(blob.slice(offset,end))});
+        failures=0;
+        if(answer.acabat)result=answer;
+        else offset=answer.seguent;
+      }catch(error){
+        if(++failures>=4)throw error;
+        await new Promise(resolve=>setTimeout(resolve,2000*failures));
+      }
+    }
+    classUploadDoneFor=startedAt;
+    const classroom=result.classroom===true?' i publicada a Classroom':result.classroom?' (Classroom: '+result.classroom+')':'';
+    classUploadNotice('✓ Classe pujada a '+start.grup+classroom+'.',9000);
+  }catch(error){
+    classUploadNotice('No s’ha pogut pujar la classe. '+(error?.message||'')+' Torna-ho a provar amb «Torna a descarregar la darrera classe».',15000);
+  }finally{classUploadBusy=false;}
+}
+// --- fi de la pujada automàtica ---
+
 const classRecoveryKey='pissarra-darrera-gravacio-v1';
 let lastClassRecovery=null;
 let finalizingClass=false;
@@ -6651,7 +6759,7 @@ async function classRecoveryStore(mode,value){
     }catch{resolve(null);}
   });
 }
-async function retryClassDownload(){
+async function retryClassDownload(event){
   const button=$('retryClassDownload');
   if(finalizingClass||button.disabled)return;
   button.disabled=true;
@@ -6659,6 +6767,7 @@ async function retryClassDownload(){
     const backup=lastClassRecovery??await classRecoveryStore('readonly');
     if(!backup){paintNotice('Encara no hi ha cap gravació per recuperar.');return;}
     await downloadClass(backup.data,backup.audio);
+    if(!studentMode&&classUploadDoneFor!==backup.data.recording.startedAt)void uploadClass(backup.data,backup.audio,{ask:event?.shiftKey});
   }catch{
     alert('No s’ha pogut descarregar el ZIP. Pots tornar-ho a provar amb la còpia de recuperació.');
   }finally{button.disabled=false;}
@@ -6914,6 +7023,7 @@ async function stopBoardRecording(capture=true){
   try{
     await downloadClass(data,audio);
     if(!persistent)paintNotice('Còpia temporal disponible mentre mantinguis oberta la pissarra.');
+    void uploadClass(data,audio);
   }catch(error){
     alert(error.message+' '+(persistent?'La còpia és al navegador. ':'La còpia és temporal. Mantingues aquesta pestanya oberta. ')+'Fes servir «Torna a descarregar la darrera classe».');
   }
@@ -6979,6 +7089,7 @@ function showReplayTime(time){
     invalidateInk();renderCards();requestPaint();
   }
   state.time=time;$('replaySeek').value=time;
+  updateQuietReplay(state,time);
   const seconds=Math.floor(time/1000);
   $('replayTime').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
@@ -6996,7 +7107,7 @@ $('replayPlay').onclick=()=>{
   const audio=$('replayAudio'),hasAudio=audio.hasAttribute('src');
   if(hasAudio){
     audio.currentTime=state.time/1000;
-    audio.playbackRate=state.rate;
+    audio.playbackRate=state.currentRate=state.rate;
     audio.play().catch(()=>{});
   }
   state.tickTime=performance.now();
@@ -7004,7 +7115,7 @@ $('replayPlay').onclick=()=>{
   const tick=now=>{
     const elapsed=Math.max(0,now-state.tickTime);
     state.tickTime=now;
-    const timing=hasAudio&&!audio.paused&&!audio.ended?audio.currentTime*1000:state.time+elapsed*state.rate;
+    const timing=hasAudio&&!audio.paused&&!audio.ended?audio.currentTime*1000:state.time+elapsed*(state.currentRate??state.rate);
     const time=clamp(Math.max(state.time,timing),0,state.duration);
     showReplayTime(time);
     if(time>=state.duration){pauseBoardReplay();return;}
@@ -7054,17 +7165,19 @@ $('viewBoardRecording').onclick=()=>{
   const fallbackViewport=frames.every(replayFrameSize)?null:legacyReplaySize(frames);
   boardReplay={frames,duration,fallbackViewport,index:0,view:null,time:0,animation:null,rate:Number($('replaySpeed').value)};
   $('replaySeek').max=duration;showReplayTime(0);
+  void analyseQuiet(boardReplay,openedRecording.audio);
   $('replayBoard').showModal();requestPaint();
 };
 $('restoreBoardRecording').onclick=()=>{$('recordingOptions').close();importBoardSheets(openedRecording);};
 $('replayBoard').addEventListener('close',()=>{
-  pauseBoardReplay();releaseReplayAudio();boardReplay=null;invalidateInk();renderCards();requestPaint();
+  pauseBoardReplay();releaseReplayAudio();boardReplay=null;$('replaySkipQuiet').hidden=true;$('replayBoard').classList.remove('replay-fast');invalidateInk();renderCards();requestPaint();
 });
 
 $('replaySpeed').onchange=()=>{
   if(!boardReplay)return;
-  boardReplay.rate=Number($('replaySpeed').value);
+  boardReplay.rate=boardReplay.currentRate=Number($('replaySpeed').value);
   $('replayAudio').playbackRate=boardReplay.rate;
+  showReplayTime(boardReplay.time);
 };
 async function saveReplaySnapshot(){
   const state=boardReplay;
@@ -7112,6 +7225,100 @@ async function saveReplaySnapshot(){
 }
 $('replaySnapshot').onclick=()=>saveReplaySnapshot().catch(()=>alert('No s’ha pogut desar la instantània.'));
 
+
+// --- Silencis: acceleració automàtica i botó per saltar-los ---
+const quietFastRate=4,quietMinimum=5000,quietKey='pissarra-accelera-silencis';
+let quietAuto=true;
+try{quietAuto=localStorage.getItem(quietKey)!=='0';}catch{}
+function syncQuietAutoButton(){
+  const button=$('replayQuietAuto');
+  button.setAttribute('aria-pressed',String(quietAuto));
+  button.title=quietAuto?'Accelera els silencis (activat)':'Accelera els silencis (desactivat)';
+  button.setAttribute('aria-label',button.title);
+}
+async function voiceSpans(audioBlob){
+  // Torna els intervals (ms) on se sent veu, o null si no es pot analitzar.
+  const sampleRate=3000;
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!Offline)return null;
+  const context=new Offline(1,sampleRate,sampleRate);
+  const buffer=await context.decodeAudioData(await audioBlob.arrayBuffer());
+  const window_=Math.round(buffer.sampleRate*.25),channels=[];
+  for(let channel=0;channel<buffer.numberOfChannels;channel++)channels.push(buffer.getChannelData(channel));
+  const levels=new Float32Array(Math.floor(buffer.length/window_));
+  for(let index=0;index<levels.length;index++){
+    let sum=0;
+    for(const data of channels)for(let sample=index*window_;sample<(index+1)*window_;sample++)sum+=data[sample]*data[sample];
+    levels[index]=10*Math.log10(sum/(window_*channels.length)+1e-10);
+  }
+  if(levels.length<8)return [];
+  const sorted=[...levels].sort((a,b)=>a-b);
+  const floor=sorted[Math.floor(sorted.length*.15)],loud=sorted[Math.floor(sorted.length*.9)];
+  const threshold=floor+Math.max(6,(loud-floor)*.3);
+  const spans=[];
+  for(let index=0;index<levels.length;index++){
+    if(levels[index]<threshold)continue;
+    const start=index*250-600,end=(index+1)*250+600,last=spans.at(-1);
+    if(last&&start<=last[1])last[1]=end;else spans.push([start,end]);
+  }
+  return spans;
+}
+function quietGaps(spans,duration){
+  spans.sort((a,b)=>a[0]-b[0]);
+  const gaps=[];let cursor=0;
+  for(const [start,end] of spans){
+    if(start-cursor>=quietMinimum)gaps.push([cursor,start]);
+    cursor=Math.max(cursor,end);
+  }
+  if(duration-cursor>=quietMinimum)gaps.push([cursor,duration]);
+  return gaps;
+}
+async function analyseQuiet(state,audio){
+  const spans=state.frames.slice(1).map(frame=>[frame.time-1500,frame.time+2000]);
+  if(audio){
+    let voice=null;
+    try{voice=await voiceSpans(audio);}catch{}
+    if(!voice)return;
+    spans.push(...voice);
+  }
+  if(boardReplay!==state)return;
+  state.quiet=quietGaps(spans,state.duration);
+  showReplayTime(state.time);
+}
+function quietAt(state,time){
+  return state.quiet?.find(([start,end])=>time>=start&&time<end-400)??null;
+}
+function updateQuietReplay(state,time){
+  const gap=quietAt(state,time),button=$('replaySkipQuiet');
+  const left=gap?gap[1]-time:0;
+  button.hidden=!gap||left<2500;
+  if(!button.hidden){
+    const seconds=Math.ceil(left/1000);
+    button.textContent='⏭ Salta el silenci ('+(seconds>=60?Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s':seconds+' s')+')';
+    button.dataset.target=String(gap[1]-300);
+  }
+  const rate=gap&&quietAuto&&state.animation!==null?Math.max(state.rate,quietFastRate):state.rate;
+  if(state.currentRate!==rate){
+    state.currentRate=rate;
+    const audio=$('replayAudio');
+    if(audio.hasAttribute('src'))audio.playbackRate=rate;
+  }
+  $('replayBoard').classList.toggle('replay-fast',rate!==state.rate);
+}
+$('replaySkipQuiet').onclick=()=>{
+  if(!boardReplay)return;
+  const playing=boardReplay.animation!==null;
+  seekBoardReplay(Number($('replaySkipQuiet').dataset.target));
+  if(playing)$('replayPlay').click();
+};
+$('replayQuietAuto').onclick=()=>{
+  quietAuto=!quietAuto;
+  try{localStorage.setItem(quietKey,quietAuto?'1':'0');}catch{}
+  syncQuietAutoButton();
+  if(boardReplay)showReplayTime(boardReplay.time);
+};
+syncQuietAutoButton();
+// --- fi dels silencis ---
 $('replayMute').onclick=()=>{
   const audio=$('replayAudio');audio.muted=!audio.muted;
   $('replayMute').textContent=audio.muted?'🔇':'🔊';
