@@ -4805,7 +4805,7 @@ async function openLinkedClass(){
     while(total===null||offset<total){
       let answer;
       try{
-        const response=await fetch(source+'?c='+encodeURIComponent(id)+'&t='+encodeURIComponent(signature)+'&inici='+offset,{redirect:'follow'});
+        const response=await fetch(source+'?fitxer='+encodeURIComponent(id)+'&t='+encodeURIComponent(signature)+'&inici='+offset,{redirect:'follow'});
         answer=await response.json();
         failures=0;
       }catch(error){
@@ -4813,6 +4813,7 @@ async function openLinkedClass(){
         await new Promise(resolve=>setTimeout(resolve,1500*failures));continue;
       }
       if(answer.error)throw new Error(answer.error);
+      if(typeof answer.total!=='number'||typeof answer.dades!=='string')throw new Error('cal actualitzar l’Apps Script.');
       total=answer.total;
       const binary=atob(answer.dades),bytes=new Uint8Array(binary.length);
       for(let index=0;index<binary.length;index++)bytes[index]=binary.charCodeAt(index);
