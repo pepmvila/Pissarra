@@ -4724,7 +4724,10 @@ function validSheet(sheet){
 $('boardImport').onchange=async event=>{
   const file=event.target.files[0];event.target.value='';
   if(!file)return;
-  try{
+  try{await openClassBlob(file);}catch{alert('El fitxer de pissarra no és vàlid o supera els 60 MB.');}
+};
+async function openClassBlob(file){
+  {
     const {data,audio}=await readClassFile(file);
     if(data?.format!==boardFileFormat||data.version!==1||!Array.isArray(data.windows)||!data.windows.length||!data.windows.every(validSheet))throw new Error();
     if(data.recording){
@@ -4736,8 +4739,43 @@ $('boardImport').onchange=async event=>{
     }
     if(studentMode){alert('Aquest fitxer conté una pissarra desada. Tria una gravació de classe.');return;}
     importBoardSheets(data);
-  }catch{alert('El fitxer de pissarra no és vàlid o supera els 60 MB.');}
-};
+  }
+}
+// Obre directament una classe des d'un enllaç de Classroom (?font=…&c=…&t=…)
+async function openLinkedClass(){
+  const params=new URLSearchParams(location.search);
+  const source=params.get('font'),id=params.get('c'),signature=params.get('t');
+  if(!studentMode||!source||!id||!signature)return;
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(source))return;
+  const message=$('studentStart').querySelector('p'),button=$('studentOpen');
+  const original=message.textContent;
+  button.hidden=true;message.textContent='Carregant la classe…';
+  try{
+    const parts=[];let offset=0,total=null,failures=0;
+    while(total===null||offset<total){
+      let answer;
+      try{
+        const response=await fetch(source+'?c='+encodeURIComponent(id)+'&t='+encodeURIComponent(signature)+'&inici='+offset,{redirect:'follow'});
+        answer=await response.json();
+        failures=0;
+      }catch(error){
+        if(++failures>=4)throw error;
+        await new Promise(resolve=>setTimeout(resolve,1500*failures));continue;
+      }
+      if(answer.error)throw new Error(answer.error);
+      total=answer.total;
+      const binary=atob(answer.dades),bytes=new Uint8Array(binary.length);
+      for(let index=0;index<binary.length;index++)bytes[index]=binary.charCodeAt(index);
+      parts.push(bytes);offset=answer.seguent;
+      if(!bytes.length)break;
+      message.textContent='Carregant la classe… '+Math.round(100*offset/total)+' %';
+    }
+    await openClassBlob(new Blob(parts));
+    message.textContent=original;
+  }catch(error){
+    message.textContent='No s’ha pogut carregar la classe'+(error?.message?': '+error.message:'.')+' Pots descarregar el ZIP i obrir-lo aquí.';
+  }finally{button.hidden=false;}
+}
 function importBoardSheets(data){
   if(action||pinch)return;
   if(textDraft)finishTextDraft(true);
@@ -5091,6 +5129,7 @@ $('replayMute').onclick=()=>{
 };
 $('studentStart').hidden=!studentMode;
 $('studentOpen').onclick=()=>$('boardImport').click();
+void openLinkedClass();
 function isListMark(item){return item.markKind==='list'||item.markKind==='steps';}
 function markTexts(item){return isListMark(item)?item.parts??[item.text??'']:[item.text??''];}
 function markRowCount(item){return Math.max(markTexts(item).length,item.markInk?.length??0);}
