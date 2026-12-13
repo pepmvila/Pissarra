@@ -34,6 +34,7 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 #timerButton{color:#a71935;background:#fff1f4}
 #timerButton.finished{background:#a71935;color:white}
 #board{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#board[data-dark-board] .card:is(.exercise,.textBox,.shape,.table,.graph) .card-body{filter:invert(1) hue-rotate(180deg)}
 #board[data-tool=pan]{cursor:grab}
 #board[data-tool=pen],#board[data-tool=highlighter],#board[data-tool=eraser]{cursor:crosshair}
 #world,#ink{position:absolute;inset:0;pointer-events:none}
@@ -1162,10 +1163,144 @@ function replayLayout(camera){
     clip:'inset('+inset.map(value=>value+'px').join(' ')+')'};
 }
 
+// ---- Fons de la pissarra: color, trama i contrast de la tinta ----
+// Cada finestra guarda {color,pattern} a sheet.background. La trama es dibuixa com a
+// fons CSS del tauler, amb el mateix desplaçament i zoom que la pissarra.
+const boardPatterns={
+  none:'Llisa',grid:'Quadrícula',bigGrid:'Quadrícula gran',mm:'Mil·limetrat',lines:'Pautat',
+  dots:'Punts',iso:'Isomètrica (triangles)',hex:'Hexàgons',cartesian:'Eixos cartesians'
+};
+const hexColorPattern=/^#[\da-f]{6}$/i;
+function colorRgb(hex){return [1,3,5].map(index=>parseInt(hex.slice(index,index+2),16));}
+function colorHex(rgb){return '#'+rgb.map(value=>Math.round(Math.min(255,Math.max(0,value))).toString(16).padStart(2,'0')).join('');}
+function colorLuminance(hex){
+  const [r,g,b]=colorRgb(hex).map(value=>{value/=255;return value<=.03928?value/12.92:((value+.055)/1.055)**2.4;});
+  return .2126*r+.7152*g+.0722*b;
+}
+function colorContrast(a,b){
+  const x=colorLuminance(a),y=colorLuminance(b);
+  return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+}
+function mixColors(a,b,amount){
+  const x=colorRgb(a),y=colorRgb(b);
+  return colorHex(x.map((value,i)=>value+(y[i]-value)*amount));
+}
+function colorHsl(hex){
+  const [r,g,b]=colorRgb(hex).map(value=>value/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),l=(hi+lo)/2,d=hi-lo;
+  if(!d)return [0,0,l];
+  const s=d/(1-Math.abs(2*l-1));
+  let h=hi===r?((g-b)/d)%6:hi===g?(b-r)/d+2:(r-g)/d+4;
+  return [(h*60+360)%360,s,l];
+}
+function hslColor([h,s,l]){
+  const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+  const [r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  return colorHex([r,g,b].map(value=>(value+m)*255));
+}
+function boardBackground(sheet=current()){
+  const value=sheet?.background;
+  return {color:hexColorPattern.test(value?.color??'')?value.color.toLowerCase():'#ffffff',
+    pattern:Object.hasOwn(boardPatterns,value?.pattern??'')?value.pattern:'none'};
+}
+function boardIsDark(color=boardBackground().color){return colorLuminance(color)<.2;}
+// Sobre fons fosc el subratllador és més opac perquè no quedi apagat.
+function highlighterAlpha(){return boardIsDark()?.5:.34;}
+// Torna el color que es veu: el mateix to, amb la lluminositat justa per contrastar amb el fons.
+// El color desat no canvia, així que en tornar al fons d'abans el traç recupera el seu color.
+const adaptedInk=new Map();
+function adaptInkColor(color,kind='pen',background=boardBackground().color){
+  if(!hexColorPattern.test(color??''))return color;
+  const key=color+kind+background;
+  if(adaptedInk.has(key))return adaptedInk.get(key);
+  const lighter=boardIsDark(background),highlighter=kind==='highlighter';
+  // Sobre fons fosc es demana més contrast: el traç ha de destacar com el guix.
+  const target=highlighter?(lighter?2.4:1.45):(lighter?4.5:3);
+  const seen=value=>highlighter?mixColors(background,value,lighter?.5:.34):value;
+  const enough=value=>colorContrast(seen(value),background)>=target;
+  let result=color.toLowerCase();
+  if(!enough(result)){
+    let [h,s,l]=colorHsl(result);
+    // Un color gairebé igual que el fons (negre sobre negre…) s'inverteix: negre → blanc.
+    if(lighter?l<.5:l>.5)l=1-l;
+    if(enough(hslColor([h,s,l]))){result=hslColor([h,s,l]);adaptedInk.set(key,result);return result;}
+    let near=l,far=lighter?1:0;
+    if(!enough(hslColor([h,s,far])))result=hslColor([h,s,far]);
+    else{
+      for(let i=0;i<18;i++){const middle=(near+far)/2;if(enough(hslColor([h,s,middle])))far=middle;else near=middle;}
+      result=hslColor([h,s,far]);
+    }
+  }
+  if(adaptedInk.size>600)adaptedInk.clear();
+  adaptedInk.set(key,result);
+  return result;
+}
+function patternInk(color){
+  const dark=boardIsDark(color),toward=dark?'#ffffff':'#000000';
+  return {line:mixColors(color,toward,dark?.2:.13),strong:mixColors(color,toward,dark?.36:.28)};
+}
+// Rajola SVG en píxels de pantalla (el gruix de les línies no depèn del zoom).
+function patternTile(pattern,zoom,colors){
+  const px=value=>+(value*zoom).toFixed(3);
+  const {line,strong}=colors;
+  const path=(d,color=line,width=1)=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+  let w=40,h=40,body='';
+  if(pattern==='grid'||pattern==='cartesian'){body=path(`M${px(40)} 0V${px(40)}H0`);}
+  else if(pattern==='bigGrid'){w=h=80;body=path(`M${px(80)} 0V${px(80)}H0`);}
+  else if(pattern==='mm'){
+    w=h=100;
+    if(10*zoom>=5){let d='';for(let i=1;i<10;i++)d+=`M${px(i*10)} 0V${px(100)}M0 ${px(i*10)}H${px(100)}`;body=path(d,mixColors(line,boardBackground().color,.35),.8);}
+    body+=path(`M${px(100)} 0V${px(100)}H0`,strong,1.2);
+  }
+  else if(pattern==='lines'){body=path(`M0 ${px(40)}H${px(40)}`);}
+  else if(pattern==='dots'){body=`<circle cx="0" cy="0" r="1.7" fill="${strong}"/><circle cx="${px(40)}" cy="0" r="1.7" fill="${strong}"/><circle cx="0" cy="${px(40)}" r="1.7" fill="${strong}"/><circle cx="${px(40)}" cy="${px(40)}" r="1.7" fill="${strong}"/>`;}
+  else if(pattern==='iso'){
+    h=40*Math.sqrt(3);
+    body=path(`M0 0H${px(40)}M0 ${px(h/2)}H${px(40)}M0 0L${px(40)} ${px(h)}M${px(40)} 0L0 ${px(h)}`);
+  }
+  else if(pattern==='hex'){
+    const r=24,hh=r*Math.sqrt(3);w=3*r;h=hh;
+    const hexagon=(cx,cy)=>{
+      const points=[0,60,120,180,240,300].map(angle=>[cx+r*Math.cos(angle*Math.PI/180),cy+r*Math.sin(angle*Math.PI/180)]);
+      return 'M'+points.map(([x,y])=>px(x)+' '+px(y)).join('L')+'Z';
+    };
+    body=path(hexagon(r,hh/2)+hexagon(2.5*r,0)+hexagon(2.5*r,hh));
+  }
+  const tileW=w*zoom,tileH=h*zoom;
+  if(pattern==='none'||tileW<5||tileH<5)return null;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${tileH}" viewBox="0 0 ${tileW} ${tileH}">${body}</svg>`;
+  return {url:'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")',w:tileW,h:tileH};
+}
+let appliedBackgroundKey='';
+let backgroundTileCache={key:'',tile:null};
+function applyBoardBackground(camera){
+  const {color,pattern}=boardBackground();
+  const dark=boardIsDark(color);
+  const key=[color,pattern,camera.x,camera.y,camera.zoom].join('|');
+  if(key===appliedBackgroundKey)return;
+  const style=board.style,colorChanged=!appliedBackgroundKey.startsWith(color+'|');
+  appliedBackgroundKey=key;
+  style.backgroundColor=color;
+  board.toggleAttribute('data-dark-board',dark);
+  if(colorChanged&&typeof invalidateInk==='function'){invalidateInk();}
+  const tileKey=[color,pattern,camera.zoom].join('|');
+  if(backgroundTileCache.key!==tileKey)backgroundTileCache={key:tileKey,tile:patternTile(pattern,camera.zoom,patternInk(color))};
+  const tile=backgroundTileCache.tile,layers=[];
+  if(pattern==='cartesian'){
+    const {strong}=patternInk(color),axis=mixColors(strong,dark?'#ffffff':'#000000',.25);
+    layers.push({image:`linear-gradient(${axis},${axis})`,size:'2px 100%',position:`${camera.x-1}px 0`,repeat:'no-repeat'});
+    layers.push({image:`linear-gradient(${axis},${axis})`,size:'100% 2px',position:`0 ${camera.y-1}px`,repeat:'no-repeat'});
+  }
+  if(tile)layers.push({image:tile.url,size:`${tile.w}px ${tile.h}px`,position:`${camera.x}px ${camera.y}px`,repeat:'repeat'});
+  style.backgroundImage=layers.map(layer=>layer.image).join(',')||'none';
+  style.backgroundSize=layers.map(layer=>layer.size).join(',');
+  style.backgroundPosition=layers.map(layer=>layer.position).join(',');
+  style.backgroundRepeat=layers.map(layer=>layer.repeat).join(',');
+}
 function paint() {
   if(boardRecording)boardRecording.dirty=true;
   const {camera:sourceCamera,strokes,text} = current();
   const {camera,clip}=replayLayout(sourceCamera);
+  applyBoardBackground(camera);
   board.style.clipPath=clip;
   if(boardReplay)scheduleReplayMinimap();
   world.style.transform = 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.zoom + ')';
@@ -2199,9 +2334,9 @@ function traceInk(context,points){
 }
 function drawInkStroke(context,stroke,text,mask=false){
   if(!mask&&(stroke.texture||stroke.rainbow)&&stroke.kind!=='eraser'){drawStyledInk(context,stroke,text);return;}
-  context.globalAlpha=stroke.kind==='highlighter'?.34:1;
+  context.globalAlpha=stroke.kind==='highlighter'?highlighterAlpha():1;
   context.globalCompositeOperation=stroke.kind==='eraser'?'destination-out':'source-over';
-  context.strokeStyle=stroke.color;context.lineWidth=stroke.width*text;
+  context.strokeStyle=stroke.kind==='eraser'?stroke.color:adaptInkColor(stroke.color,stroke.kind);context.lineWidth=stroke.width*text;
   context.setLineDash(stroke.dashed?dashLengths(stroke.width*text,stroke.dashLevel):[]);
   context.lineCap=context.lineJoin='round';
   context.beginPath();traceInk(context,stroke.points);
@@ -3749,7 +3884,7 @@ function drawStyledInk(context,stroke,text){
   if(!stroke.texture){connectedRainbow(context,stroke,width);return;}
   const radius=width/2,seed=stroke.seed??1,colors=rainbowStops(seed);
   const period=Math.max(width*11,24),dash=dashLengths(width,stroke.dashLevel);
-  const colorAt=distance=>stroke.rainbow?rainbowAt(colors,distance/period):stroke.color;
+  const colorAt=distance=>stroke.rainbow?rainbowAt(colors,distance/period):adaptInkColor(stroke.color,stroke.kind);
   let length=0;
   for(let i=1;i<points.length;i++)length+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);
   const spacing=Math.max(width*(stroke.texture?.22:.65),length/3200,.025);
