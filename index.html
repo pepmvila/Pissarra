@@ -4192,7 +4192,7 @@ const shortcutGroups=[
     [kb('Espai')+' mantingut','Mà temporal; en deixar-lo, torna a l\'eina d\'abans'],[kb('Esc'),'Tanca el menú obert i posa la mà']]],
   ['Llapis i subratllador',[[either(kb('A')+' '+kb('D'),kb('←')+' '+kb('→')),'Color de l\'esquerra / de la dreta'],
     [either(kb('W')+' '+kb('S'),kb('↑')+' '+kb('↓')),'Gruix superior / inferior'],
-    [kb('Q'),'Traç continu o discontinus (alterna)'],[kb('T'),'Multicolor'],[kb('G'),'Gruix següent'],[kb('Intro'),'Selector de color RGB'],
+    [kb('Q'),'Traç continu o discontinus (alterna); mantinguda, torna a continu'],[kb('T'),'Multicolor'],[kb('G'),'Gruix següent'],[kb('Intro'),'Selector de color RGB'],
     [kb('Maj')+' + clic','Recta des del principi']]],
   ['Goma',[[either(kb('W')+' '+kb('S'),kb('↑')+' '+kb('↓')),'Gruix superior / inferior']]],
   ['Figures (amb el menú obert)',[[kb('Q'),'Segment'],[kb('W'),'Fletxa'],[kb('E'),'Rectangle'],[kb('R'),'Quadrat'],[kb('T'),'El·lipse'],
@@ -4220,6 +4220,18 @@ document.addEventListener('click',event=>{
   const button=event.target.closest?.('button');
   if(button&&event.detail>0&&!button.closest('dialog,#context'))button.blur();
 });
+
+let lineKeyHold=null;
+function setLineContinuous(){
+  lineMode=3;$('lineStyle').click(); // el clic fa 3 → 0 i ho aplica també a la selecció
+  $('status').textContent='Traç continu';
+}
+document.addEventListener('keyup',event=>{
+  if(event.key.toLowerCase()!=='q'||!lineKeyHold)return;
+  if(lineKeyHold!=='held'){clearTimeout(lineKeyHold);$('lineStyle').click();}
+  lineKeyHold=null;
+});
+window.addEventListener('blur',()=>{if(lineKeyHold&&lineKeyHold!=='held')clearTimeout(lineKeyHold);lineKeyHold=null;});
 
 let spaceHand=null;
 function releaseSpaceHand(){
@@ -4300,7 +4312,12 @@ function handleBoardShortcut(event){
       }
     }
     if(!action&&!$('inkOptions').hidden&&['pen','highlighter'].includes(tool)){
-      if(key==='q')action=()=>$('lineStyle').click();
+      if(key==='q'){
+        // Q: un toc canvia el patró; mantenir-la premuda torna al traç continu
+        event.preventDefault();
+        if(!event.repeat&&!lineKeyHold)lineKeyHold=setTimeout(()=>{lineKeyHold='held';setLineContinuous();},450);
+        return true;
+      }
       if(key==='t')action=()=>$('rainbowColor').click();
       if(key==='enter'&&!event.target.closest('button:focus-visible,a:focus-visible,[role=button]:focus-visible'))action=()=>$('inkRgb').click();
       if(key==='g')action=()=>widthButtons[(activePalette().widthSlot+1)%widthButtons.length].click();
