@@ -408,6 +408,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .picker-fields label{margin:0;font-size:.79em;font-weight:650}
 .picker-fields input{display:block;width:100%;padding:5px}
 .color-suggestions-title{margin:12px 0 5px;font-size:.86em}
+#board[data-shape-draw=on],#board[data-shape-draw=on] .card{cursor:crosshair}
 #colorSuggestions,#usedColors{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 #usedColorsTitle[hidden],#usedColors[hidden]{display:none}
 #colorSuggestions .suggested-color,#usedColors .suggested-color{background:var(--swatch);padding:0;width:100%;aspect-ratio:1;min-height:0;border:1px solid #233a3c46;border-radius:6px}
@@ -1813,11 +1814,55 @@ function placeItem(item,before=snapshot()) {
 function inputInt(id,min,max,fallback) {return clamp(Math.round(Number($(id).value) || fallback),min,max);}
 $('insertButton').onclick = () => {insertion=null;openInsertDialog();};
 $('insertShapes').onclick=()=>{insertion=null;if(insertionRailMode)renderInsertionRail(null);setShapesPopover($('shapeDialog').hidden);};
+// Figures: el botó només tria la forma; es dibuixa arrossegant de l'inici al final,
+// i la figura es veu amb la mida real mentre s'arrossega.
+let pendingShape=null;
+function armShape(shape){
+  pendingShape=shape;
+  for(const button of document.querySelectorAll('[data-shape]'))
+    button.setAttribute('aria-pressed',String(button.dataset.shape===shape));
+  board.dataset.shapeDraw=shape?'on':'';
+  const hint='Arrossega a la pissarra per dibuixar la figura.';
+  if(shape)$('status').textContent=hint;
+  else if($('status').textContent===hint)$('status').textContent='';
+}
+function newShapeItem(shape,x,y,w=.0001,h=.0001){
+  const item={kind:'shape',shape,...newFigureStyle,color:newFigureStyle.color??$('inkColor').value,id:makeId(),x,y,w,h};
+  if(lineItem(item))item.endpoints=[{x:0,y:h},{x:w,y:0}];
+  return item;
+}
+function updateShapeDraw(active,point,proportional){
+  const {item,start}=active;
+  if(lineItem(item)){
+    setLinePoints({item},[start,snapStraight(active,start,point,current().camera.zoom)]);
+    return;
+  }
+  let dx=point.x-start.x,dy=point.y-start.y;
+  if(['square','circle'].includes(item.shape)||proportional){
+    const side=Math.max(Math.abs(dx),Math.abs(dy));
+    dx=(dx<0?-1:1)*side;dy=(dy<0?-1:1)*side;
+  }
+  item.x=Math.min(start.x,start.x+dx);item.y=Math.min(start.y,start.y+dy);
+  item.w=Math.max(.0001,Math.abs(dx));item.h=Math.max(.0001,Math.abs(dy));
+  positionCard(item);
+}
+function finishShapeDraw(active,cancel){
+  const {item,before,start}=active,zoom=current().camera.zoom;
+  const items=current().items,index=items.indexOf(item);
+  const size=lineItem(item)?Math.hypot(item.w,item.h)*zoom:Math.max(item.w,item.h)*zoom;
+  if(index!==-1&&(cancel||size<6))items.splice(index,1);
+  armShape(null);setShapesPopover(false);$('status').textContent='';
+  if(cancel){renderCards();requestPaint();return;}
+  if(size<6){
+    // Un clic sense arrossegar: figura de mida estàndard a partir del punt clicat.
+    const w=Math.min(235,innerWidth*.53)/zoom,equal=['square','circle'].includes(item.shape);
+    placeItem(newShapeItem(item.shape,start.x,start.y,w,equal?w:w*.7),before);
+    return;
+  }
+  changeTool('select');selected=item.id;graphPointTarget=null;renderCards();syncSelectionSettings();commit(before);requestPaint();
+}
 document.querySelectorAll('[data-shape]').forEach(button => {button.onclick = () => {
-  const shape = button.dataset.shape;
-  const equal = ['square','circle'].includes(shape);
-  const w = Math.min(235,innerWidth * .53) / current().camera.zoom;
-  placeItem({kind:'shape',shape,...newFigureStyle,color:newFigureStyle.color??$('inkColor').value,w,h:equal ? w : w * .7});setShapesPopover(false);
+  armShape(pendingShape===button.dataset.shape?null:button.dataset.shape);
 };});
 function insertSizedItem(kind,rectangle){
   const zoom=current().camera.zoom;
@@ -3639,6 +3684,11 @@ board.addEventListener('pointerdown',event=>{
   if(localGraph&&event.target.closest('[data-graph-probe]')){
     cancelHold();event.preventDefault();
     action={id,type:'graphProbe',item:localGraph};
+  }else if(pendingShape&&!insertionRailMode){
+    event.preventDefault();cancelHold();
+    const before=snapshot(),item=newShapeItem(pendingShape,start.x,start.y);
+    current().items.push(item);renderCards();
+    action={id,type:'shapeDraw',item,start,before};
   }else if(insertionRailMode){
     event.preventDefault();
     action={id,type:'insertSized',kind:insertionRailMode,mode:'rectangle',start,end:start};
@@ -3740,6 +3790,8 @@ window.addEventListener('pointermove',event=>{
   }else if(['area','textBox','insertSized'].includes(action.type)){
     action.end=canvasPoint;
     if(action.mode==='lasso'&&Math.hypot(canvasPoint.x-action.path.at(-1).x,canvasPoint.y-action.path.at(-1).y)*current().camera.zoom>=2)action.path.push(canvasPoint);
+  }else if(action.type==='shapeDraw'){
+    updateShapeDraw(action,canvasPoint,event.shiftKey);
   }else if(action.type==='lineEdit'){
     adjustLine(action,canvasPoint);
   }else if(action.type==='selectionResize'){
@@ -3790,6 +3842,7 @@ function finishAction(cancel=false) {
     }
     requestPaint();return;
   }
+  if(type==='shapeDraw'){finishShapeDraw(previous,cancel);return;}
   if(type==='textBox'){
     if(!cancel)openDrawnTextBox(previous.start,previous.end);
     requestPaint();return;
@@ -3893,6 +3946,7 @@ window.addEventListener('keydown',event=>{
   setTimeout(()=>{
     if(document.querySelector('dialog[open]'))return;
     if(textDraft)finishTextDraft(false);
+    if(pendingShape)armShape(null);
     if(dropperActive)setDropper(false);
     if(!$('shapeDialog').hidden)setShapesPopover(false);
     if(insertionRailMode)renderInsertionRail(null);
@@ -4825,6 +4879,7 @@ function sampleBoardColor(event){
   setDropper(false);$('status').textContent='';
 }
 function setShapesPopover(open){
+  if(!open&&pendingShape&&action?.type!=='shapeDraw')armShape(null);
   $('shapeDialog').hidden=!open;
   $('insertShapes').setAttribute('aria-expanded',String(open));
   refreshInkOptions();
@@ -4833,7 +4888,7 @@ document.addEventListener('pointerdown',event=>{
   const target=event.target;
   let dismissed=false;
   if(!$('context').hidden&&!target.closest('#context')){closeContext();dismissed=true;}
-  if(!$('shapeDialog').hidden&&!target.closest('#shapeDialog,#insertShapes')){setShapesPopover(false);dismissed=true;}
+  if(!$('shapeDialog').hidden&&!target.closest('#shapeDialog,#insertShapes')&&!(pendingShape&&target.closest('#board'))){setShapesPopover(false);dismissed=true;}
   if(insertionRailMode&&!target.closest('#insertRail,#insertButton,#board')){renderInsertionRail(null);dismissed=true;}
   if(dismissed&&!['pen','highlighter','eraser'].includes(tool)&&target.closest('#board')&&!target.closest('#selectionActions,#selectionFrame,#lineControls,.card-controls')){
     event.preventDefault();event.stopPropagation();
