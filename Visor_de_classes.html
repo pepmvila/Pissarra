@@ -659,7 +659,7 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 <div><kbd>−</kbd> Redueix la velocitat</div>
 <div class="replay-help-gap"></div>
 <div><kbd>Pessic</kbd> Amplia o redueix (dos dits)</div>
-<div><kbd>Ctrl+roda</kbd> Amplia o redueix</div>
+<div><kbd>Ctrl+roda</kbd> Amplia o redueix de 25 en 25 %</div>
 <div><kbd>Arrossega</kbd> Mou la vista ampliada</div>
 <div><kbd>Doble clic</kbd> Amplia aquell punt / torna a 100 %</div>
 <div><kbd>Minimapa</kbd> Clica-hi per anar a una altra part</div>
@@ -5227,7 +5227,15 @@ replayDialog.addEventListener('wheel',event=>{
   event.preventDefault();
   const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
   if(event.ctrlKey||event.metaKey){
-    setReplayLens(boardReplay.lens.zoom*Math.exp(-event.deltaY*unit/250),event.clientX,event.clientY);
+    const delta=event.deltaY*unit;
+    // Pessic al ratolí tàctil: arriba com a Ctrl+roda amb salts petits o decimals → zoom lliure
+    if(Math.abs(delta)<50||!Number.isInteger(event.deltaY)){
+      setReplayLens(boardReplay.lens.zoom*Math.exp(-delta/250),event.clientX,event.clientY);return;
+    }
+    // Roda del ratolí: de 25 en 25 % (un pas per cada clic de roda)
+    const step=.25,zoom=boardReplay.lens.zoom;
+    const next=delta<0?(Math.floor(zoom/step+1e-6)+1)*step:(Math.ceil(zoom/step-1e-6)-1)*step;
+    setReplayLens(next,event.clientX,event.clientY);
   }else if(event.shiftKey)panReplayLens(-(event.deltaX||event.deltaY)*unit,0);
   else panReplayLens(-event.deltaX*unit,-event.deltaY*unit);
 },{passive:false});
