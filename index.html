@@ -3652,7 +3652,10 @@ board.addEventListener('pointerdown',event=>{
     const stroke={kind:tool,color:$('inkColor').value,
       rainbow:tool!=='eraser'&&rainbowColor,seed:(Math.random()*2147483647)|0,dashLevel:Math.max(0,lineMode-1),width:(tool==='pen'?size:tool==='highlighter'?size*4:size*10)/current().camera.zoom,
       dashed:tool!=='eraser'&&lineMode>0,points:[start]};
-    current().strokes.push(stroke);action={id,type:'draw',stroke,drawIndex};requestPaint();
+    // Maj premuda en fer clic amb el llapis o el subratllador: recta directa,
+    // com quan es manté el punter quiet (amb el mateix ajust a horitzontal/vertical).
+    const straight=event.shiftKey&&event.pointerType!=='touch'&&(tool==='pen'||tool==='highlighter');
+    current().strokes.push(stroke);action={id,type:'draw',stroke,drawIndex,straight};requestPaint();
   }
   capturePointer(event);
 });
