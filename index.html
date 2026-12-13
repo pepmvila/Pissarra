@@ -6888,7 +6888,7 @@ async function startClassCapture(withAudio){
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true});
     const mimeType=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type));
-    const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);
+    const recorder=new MediaRecorder(stream,{...(mimeType?{mimeType}:{}),audioBitsPerSecond:64000});
     const chunks=[];
     const partialAudio=()=>chunks.length?new Blob(chunks,{type:recorder.mimeType||chunks[0].type||'audio/webm'}):null;
     let audioBytes=0;

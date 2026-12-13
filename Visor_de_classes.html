@@ -511,6 +511,8 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #replayLensButtons button:disabled{opacity:.4;cursor:default}
 #replayLensLevel{min-width:3.6em;text-align:center;font-variant-numeric:tabular-nums;font-size:.9rem;color:#33414a}
 #replayLensReset{font-size:.85rem!important;padding:0 8px}
+#replayLoupe[aria-pressed="true"]{background:#1f5f7a;border-color:#1f5f7a;filter:grayscale(1) brightness(3)}
+html.replay-loupe #replayBoard::backdrop{cursor:zoom-in}
 #replayMinimap{display:block;background:#fff;border:2px solid #1f5f7a;border-radius:8px;box-shadow:0 3px 14px #0003;cursor:pointer;touch-action:none}
 #replayMinimap[hidden],#replayLensReset[hidden]{display:none}
 #replayBoard,#replayBoard::backdrop{touch-action:none}
@@ -660,11 +662,13 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 <div class="replay-help-gap"></div>
 <div><kbd>Pessic</kbd> Amplia o redueix (dos dits)</div>
 <div><kbd>Ctrl+roda</kbd> Amplia o redueix de 25 en 25 %</div>
+<div><kbd>+ / − / 100 %</kbd> Botons de zoom (a dalt a la dreta)</div>
 <div><kbd>Arrossega</kbd> Mou la vista ampliada</div>
 <div><kbd>Doble clic</kbd> Amplia aquell punt / torna a 100 %</div>
 <div><kbd>Minimapa</kbd> Clica-hi per anar a una altra part</div>
+<div><kbd>🔍 Lupa</kbd> Mantén premut on vulguis ampliar</div>
 <div><kbd>0</kbd> Torna a 100 %</div>
-</aside><div id="replayLens"><div id="replayLensButtons" role="group" aria-label="Zoom de la reproducció"><button type="button" id="replayLensOut" title="Redueix" aria-label="Redueix el zoom">−</button><output id="replayLensLevel" aria-live="polite">100 %</output><button type="button" id="replayLensIn" title="Amplia" aria-label="Amplia el zoom">+</button><button type="button" id="replayLensReset" title="Torna a 100 %" aria-label="Torna a 100 %" hidden>100 %</button></div><canvas id="replayMinimap" width="200" height="120" aria-label="Minimapa: clica per moure la vista ampliada" hidden></canvas></div><button type="button" id="replaySkipQuiet" hidden></button><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replayQuietAuto" aria-pressed="true">⏩</button><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+</aside><div id="replayLens"><div id="replayLensButtons" role="group" aria-label="Zoom de la reproducció"><button type="button" id="replayLensOut" title="Redueix" aria-label="Redueix el zoom">−</button><output id="replayLensLevel" aria-live="polite">100 %</output><button type="button" id="replayLensIn" title="Amplia" aria-label="Amplia el zoom">+</button><button type="button" id="replayLensReset" title="Torna a 100 %" aria-label="Torna a 100 %" hidden>100 %</button><button type="button" id="replayLoupe" title="Lupa: mantén premut sobre la pissarra per ampliar aquell punt" aria-label="Lupa" aria-pressed="false">🔍</button></div><canvas id="replayMinimap" width="200" height="120" aria-label="Minimapa: clica per moure la vista ampliada" hidden></canvas></div><button type="button" id="replaySkipQuiet" hidden></button><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replayQuietAuto" aria-pressed="true">⏩</button><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
 <dialog id="zoomDialog"><h2>Zoom</h2><div class="actions"><button type="button" data-zoom="25">25 %</button><button type="button" data-zoom="50">50 %</button><button type="button" data-zoom="75">75 %</button><button type="button" data-zoom="100">100 %</button><button type="button" data-zoom="125">125 %</button><button type="button" data-zoom="150">150 %</button><button type="button" data-zoom="200">200 %</button><button type="button" data-zoom="400">400 %</button></div>
 <form id="zoomForm"><div class="actions"><input id="zoomInput" type="number" min="8" max="1000" required aria-label="Percentatge de zoom"> %
 <button type="submit" class="icon-button primary" title="Aplica" aria-label="Aplica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button><button type="button" class="icon-button" data-close aria-label="Tanca" title="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></form></dialog>
@@ -4744,7 +4748,7 @@ async function startClassCapture(withAudio){
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true});
     const mimeType=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type));
-    const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);
+    const recorder=new MediaRecorder(stream,{...(mimeType?{mimeType}:{}),audioBitsPerSecond:64000});
     const chunks=[];
     const result=new Promise(resolve=>{
       recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
@@ -5051,7 +5055,7 @@ $('viewBoardRecording').onclick=()=>{
 };
 $('restoreBoardRecording').onclick=()=>{$('recordingOptions').close();importBoardSheets(openedRecording);};
 $('replayBoard').addEventListener('close',()=>{
-  pauseBoardReplay();releaseReplayAudio();boardReplay=null;syncReplayLens();$('replaySkipQuiet').hidden=true;$('replayBoard').classList.remove('replay-fast');invalidateInk();renderCards();requestPaint();
+  pauseBoardReplay();releaseReplayAudio();replayLoupeHold=null;boardReplay=null;setReplayLoupe(false);syncReplayLens();$('replaySkipQuiet').hidden=true;$('replayBoard').classList.remove('replay-fast');invalidateInk();renderCards();requestPaint();
 });
 
 $('replaySpeed').onchange=()=>{
@@ -5217,6 +5221,11 @@ for(const name of ['pointerup','pointercancel'])$('replayMinimap').addEventListe
 
 // Gestos sobre la pissarra (que, amb el reproductor obert, és el fons del diàleg)
 const replayDialog=$('replayBoard');
+// Si la tecla Ctrl està premuda de debò (el pessic del ratolí tàctil també porta ctrlKey, però sense tecla)
+let replayCtrlHeld=false;const replayWheelStep={amount:0,time:0};
+addEventListener('keydown',event=>{if(event.key==='Control'||event.key==='Meta')replayCtrlHeld=true;},true);
+addEventListener('keyup',event=>{if(event.key==='Control'||event.key==='Meta')replayCtrlHeld=false;},true);
+addEventListener('blur',()=>{replayCtrlHeld=false;});
 function onReplayBackdrop(event){
   if(!boardReplay||event.target!==replayDialog)return false;
   const rect=replayDialog.getBoundingClientRect(),x=event.clientX,y=event.clientY;
@@ -5228,17 +5237,51 @@ replayDialog.addEventListener('wheel',event=>{
   const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
   if(event.ctrlKey||event.metaKey){
     const delta=event.deltaY*unit;
-    // Pessic al ratolí tàctil: arriba com a Ctrl+roda amb salts petits o decimals → zoom lliure
-    if(Math.abs(delta)<50||!Number.isInteger(event.deltaY)){
+    // Pessic al ratolí tàctil: el navegador hi posa ctrlKey però no hi ha cap tecla premuda → zoom lliure
+    if(!replayCtrlHeld){
       setReplayLens(boardReplay.lens.zoom*Math.exp(-delta/250),event.clientX,event.clientY);return;
     }
-    // Roda del ratolí: de 25 en 25 % (un pas per cada clic de roda)
+    // Ctrl + roda del ratolí: de 25 en 25 %. Els salts petits (rodes de precisió) s'acumulen fins a un clic.
+    const now=performance.now();
+    if(now-replayWheelStep.time>350||Math.sign(delta)!==Math.sign(replayWheelStep.amount))replayWheelStep.amount=0;
+    replayWheelStep.time=now;replayWheelStep.amount+=delta;
+    if(Math.abs(replayWheelStep.amount)<40)return;
+    const direction=replayWheelStep.amount<0?1:-1;replayWheelStep.amount=0;
     const step=.25,zoom=boardReplay.lens.zoom;
-    const next=delta<0?(Math.floor(zoom/step+1e-6)+1)*step:(Math.ceil(zoom/step-1e-6)-1)*step;
+    const next=direction>0?(Math.floor(zoom/step+1e-6)+1)*step:(Math.ceil(zoom/step-1e-6)-1)*step;
     setReplayLens(next,event.clientX,event.clientY);
   }else if(event.shiftKey)panReplayLens(-(event.deltaX||event.deltaY)*unit,0);
   else panReplayLens(-event.deltaX*unit,-event.deltaY*unit);
 },{passive:false});
+// Lupa: amb el botó 🔍 activat, mantenir premut (ratolí o dit) amplia ×2,5 el punt de sota
+// i, en arrossegar, la lupa segueix el punter. En deixar anar, torna a la vista d'abans.
+const replayLoupeZoom=2.5;let replayLoupeOn=false,replayLoupeHold=null;
+function setReplayLoupe(on){
+  replayLoupeOn=on;$('replayLoupe').setAttribute('aria-pressed',String(on));
+  document.documentElement.classList.toggle('replay-loupe',on&&Boolean(boardReplay));
+}
+$('replayLoupe').onclick=()=>setReplayLoupe(!replayLoupeOn);
+function moveReplayLoupe(x,y){
+  if(!replayLoupeHold||!boardReplay)return;
+  const lens=boardReplay.lens,saved=replayLoupeHold.saved;
+  Object.assign(lens,saved);
+  setReplayLens(Math.max(replayLoupeZoom,saved.zoom*1.5),x,y);
+}
+function startReplayLoupe(x,y,id){
+  replayLoupeHold={id,saved:{...boardReplay.lens}};moveReplayLoupe(x,y);
+}
+function endReplayLoupe(){
+  if(!replayLoupeHold)return;
+  const saved=replayLoupeHold.saved;replayLoupeHold=null;
+  if(boardReplay){Object.assign(boardReplay.lens,saved);syncReplayLens();requestPaint();}
+}
+replayDialog.addEventListener('pointerdown',event=>{
+  if(!replayLoupeOn||event.pointerType==='touch'||event.button!==0||!onReplayBackdrop(event))return;
+  event.stopImmediatePropagation();startReplayLoupe(event.clientX,event.clientY,event.pointerId);
+});
+document.addEventListener('pointermove',event=>{if(replayLoupeHold&&replayLoupeHold.id===event.pointerId)moveReplayLoupe(event.clientX,event.clientY);});
+for(const name of ['pointerup','pointercancel'])document.addEventListener(name,event=>{if(replayLoupeHold&&replayLoupeHold.id===event.pointerId)endReplayLoupe();});
+
 // Ratolí i llapis: arrossegar per moure, doble clic per ampliar o tornar a 100 %
 let replayMouseDrag=null;
 replayDialog.addEventListener('pointerdown',event=>{
@@ -5260,7 +5303,7 @@ function toggleReplayLensAt(x,y){
   if(boardReplay.lens.zoom>1)setReplayLens(1);else setReplayLens(2,x,y);
 }
 replayDialog.addEventListener('dblclick',event=>{
-  if(!onReplayBackdrop(event))return;
+  if(replayLoupeOn||!onReplayBackdrop(event))return;
   event.preventDefault();toggleReplayLensAt(event.clientX,event.clientY);
 });
 // Tàctil: un dit mou la vista ampliada, dos dits fan pessic; doble toc amplia o torna a 100 %
@@ -5280,11 +5323,17 @@ replayDialog.addEventListener('touchstart',event=>{
     const touch=event.changedTouches[0];
     if(!onReplayBackdrop({target:event.target,clientX:touch.clientX,clientY:touch.clientY}))return;
   }
-  event.preventDefault();startReplayTouch(event);
+  event.preventDefault();
+  if(replayLoupeOn&&event.touches.length===1&&!replayTouch){
+    const touch=event.touches[0];replayTouch={loupe:true};startReplayLoupe(touch.clientX,touch.clientY,'touch');return;
+  }
+  if(replayTouch?.loupe){endReplayLoupe();replayTouch=null;}
+  startReplayTouch(event);
 },{passive:false});
 replayDialog.addEventListener('touchmove',event=>{
   if(!replayTouch||!boardReplay)return;
   event.preventDefault();
+  if(replayTouch.loupe){const touch=event.touches[0];if(touch)moveReplayLoupe(touch.clientX,touch.clientY);return;}
   const center=touchCenter(event.touches);
   if(event.touches.length!==replayTouch.count){startReplayTouch(event);return;}
   if(Math.hypot(center.x-replayTouch.x,center.y-replayTouch.y)>6||event.touches.length>1)replayTouch.moved=true;
@@ -5300,6 +5349,7 @@ replayDialog.addEventListener('touchmove',event=>{
 },{passive:false});
 for(const name of ['touchend','touchcancel'])replayDialog.addEventListener(name,event=>{
   if(!replayTouch)return;
+  if(replayTouch.loupe){if(!event.touches.length){endReplayLoupe();replayTouch=null;}return;}
   if(event.touches.length){startReplayTouch(event);replayTouch.moved=true;return;}
   const tap=!replayTouch.moved&&replayTouch.count===1&&performance.now()-replayTouch.started<300&&name==='touchend';
   const touch=event.changedTouches[0];replayTouch=null;
