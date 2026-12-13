@@ -3966,6 +3966,20 @@ const insertionShortcuts={
 const shapeShortcuts=[...$('shapeDialog').querySelectorAll('[data-shape]')];
 const shapeKeys='qwertyu';
 
+let spaceHand=null;
+function releaseSpaceHand(){
+  if(!spaceHand)return;
+  const previous=spaceHand.tool;spaceHand=null;
+  if(tool==='pan')changeTool(previous);
+}
+document.addEventListener('keyup',event=>{if(event.key===' ')releaseSpaceHand();});
+window.addEventListener('blur',releaseSpaceHand);
+function resetZoomAndCenter(){
+  const camera=current().camera;
+  camera.zoom=1;centerBoard();
+  zoomAt(1,innerWidth/2,(70+innerHeight-130)/2);
+  updateStatus();scheduleSave();
+}
 function handleBoardShortcut(event){
   const key=event.key.toLowerCase();
   let action,repeatable=false;
@@ -3976,6 +3990,10 @@ function handleBoardShortcut(event){
     if(key==='enter'){event.preventDefault();if(!event.repeat)$('fullscreen').click();return true;}
     // Ctrl+P durant una gravació: pausa o reprèn (sense gravació, Ctrl+P imprimeix com sempre)
     if(key==='p'&&boardRecording){event.preventDefault();if(!event.repeat)$('pauseRecording').click();return true;}
+    // Ctrl+0: zoom al 100 % i contingut centrat
+    if(key==='0')action=resetZoomAndCenter;
+    // Ctrl+D: duplica la selecció
+    if(key==='d'){event.preventDefault();if(!event.repeat&&(selected||brushSelection.length||shapeSelection.length))duplicateBoardSelection();return true;}
   }else if(!event.shiftKey){
     const panArrows={arrowup:[0,1],arrowdown:[0,-1],arrowleft:[1,0],arrowright:[-1,0]};
     if(tool==='pan'&&Object.hasOwn(panArrows,key)){
@@ -3999,6 +4017,15 @@ function handleBoardShortcut(event){
       };
     }else if(!$('shapeDialog').hidden&&key.length===1&&shapeKeys.includes(key)){
       action=()=>shapeShortcuts[shapeKeys.indexOf(key)].click();
+    }else if(key===' '){
+      // Espai mantingut: mà temporal; en deixar-lo es torna a l'eina d'abans
+      event.preventDefault();
+      if(!event.repeat&&!spaceHand&&tool!=='pan'&&!action&&!pendingShape){spaceHand={tool};changeTool('pan');}
+      return true;
+    }else if(key==='r'){
+      action=()=>{if($('wheelToggle').getAttribute('aria-pressed')!=='true')setWheelDock(true);spinWheel();};
+    }else if(key==='n'){
+      action=()=>$('addTab').click();
     }else if(!$('inkOptions').hidden&&['pen','highlighter','eraser'].includes(tool)){
       // W/S o ↑/↓: gruix superior o inferior. A/D o ←/→: color de l'esquerra o de la dreta.
       const widthStep={w:1,arrowup:1,s:-1,arrowdown:-1}[key];
