@@ -408,8 +408,9 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .picker-fields label{margin:0;font-size:.79em;font-weight:650}
 .picker-fields input{display:block;width:100%;padding:5px}
 .color-suggestions-title{margin:12px 0 5px;font-size:.86em}
-#colorSuggestions{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
-#colorSuggestions .suggested-color{background:var(--swatch);padding:0;width:100%;aspect-ratio:1;min-height:0;border:1px solid #233a3c46;border-radius:6px}
+#colorSuggestions,#usedColors{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+#usedColorsTitle[hidden],#usedColors[hidden]{display:none}
+#colorSuggestions .suggested-color,#usedColors .suggested-color{background:var(--swatch);padding:0;width:100%;aspect-ratio:1;min-height:0;border:1px solid #233a3c46;border-radius:6px}
 #widthMarks{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 #widthMarks button{min-height:29px;padding:2px 6px;font-size:.83em}
 #widthExact{width:min(93px,100%)}
@@ -730,6 +731,8 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
   <div class="picker-fields"><label>R <input type="number" id="pickerR" min="0" max="255" aria-label="Vermell"></label><label>G <input type="number" id="pickerG" min="0" max="255" aria-label="Verd"></label><label>B <input type="number" id="pickerB" min="0" max="255" aria-label="Blau"></label><label>HEX <input type="text" id="pickerHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Color hexadecimal"></label></div>
   <h3 class="color-suggestions-title">Colors suggerits</h3>
   <div id="colorSuggestions" role="group" aria-label="Colors suggerits"></div>
+  <h3 class="color-suggestions-title" id="usedColorsTitle">Colors fets servir</h3>
+  <div id="usedColors" class="color-row" role="group" aria-label="Colors fets servir"></div>
   <div class="actions"><button type="button" class="icon-button" id="eyedropper" title="Comptagotes" aria-label="Comptagotes" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 10-10-3-3L5 16l-1 4Zm10-13 3-3a2 2 0 0 1 3 3l-3 3m-5-4 6 6"/></svg></button><button type="button" class="icon-button" title="Tanca" aria-label="Tanca" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 </dialog>
 
@@ -1361,7 +1364,14 @@ function paint() {
   updateStatus();
 }
 $('fullscreen').onclick = async () => {
-  try {if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen();}
+  try {
+    if (document.fullscreenElement) {navigator.keyboard?.unlock?.();await document.exitFullscreen();}
+    else {
+      await document.documentElement.requestFullscreen();
+      // Esc ja no surt de la pantalla completa (per sortir: Ctrl+Intro o el botó)
+      try{await navigator.keyboard?.lock?.(['Escape']);}catch{}
+    }
+  }
   catch {alert('Obre el fitxer en una pestanya del navegador per activar la pantalla completa.');}
 };
 // A+ i A−: amb requadres seleccionats (text, enunciats, taules), només canvien
@@ -2977,17 +2987,27 @@ function moveTabList(delta){
 $('scrollTabsUp').onclick=()=>moveTabList(-1);
 $('scrollTabsDown').onclick=()=>moveTabList(1);
 
+// Traç suau: els punts mostrejats fan de control d'una corba quadràtica que passa
+// pels punts mitjos (sense retard). Amb poques mostres (tableta) ja no surt angulós.
+function traceInk(context,points){
+  const [first,...rest]=points;
+  context.moveTo(first.x,first.y);
+  if(!rest.length){context.lineTo(first.x+.01,first.y);return;}
+  if(rest.length<2){context.lineTo(rest[0].x,rest[0].y);return;}
+  for(let i=1;i<points.length-1;i++){
+    const point=points[i],next=points[i+1];
+    context.quadraticCurveTo(point.x,point.y,(point.x+next.x)/2,(point.y+next.y)/2);
+  }
+  const last=points.at(-1);context.lineTo(last.x,last.y);
+}
 function drawInkStroke(context,stroke,text,mask=false){
   if(!mask&&(stroke.texture||stroke.rainbow)&&stroke.kind!=='eraser'){drawStyledInk(context,stroke,text);return;}
-  const [first,...rest]=stroke.points;
   context.globalAlpha=stroke.kind==='highlighter'?.34:1;
   context.globalCompositeOperation=stroke.kind==='eraser'?'destination-out':'source-over';
   context.strokeStyle=stroke.color;context.lineWidth=stroke.width*text;
   context.setLineDash(stroke.dashed?dashLengths(stroke.width*text,stroke.dashLevel):[]);
   context.lineCap=context.lineJoin='round';
-  context.beginPath();context.moveTo(first.x,first.y);
-  if(!rest.length)context.lineTo(first.x+.01,first.y);
-  for(const point of rest)context.lineTo(point.x,point.y);
+  context.beginPath();traceInk(context,stroke.points);
   context.stroke();
 }
 function inkRegion(pixels,width,height,startX,startY){
@@ -3866,6 +3886,23 @@ document.addEventListener('keydown',event=>{
   }
 });
 
+// Esc: tanca qualsevol menú obert i posa la mà. S'executa després dels altres
+// gestors d'Esc (cada menú es tanca amb el seu propi codi).
+window.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||event.isComposing||studentMode||boardReplay)return;
+  setTimeout(()=>{
+    if(document.querySelector('dialog[open]'))return;
+    if(textDraft)finishTextDraft(false);
+    if(dropperActive)setDropper(false);
+    if(!$('shapeDialog').hidden)setShapesPopover(false);
+    if(insertionRailMode)renderInsertionRail(null);
+    if(!$('tabActions')?.hidden)$('tabActions').hidden=true;
+    closeContext();
+    if(tool!=='pan')document.querySelector('button[data-tool="pan"]').click();
+    if(document.activeElement&&document.activeElement!==document.body&&!document.activeElement.closest('dialog'))document.activeElement.blur();
+  });
+});
+
 const boardToolShortcuts={
   1:'pan',2:'select',3:'pen',4:'highlighter',5:'eraser'
 };
@@ -3881,6 +3918,10 @@ function handleBoardShortcut(event){
   if(event.altKey||event.metaKey)return false;
   if(event.ctrlKey){
     if(key==='>'||key==='<')action=()=>$(key==='>'?'textLarger':'textSmaller').click();
+    // Ctrl+Intro: entra o surt de la pantalla completa
+    if(key==='enter'){event.preventDefault();if(!event.repeat)$('fullscreen').click();return true;}
+    // Ctrl+P durant una gravació: pausa o reprèn (sense gravació, Ctrl+P imprimeix com sempre)
+    if(key==='p'&&boardRecording){event.preventDefault();if(!event.repeat)$('pauseRecording').click();return true;}
   }else if(!event.shiftKey){
     const panArrows={arrowup:[0,1],arrowdown:[0,-1],arrowleft:[1,0],arrowright:[-1,0]};
     if(tool==='pan'&&Object.hasOwn(panArrows,key)){
@@ -3904,12 +3945,26 @@ function handleBoardShortcut(event){
       };
     }else if(!$('shapeDialog').hidden&&key.length===1&&shapeKeys.includes(key)){
       action=()=>shapeShortcuts[shapeKeys.indexOf(key)].click();
-    }else if(!$('inkOptions').hidden&&['pen','highlighter'].includes(tool)){
-      if(key.length===1&&'qwer'.includes(key))action=()=>colorButtons['qwer'.indexOf(key)].click();
+    }else if(!$('inkOptions').hidden&&['pen','highlighter','eraser'].includes(tool)){
+      // W/S o ↑/↓: gruix superior o inferior. A/D o ←/→: color de l'esquerra o de la dreta.
+      const widthStep={w:1,arrowup:1,s:-1,arrowdown:-1}[key];
+      const colorStep={a:-1,arrowleft:-1,d:1,arrowright:1}[key];
+      if(widthStep){
+        const next=activePalette().widthSlot+widthStep;
+        repeatable=true;
+        action=()=>{if(next>=0&&next<widthButtons.length)widthButtons[next].click();};
+      }else if(colorStep&&tool!=='eraser'){
+        const slot=activePalette().colorSlot,count=colorButtons.length;
+        const next=rainbowColor||slot<0?(colorStep>0?0:count-1):(slot+colorStep+count)%count;
+        repeatable=true;
+        action=()=>colorButtons[next].click();
+      }
+    }
+    if(!action&&!$('inkOptions').hidden&&['pen','highlighter'].includes(tool)){
+      if(key==='q')action=()=>$('lineStyle').click();
       if(key==='t')action=()=>$('rainbowColor').click();
       if(key==='enter'&&!event.target.closest('button:focus-visible,a:focus-visible,[role=button]:focus-visible'))action=()=>$('inkRgb').click();
       if(key==='g')action=()=>widthButtons[(activePalette().widthSlot+1)%widthButtons.length].click();
-      if(key==='d')action=()=>$('lineStyle').click();
     }
   }
   if(!action)return false;
@@ -4610,9 +4665,10 @@ function noteUsedColor(color){
   if(usedColorStats.size>80)usedColorStats.delete(usedColorStats.keys().next().value);
   clearTimeout(colorSaveTimer);colorSaveTimer=setTimeout(saveUsedColors,600);
 }
-function suggestedColors(){
-  const ranked=[...usedColorStats].sort((a,b)=>b[1].count-a[1].count||b[1].when-a[1].when).map(([key])=>key);
-  return [...new Set([...ranked,...suggestionDefaults])].slice(0,10);
+function suggestedColors(){return suggestionDefaults.slice(0,10);}
+// Fila «Colors fets servir»: els darrers colors amb què s'ha dibuixat, del més recent al més antic.
+function recentUsedColors(){
+  return [...usedColorStats].sort((a,b)=>b[1].when-a[1].when).map(([key])=>key).slice(0,10);
 }
 const pickerChannels=[$('pickerR'),$('pickerG'),$('pickerB')];
 const pickerPlane=$('pickerPlane');
@@ -4662,14 +4718,18 @@ function updateEditorHSV(){
   paintColorEditor(hex);
 }
 function renderColorSuggestions(){
-  $('colorSuggestions').replaceChildren(...suggestedColors().map(color=>{
-    const button=document.createElement('button');
-    button.type='button';button.className='suggested-color';
-    button.style.setProperty('--swatch',color);
-    button.title=color.toUpperCase();button.setAttribute('aria-label',button.title);
-    button.onclick=()=>selectEditorHex(color);
-    return button;
-  }));
+  const used=recentUsedColors();
+  $('usedColorsTitle').hidden=$('usedColors').hidden=!used.length;
+  $('usedColors').replaceChildren(...used.map(colorSwatchButton));
+  $('colorSuggestions').replaceChildren(...suggestedColors().map(colorSwatchButton));
+}
+function colorSwatchButton(color){
+  const button=document.createElement('button');
+  button.type='button';button.className='suggested-color';
+  button.style.setProperty('--swatch',color);
+  button.title=color.toUpperCase();button.setAttribute('aria-label',button.title);
+  button.onclick=()=>selectEditorHex(color);
+  return button;
 }
 function pickPlanePosition(event){
   const rect=pickerPlane.getBoundingClientRect();
@@ -5047,8 +5107,7 @@ function connectedRainbow(context,stroke,width){
   layer.globalCompositeOperation='destination-in';
   layer.strokeStyle='#fff';layer.lineWidth=width;
   layer.setLineDash(stroke.dashed?dashLengths(width,stroke.dashLevel):[]);
-  layer.beginPath();layer.moveTo(points[0].x,points[0].y);
-  for(const point of points.slice(1))layer.lineTo(point.x,point.y);
+  layer.beginPath();traceInk(layer,points);
   layer.stroke();layer.restore();
   context.save();context.setTransform(1,0,0,1,0,0);
   context.globalCompositeOperation='source-over';context.globalAlpha=stroke.kind==='highlighter'?.34:1;

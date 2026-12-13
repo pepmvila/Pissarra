@@ -2184,17 +2184,27 @@ function moveTabList(delta){
 $('scrollTabsUp').onclick=()=>moveTabList(-1);
 $('scrollTabsDown').onclick=()=>moveTabList(1);
 
+// Traç suau: els punts mostrejats fan de control d'una corba quadràtica que passa
+// pels punts mitjos (sense retard). Amb poques mostres (tableta) ja no surt angulós.
+function traceInk(context,points){
+  const [first,...rest]=points;
+  context.moveTo(first.x,first.y);
+  if(!rest.length){context.lineTo(first.x+.01,first.y);return;}
+  if(rest.length<2){context.lineTo(rest[0].x,rest[0].y);return;}
+  for(let i=1;i<points.length-1;i++){
+    const point=points[i],next=points[i+1];
+    context.quadraticCurveTo(point.x,point.y,(point.x+next.x)/2,(point.y+next.y)/2);
+  }
+  const last=points.at(-1);context.lineTo(last.x,last.y);
+}
 function drawInkStroke(context,stroke,text,mask=false){
   if(!mask&&(stroke.texture||stroke.rainbow)&&stroke.kind!=='eraser'){drawStyledInk(context,stroke,text);return;}
-  const [first,...rest]=stroke.points;
   context.globalAlpha=stroke.kind==='highlighter'?.34:1;
   context.globalCompositeOperation=stroke.kind==='eraser'?'destination-out':'source-over';
   context.strokeStyle=stroke.color;context.lineWidth=stroke.width*text;
   context.setLineDash(stroke.dashed?dashLengths(stroke.width*text,stroke.dashLevel):[]);
   context.lineCap=context.lineJoin='round';
-  context.beginPath();context.moveTo(first.x,first.y);
-  if(!rest.length)context.lineTo(first.x+.01,first.y);
-  for(const point of rest)context.lineTo(point.x,point.y);
+  context.beginPath();traceInk(context,stroke.points);
   context.stroke();
 }
 function inkRegion(pixels,width,height,startX,startY){
@@ -3725,8 +3735,7 @@ function connectedRainbow(context,stroke,width){
   layer.globalCompositeOperation='destination-in';
   layer.strokeStyle='#fff';layer.lineWidth=width;
   layer.setLineDash(stroke.dashed?dashLengths(width,stroke.dashLevel):[]);
-  layer.beginPath();layer.moveTo(points[0].x,points[0].y);
-  for(const point of points.slice(1))layer.lineTo(point.x,point.y);
+  layer.beginPath();traceInk(layer,points);
   layer.stroke();layer.restore();
   context.save();context.setTransform(1,0,0,1,0,0);
   context.globalCompositeOperation='source-over';context.globalAlpha=stroke.kind==='highlighter'?.34:1;
