@@ -19,7 +19,9 @@ body{margin:0;overflow:hidden;background:#fff}
 button,input,select,textarea{font:inherit;color:inherit}
 button,select,input[type=color]{border:1px solid var(--line);border-radius:8px;background:#fff;min-height:36px;padding:5px 9px}
 button{cursor:pointer;white-space:nowrap}
-button:hover,button[aria-pressed=true]{background:#e2f0f4;color:#07475e;border-color:#a4c7d2}
+button[aria-pressed=true]{background:#e2f0f4;color:#07475e;border-color:#a4c7d2}
+/* Només amb ratolí: en pantalles tàctils i amb llapis el :hover queda enganxat i semblava un botó premut */
+@media (hover:hover) and (pointer:fine){button:hover{background:#e2f0f4;color:#07475e;border-color:#a4c7d2}}
 button:disabled{opacity:.43;cursor:default}
 .primary{background:var(--blue);color:white;border-color:var(--blue)}
 :focus-visible{outline:2px solid #177e9c;outline-offset:2px}
@@ -4208,6 +4210,17 @@ function showShortcuts(){
   $('shortcutsDialog').showModal();
 }
 
+// Un botó de la barra clicat amb el ratolí o el dit no es queda amb el focus: si no,
+// en fer servir una drecera després, el marc de focus el feia semblar seleccionat.
+function dropToolbarFocus(){
+  const focused=document.activeElement;
+  if(focused?.matches?.('button')&&!focused.closest('dialog'))focused.blur();
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest?.('button');
+  if(button&&event.detail>0&&!button.closest('dialog,#context'))button.blur();
+});
+
 let spaceHand=null;
 function releaseSpaceHand(){
   if(!spaceHand)return;
@@ -4295,6 +4308,7 @@ function handleBoardShortcut(event){
   }
   if(!action)return false;
   event.preventDefault();
+  dropToolbarFocus();
   if(!event.repeat||event.ctrlKey||repeatable)action();
   return true;
 }
