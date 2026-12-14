@@ -480,6 +480,30 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .card.graph .card-controls{left:calc(100% + 8px);right:auto;bottom:auto;top:0;flex-direction:column}
 .card.pinned{box-shadow:0 10px 30px #1b2d3340;border-radius:10px;z-index:5}
 .card.pinned .card-body{border-radius:10px;overflow:hidden}
+/* Vista algebraica i eines de la gràfica */
+.graph-algebra button:disabled,.graph-sliders button:disabled{opacity:1;color:inherit;cursor:default}
+.card.graph.algebra .card-body{flex-direction:row}
+.card.graph.algebra .card-body>svg{flex:1 1 0;min-width:0;height:100%}
+.graph-algebra{flex:0 0 38.3%;display:flex;flex-direction:column;min-width:0;border-right:1px solid #dbe6ea;background:#fbfdfc;font:500 2.1cqw/1.25 system-ui,sans-serif;color:#1d3340}
+.graph-algebra-list{flex:1 1 auto;overflow:auto;min-height:0}
+.graph-algebra-row{display:grid;grid-template-columns:3.2cqw 1fr;align-items:center;gap:1.2cqw;padding:1cqw 1.4cqw;border-bottom:1px solid #e6eef1}
+.graph-algebra-row.graph-slider{grid-template-columns:4cqw 1fr 6cqw 4cqw;font:600 2.1cqw/1 system-ui,sans-serif}
+.graph-algebra .graph-slider-name{font-size:2.8cqw!important}
+.graph-algebra-dot{all:unset;cursor:pointer;width:2.4cqw;height:2.4cqw;border-radius:50%;background:var(--dot);border:.3cqw solid var(--dot)}
+.graph-algebra-dot[data-hidden]{background:transparent}
+.graph-algebra-text{all:unset;cursor:pointer;overflow-wrap:anywhere;font-family:'Times New Roman',serif;font-size:2.4cqw}
+.graph-algebra-text:hover{background:#e2f0f4}
+.graph-algebra-input{flex:none;margin:1cqw;padding:1cqw 1.4cqw;font:2.3cqw system-ui,sans-serif;border:1px solid #9fc0c9;border-radius:1cqw;min-width:0}
+.graph-algebra-message{flex:none;min-height:0;padding:0 1.4cqw 1cqw;color:#b4233d;font-size:1.8cqw}
+.graph-algebra-message:empty{display:none}
+.graph-tools-separator{width:1px;align-self:stretch;margin:3px 4px;background:#bacfc8}
+#graphTools [data-geo-tool][aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
+#graphElementTools{position:fixed;z-index:60;display:flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:min(560px,94vw);padding:5px 8px;background:#f6faf8;border:1px solid #bacfc8;border-radius:11px;box-shadow:0 8px 22px #1b2d3330}
+#graphElementTools[hidden]{display:none}
+#graphElementTools .icon-button{width:32px;height:32px;min-height:32px;padding:2px;font-weight:700}
+#graphElementTools strong{font-family:'Times New Roman',serif;font-style:italic;font-size:1.15em;padding-inline:4px}
+#graphElementTools .curve-swatch{display:block;width:18px;height:18px;border-radius:50%;background:var(--swatch)}
+#graphElementTools [aria-pressed]{outline:2px solid #1682a2}
 #graphSliderTools{position:fixed;z-index:60;display:flex;align-items:center;gap:8px;padding:6px 9px;background:#f6faf8;border:1px solid #bacfc8;border-radius:11px;box-shadow:0 8px 22px #1b2d3330;font-size:.85em}
 #graphSliderTools[hidden]{display:none}
 #graphSliderTools input{width:64px;padding:3px 5px}
@@ -896,6 +920,7 @@ button:is([data-tool="select"],#insertShapes,#insertButton,#lineStyle){position:
 <div><kbd>+</kbd> Augmenta la velocitat</div>
 <div><kbd>−</kbd> Redueix la velocitat</div>
 </aside><button type="button" id="replaySkipQuiet" hidden></button><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replayQuietAuto" aria-pressed="true">⏩</button><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><select id="replayMarkers" aria-label="Ves a un marcador" hidden></select><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+<div id="graphElementTools" role="group" aria-label="Opcions de l’element" hidden></div>
 <div id="graphSliderTools" role="group" aria-label="Opcions del lliscador" hidden></div>
 <dialog id="backgroundDialog" aria-labelledby="backgroundTitle">
   <h2 id="backgroundTitle">Fons de la pissarra</h2>
@@ -1715,6 +1740,7 @@ function graphTicks(min,max) {
 const GRAPH_SLIDER_ROW=.085; // alçada d'una fila de lliscador, en proporció a l'amplada de la gràfica
 function graphParamText(value){return String(Math.round(value*1e6)/1e6);}
 function graphCardContent(item,interactive){
+  if(item.algebra)return [graphAlgebraPanel(item,interactive),graphSVG(item)];
   const parts=[graphSVG(item)];
   if(item.params?.length){
     const panel=document.createElement('div');panel.className='graph-sliders';
@@ -1737,6 +1763,338 @@ function graphCardContent(item,interactive){
     parts.push(panel);
   }
   return parts;
+}
+// ---- Geometria i àlgebra de la gràfica (a l'estil del GeoGebra) ----
+// item.geo: llista d'objectes amb nom. Tipus:
+//  point {x,y} lliure · point {xExpr,yExpr} depenent · segment/line/ray {refs:[A,B]} · circle {refs:[C,P]} o {refs:[C],r}
+//  polygon {refs:[…]} · midpoint {refs:[A,B]} · perpendicular/parallel {refs:[P,l]} · intersect {refs:[o1,o2]}
+//  tangent {refs:[f],at} · derivative {refs:[f]} · roots {refs:[f]} · extrema {refs:[f]} · area {refs:[f],from,to}
+const geoCommandNames={
+  segment:'segment',line:'line',recta:'line',ray:'ray',semirecta:'ray',circle:'circle','circumferència':'circle',circumferencia:'circle',cercle:'circle',
+  polygon:'polygon','polígon':'polygon',poligon:'polygon',midpoint:'midpoint','puntmitjà':'midpoint',puntmitja:'midpoint',
+  perpendicular:'perpendicular',perpendicularline:'perpendicular',parallel:'parallel',parallelline:'parallel','paral·lela':'parallel',parallela:'parallel',
+  intersect:'intersect',interseca:'intersect','intersecció':'intersect',interseccio:'intersect',tangent:'tangent',
+  derivative:'derivative',derivada:'derivative',root:'roots',roots:'roots',arrel:'roots',arrels:'roots',
+  extremum:'extrema',extrem:'extrema',extrems:'extrema',integral:'area','àrea':'area',area:'area'
+};
+const geoTypeLabels={segment:'Segment',line:'Recta',ray:'Semirecta',circle:'Circumferència',polygon:'Polígon',midpoint:'PuntMitjà',
+  perpendicular:'Perpendicular',parallel:'Paral·lela',intersect:'Interseca',tangent:'Tangent',derivative:'Derivada',roots:'Arrels',extrema:'Extrems',area:'Integral'};
+const curveNames='fghpqrstuvw';
+function graphCurveName(item,index){
+  const curve=item.functions[index];
+  if(typeof curve==='object'&&curve?.name)return curve.name;
+  const taken=new Set([...(item.geo??[]).map(object=>object.name),...(item.params??[]).map(param=>param.name),
+    ...item.functions.map(entry=>typeof entry==='object'?entry?.name:null).filter(Boolean)]);
+  let count=0;
+  for(const letter of curveNames){
+    if(taken.has(letter))continue;
+    // els noms implícits es reparteixen per ordre entre les funcions sense nom
+    const unnamed=item.functions.slice(0,index).filter(entry=>!(typeof entry==='object'&&entry?.name)).length;
+    if(count===unnamed)return letter;
+    count++;
+  }
+  return 'f'+(index+1);
+}
+function geoNumber(source,fallback=0){
+  if(typeof source==='number')return source;
+  try{const value=compileFunction(String(source))(0,0);return Number.isFinite(value)?value:fallback;}catch{return fallback;}
+}
+// Calcula tots els objectes: retorna Map nom → valor geomètric
+function evaluateGraphGeometry(item){
+  const values=new Map(),objects=new Map((item.geo??[]).map(object=>[object.name,object])),visiting=new Set();
+  const curves=new Map(item.functions.map((curve,index)=>{
+    const details=curveDetails(curve,index);
+    let calculate=null;
+    try{
+      const compiled=details.interpolation?{calculate:interpolationPolynomial(details.interpolation),implicit:false}:compileGraphExpression(details.expression);
+      if(!compiled.implicit){
+        const intervals=parseGraphDomain(details.domain);
+        calculate=x=>intervals.some(({lo,hi,loClosed,hiClosed})=>(x>lo||x===lo&&loClosed)&&(x<hi||x===hi&&hiClosed))?compiled.calculate(x):NaN;
+      }
+    }catch{}
+    return [graphCurveName(item,index),{type:'function',calculate,color:details.color,index}];
+  }));
+  function get(name){
+    if(values.has(name))return values.get(name);
+    if(curves.has(name))return curves.get(name);
+    const object=objects.get(name);
+    if(!object||visiting.has(name))return null;
+    visiting.add(name);
+    let value=null;
+    try{value=computeGeoObject(object,get,item);}catch{value=null;}
+    visiting.delete(name);values.set(name,value);
+    return value;
+  }
+  for(const name of objects.keys())get(name);
+  return {values,curves,get};
+}
+function geoLineOf(value){
+  if(!value)return null;
+  if(['line','segment','ray'].includes(value.type))return value;
+  return null;
+}
+function computeGeoObject(object,get,item){
+  const refs=(object.refs??[]).map(get);
+  const point=(value)=>value?.type==='point'?value:null;
+  switch(object.type){
+    case 'point':
+      if(object.xExpr!==undefined)return {type:'point',x:geoNumber(object.xExpr,NaN),y:geoNumber(object.yExpr,NaN),free:false};
+      return {type:'point',x:object.x,y:object.y,free:true};
+    case 'segment':case 'line':case 'ray':{
+      const [a,b]=refs.map(point);
+      if(!a||!b)return null;
+      return {type:object.type,a,b};
+    }
+    case 'circle':{
+      const c=point(refs[0]);
+      if(!c)return null;
+      const r=refs[1]?(point(refs[1])?Math.hypot(refs[1].x-c.x,refs[1].y-c.y):null):geoNumber(object.r,NaN);
+      return Number.isFinite(r)&&r>=0?{type:'circle',c,r}:null;
+    }
+    case 'polygon':{
+      const points=refs.map(point);
+      return points.length>=3&&points.every(Boolean)?{type:'polygon',points}:null;
+    }
+    case 'midpoint':{
+      const [a,b]=refs.map(point);
+      return a&&b?{type:'point',x:(a.x+b.x)/2,y:(a.y+b.y)/2,free:false}:null;
+    }
+    case 'perpendicular':case 'parallel':{
+      const p=point(refs[0]),l=geoLineOf(refs[1]);
+      if(!p||!l)return null;
+      let dx=l.b.x-l.a.x,dy=l.b.y-l.a.y;
+      if(object.type==='perpendicular')[dx,dy]=[-dy,dx];
+      return {type:'line',a:p,b:{type:'point',x:p.x+dx,y:p.y+dy}};
+    }
+    case 'intersect':return {type:'points',points:geoIntersections(refs[0],refs[1])};
+    case 'tangent':{
+      const f=refs[0];
+      if(f?.type!=='function'||!f.calculate)return null;
+      const at=geoNumber(object.at,NaN),y0=f.calculate(at),h=1e-4;
+      const slope=(f.calculate(at+h)-f.calculate(at-h))/(2*h);
+      if(!Number.isFinite(y0)||!Number.isFinite(slope))return null;
+      return {type:'line',a:{type:'point',x:at,y:y0},b:{type:'point',x:at+1,y:y0+slope},touch:{x:at,y:y0}};
+    }
+    case 'derivative':{
+      const f=refs[0];
+      if(f?.type!=='function'||!f.calculate)return null;
+      const h=1e-4;
+      return {type:'function',calculate:x=>(f.calculate(x+h)-f.calculate(x-h))/(2*h)};
+    }
+    case 'roots':case 'extrema':{
+      const f=refs[0];
+      if(f?.type!=='function'||!f.calculate)return null;
+      const {xMin,xMax}=graphBounds(item);
+      return {type:'points',points:object.type==='roots'?geoRoots(f.calculate,xMin,xMax):geoExtrema(f.calculate,xMin,xMax)};
+    }
+    case 'area':{
+      const f=refs[0];
+      if(f?.type!=='function'||!f.calculate)return null;
+      const from=geoNumber(object.from,NaN),to=geoNumber(object.to,NaN);
+      if(!Number.isFinite(from)||!Number.isFinite(to))return null;
+      return {type:'area',calculate:f.calculate,from:Math.min(from,to),to:Math.max(from,to)};
+    }
+  }
+  return null;
+}
+function geoRoots(calculate,xMin,xMax){
+  const roots=[],steps=800,dx=(xMax-xMin)/steps;
+  let previousX=xMin,previous=calculate(xMin);
+  for(let i=1;i<=steps;i++){
+    const x=xMin+i*dx,value=calculate(x);
+    if(Number.isFinite(previous)&&Number.isFinite(value)){
+      if(value===0)roots.push(x);
+      else if(previous*value<0&&Math.abs(previous-value)<(Math.abs(previous)+Math.abs(value))*50+1){
+        let lo=previousX,hi=x,flo=previous;
+        for(let k=0;k<50;k++){const mid=(lo+hi)/2,fm=calculate(mid);if(flo*fm<=0)hi=mid;else{lo=mid;flo=fm;}}
+        const root=(lo+hi)/2;
+        if(Math.abs(calculate(root))<1e-6*(1+Math.abs(previous)+Math.abs(value)))roots.push(root);
+      }
+    }
+    previousX=x;previous=value;
+  }
+  return roots.map(x=>({type:'point',x,y:0}));
+}
+function geoExtrema(calculate,xMin,xMax){
+  const h=1e-5,derivative=x=>(calculate(x+h)-calculate(x-h))/(2*h);
+  return geoRoots(derivative,xMin,xMax).map(point=>({type:'point',x:point.x,y:calculate(point.x)}))
+    .filter(point=>Number.isFinite(point.y)&&Math.abs(derivative(point.x-1e-3)-derivative(point.x+1e-3))>1e-9);
+}
+function geoIntersections(a,b){
+  if(!a||!b)return [];
+  if(a.type==='function'&&b.type==='function'&&a.calculate&&b.calculate){
+    return []; // es calcula al dibuix, amb els límits visibles (vegeu geoFunctionIntersections)
+  }
+  const lineA=geoLineOf(a),lineB=geoLineOf(b);
+  const within=(line,t)=>line.type==='segment'?t>=-1e-9&&t<=1+1e-9:line.type==='ray'?t>=-1e-9:true;
+  if(lineA&&lineB){
+    const dx1=lineA.b.x-lineA.a.x,dy1=lineA.b.y-lineA.a.y,dx2=lineB.b.x-lineB.a.x,dy2=lineB.b.y-lineB.a.y;
+    const den=dx1*dy2-dy1*dx2;
+    if(Math.abs(den)<1e-12)return [];
+    const t=((lineB.a.x-lineA.a.x)*dy2-(lineB.a.y-lineA.a.y)*dx2)/den,u=((lineB.a.x-lineA.a.x)*dy1-(lineB.a.y-lineA.a.y)*dx1)/den;
+    return within(lineA,t)&&within(lineB,u)?[{type:'point',x:lineA.a.x+t*dx1,y:lineA.a.y+t*dy1}]:[];
+  }
+  const circleLine=(circle,line)=>{
+    const dx=line.b.x-line.a.x,dy=line.b.y-line.a.y,fx=line.a.x-circle.c.x,fy=line.a.y-circle.c.y;
+    const A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-circle.r*circle.r,disc=B*B-4*A*C;
+    if(disc<0||!A)return [];
+    const ts=disc===0?[-B/(2*A)]:[(-B-Math.sqrt(disc))/(2*A),(-B+Math.sqrt(disc))/(2*A)];
+    return ts.filter(t=>within(line,t)).map(t=>({type:'point',x:line.a.x+t*dx,y:line.a.y+t*dy}));
+  };
+  if(a.type==='circle'&&lineB)return circleLine(a,lineB);
+  if(b.type==='circle'&&lineA)return circleLine(b,lineA);
+  if(a.type==='circle'&&b.type==='circle'){
+    const dx=b.c.x-a.c.x,dy=b.c.y-a.c.y,d=Math.hypot(dx,dy);
+    if(!d||d>a.r+b.r||d<Math.abs(a.r-b.r))return [];
+    const l=(a.r*a.r-b.r*b.r+d*d)/(2*d),h=Math.sqrt(Math.max(0,a.r*a.r-l*l)),mx=a.c.x+l*dx/d,my=a.c.y+l*dy/d;
+    return [{type:'point',x:mx+h*dy/d,y:my-h*dx/d},{type:'point',x:mx-h*dy/d,y:my+h*dx/d}];
+  }
+  const fn=a.type==='function'?a:b.type==='function'?b:null,other=fn===a?b:a,line=geoLineOf(other);
+  if(fn?.calculate&&line){
+    const dx=line.b.x-line.a.x,dy=line.b.y-line.a.y;
+    if(Math.abs(dx)<1e-12){const x=line.a.x,y=fn.calculate(x);return Number.isFinite(y)?[{type:'point',x,y,deferred:false}]:[];}
+    const slope=dy/dx,lineY=x=>line.a.y+slope*(x-line.a.x);
+    return [{type:'deferred',calculate:x=>fn.calculate(x)-lineY(x),y:fn.calculate,line}];
+  }
+  return [];
+}
+function geoFunctionIntersections(item,refs,values,xMin,xMax){
+  const [a,b]=refs;
+  if(a?.type==='function'&&b?.type==='function'&&a.calculate&&b.calculate)
+    return geoRoots(x=>a.calculate(x)-b.calculate(x),xMin,xMax).map(point=>({type:'point',x:point.x,y:a.calculate(point.x)}));
+  return values.flatMap(point=>point.type==='deferred'
+    ?geoRoots(point.calculate,xMin,xMax).map(root=>({type:'point',x:root.x,y:point.y(root.x)}))
+      .filter(found=>point.line.type==='line'||geoOnLine(point.line,found))
+    :[point]);
+}
+function geoOnLine(line,point){
+  const dx=line.b.x-line.a.x,dy=line.b.y-line.a.y,len=dx*dx+dy*dy;
+  if(!len)return false;
+  const t=((point.x-line.a.x)*dx+(point.y-line.a.y)*dy)/len;
+  return line.type==='segment'?t>=-1e-9&&t<=1+1e-9:line.type==='ray'?t>=-1e-9:true;
+}
+const geoDefaultColors={point:'#1d4ed8',dependentPoint:'#374151',polygon:'#9a3412',area:'#0e7c66',other:'#1f2937'};
+// Dibuixa la geometria dins del requadre de la gràfica (sense etiquetes)
+function drawGraphGeometry(item,metrics,plot){
+  if(!item.geo?.length)return;
+  const {x,y,xMin,xMax,yMin,yMax,side,xSpan,ySpan,margin}=metrics;
+  const {values,get}=evaluateGraphGeometry(item);
+  const layers={fills:svg('g',{}),lines:svg('g',{}),points:svg('g',{})};
+  const dash=(element,object)=>{if(object.dash)element.setAttribute('stroke-dasharray',dashLengths(object.width??2.2,(object.dash??1)-1).join(' '));};
+  const clipLine=(a,b,kind)=>{
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    if(!len)return null;
+    const far=(xSpan+ySpan)*4/len;
+    const start=kind==='line'?{x:a.x-dx*far,y:a.y-dy*far}:a,end=kind==='segment'?b:{x:a.x+dx*far,y:a.y+dy*far};
+    return [start,end];
+  };
+  const hit=(element,object)=>{element.setAttribute('data-geo',object.name);return element;};
+  const pointMark=(point,object,free)=>{
+    if(!Number.isFinite(point.x)||!Number.isFinite(point.y)||point.x<xMin-1e-9||point.x>xMax+1e-9||point.y<yMin-1e-9||point.y>yMax+1e-9)return;
+    const color=object.color??(free?geoDefaultColors.point:geoDefaultColors.dependentPoint);
+    const size=object.size??(free?5.2:4.4);
+    layers.points.append(hit(svg('circle',{cx:x(point.x),cy:y(point.y),r:13,fill:'transparent',...(free?{'data-geo-drag':object.name}:{})}),object),
+      hit(svg('circle',{cx:x(point.x),cy:y(point.y),r:size,fill:color,stroke:'white','stroke-width':free?1.6:1.1,...(free?{'data-geo-drag':object.name}:{})}),object));
+  };
+  for(const object of item.geo){
+    if(object.hidden)continue;
+    let value=values.get(object.name);
+    if(!value)continue;
+    const color=object.color??geoDefaultColors[object.type==='polygon'?'polygon':object.type==='area'?'area':'other'];
+    const width=object.width??2.2;
+    const stroke=d=>{
+      const g=svg('g',{});
+      const visible=svg('path',{d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'});
+      dash(visible,object);
+      g.append(visible,hit(svg('path',{d,fill:'none',stroke:'transparent','stroke-width':Math.max(12,width+8),'pointer-events':'stroke'}),object));
+      layers.lines.append(g);
+    };
+    if(value.type==='point')pointMark(value,object,value.free);
+    else if(value.type==='points'){
+      const points=object.type==='intersect'?geoFunctionIntersections(item,(object.refs??[]).map(get),value.points,xMin,xMax):value.points;
+      for(const point of points)pointMark(point,object,false);
+    }else if(['segment','line','ray'].includes(value.type)){
+      const ends=clipLine(value.a,value.b,value.type);
+      if(ends)stroke(`M${x(ends[0].x)} ${y(ends[0].y)}L${x(ends[1].x)} ${y(ends[1].y)}`);
+      if(value.touch)pointMark({x:value.touch.x,y:value.touch.y},{...object,color},false);
+    }else if(value.type==='circle'){
+      const cx=x(value.c.x),cy=y(value.c.y),rx=value.r*side/xSpan,ry=value.r*side/ySpan;
+      stroke(`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0`);
+    }else if(value.type==='polygon'){
+      const d='M'+value.points.map(point=>x(point.x)+' '+y(point.y)).join('L')+'Z';
+      layers.fills.append(hit(svg('path',{d,fill:color,'fill-opacity':.18,stroke:'none'}),object));
+      stroke(d);
+    }else if(value.type==='function'&&value.calculate){
+      stroke(functionPath(value.calculate,metrics,{lo:-Infinity,hi:Infinity}));
+    }else if(value.type==='area'){
+      const from=Math.max(xMin,value.from),to=Math.min(xMax,value.to);
+      if(from<to){
+        const count=Math.max(2,Math.ceil(300*(to-from)/xSpan));
+        let d=`M${x(from)} ${y(0)}`;
+        for(let i=0;i<=count;i++){
+          const t=from+(to-from)*i/count,v=value.calculate(t);
+          d+=`L${x(t)} ${y(Number.isFinite(v)?Math.max(yMin-ySpan,Math.min(yMax+ySpan,v)):0)}`;
+        }
+        d+=`L${x(to)} ${y(0)}Z`;
+        layers.fills.append(hit(svg('path',{d,fill:color,'fill-opacity':.28,stroke:'none'}),object));
+      }
+    }
+  }
+  plot.append(layers.fills,layers.lines,layers.points);
+}
+// Text d'un objecte per a la vista algebraica
+function geoDefinitionText(object){
+  if(object.type==='point')return object.xExpr!==undefined?`${object.name} = (${object.xExpr}, ${object.yExpr})`:
+    `${object.name} = (${graphParamText(object.x)}, ${graphParamText(object.y)})`;
+  const args=[...(object.refs??[])];
+  if(object.type==='circle'&&object.r!==undefined)args.push(String(object.r));
+  if(object.type==='tangent')args.unshift(String(object.at));
+  if(object.type==='area')args.push(String(object.from),String(object.to));
+  return `${object.name} = ${geoTypeLabels[object.type]??object.type}(${args.join(', ')})`;
+}
+// Vista algebraica (llista d'objectes); a la pissarra també té la barra d'entrada
+function graphAlgebraPanel(item,interactive){
+  const panel=document.createElement('div');panel.className='graph-algebra';
+  const list=document.createElement('div');list.className='graph-algebra-list';
+  const row=(name,text,color,hidden,kind)=>{
+    const entry=document.createElement('div');entry.className='graph-algebra-row';entry.dataset.object=name;entry.dataset.kind=kind;
+    const dot=document.createElement('button');dot.type='button';dot.className='graph-algebra-dot';
+    dot.style.setProperty('--dot',color);dot.toggleAttribute('data-hidden',Boolean(hidden));dot.disabled=!interactive;
+    dot.title=hidden?'Mostra':'Amaga';
+    const label=document.createElement('button');label.type='button';label.className='graph-algebra-text';label.textContent=text;label.disabled=!interactive;
+    entry.append(dot,label);list.append(entry);
+    return entry;
+  };
+  for(const param of item.params??[]){
+    const entry=document.createElement('div');entry.className='graph-algebra-row graph-slider';entry.dataset.param=param.name;
+    const name=document.createElement('button');name.type='button';name.className='graph-slider-name';name.textContent=param.name;name.disabled=!interactive;
+    name.title='Opcions del lliscador '+param.name;
+    const range=document.createElement('input');range.type='range';
+    Object.assign(range,{min:String(param.min??-5),max:String(param.max??5),step:String(param.step??.1),value:String(param.value??0),disabled:!interactive});
+    const value=document.createElement('output');value.textContent=graphParamText(Number(param.value)||0);
+    entry.append(name,range,value);
+    if(interactive){const play=document.createElement('button');play.type='button';play.className='graph-slider-play';play.title='Anima '+param.name;play.textContent='▶';entry.append(play);}
+    list.append(entry);
+  }
+  for(const [index,curve] of item.functions.entries()){
+    const details=curveDetails(curve,index),name=graphCurveName(item,index);
+    const expression=details.interpolation?interpolationLabel(details.interpolation).replace(/^y\s*[=≈]\s*/,''):details.expression;
+    const text=expression.includes('=')?`${name}: ${expression}`:`${name}(x) = ${expression}`;
+    row(name,text+(details.domain?`, ${details.domain}`:''),details.color,details.hidden,'function');
+  }
+  for(const object of item.geo??[]){
+    const color=object.color??(object.type==='point'&&object.xExpr===undefined?geoDefaultColors.point:
+      object.type==='polygon'?geoDefaultColors.polygon:object.type==='area'?geoDefaultColors.area:geoDefaultColors.other);
+    row(object.name,geoDefinitionText(object),color,object.hidden,'geo');
+  }
+  panel.append(list);
+  if(interactive){
+    const input=document.createElement('input');input.className='graph-algebra-input';input.type='text';input.placeholder='Entrada…';
+    input.setAttribute('aria-label','Entrada: funció, punt, lliscador o ordre');input.autocomplete='off';input.spellcheck=false;
+    const message=document.createElement('div');message.className='graph-algebra-message';
+    panel.append(input,message);
+  }
+  return panel;
 }
 function graphSVG(item){return withGraphParams(item,()=>graphPicture(item));}
 function graphPicture(item) {
@@ -1780,7 +2138,8 @@ function graphPicture(item) {
   const plot=svg('svg',{x:margin,y:margin,width:side,height:side,viewBox:[margin,margin,side,side].join(' '),overflow:'hidden'});
   const curveLabels=[];
   for(const [index,curve] of item.functions.entries()){
-    const {expression,color,interpolation,domain,strokeWidth=2.3,strokeMode=0}=curveDetails(curve,index);
+    const {expression,color,interpolation,domain,strokeWidth=2.3,strokeMode=0,hidden}=curveDetails(curve,index);
+    if(hidden)continue;
     try{
       const {calculate,implicit}=interpolation
         ? {calculate:interpolationPolynomial(interpolation),implicit:false}
@@ -1831,6 +2190,7 @@ function graphPicture(item) {
     plot.append(svg('circle',{cx:x(point.x),cy:y(point.y),r:12,fill:'transparent','data-point':index}),
       svg('circle',{cx:x(point.x),cy:y(point.y),r:4.7,fill:point.color??'#2464d7',stroke:'white','data-point':index,'stroke-width':1}));
   }
+  drawGraphGeometry(item,metrics,plot);
   plot.append(graphAnalysisOverlay(item,metrics));
   picture.append(plot); // sense etiquetes a les corbes
   if(interpolationDraft?.item===item){
@@ -2114,7 +2474,7 @@ function renderCards() {
   world.replaceChildren();$('coverLayer').replaceChildren();nodes.clear();
   for (const item of current().items) {
     const card = document.createElement('div');
-    card.className = 'card ' + item.kind + (item.pinned?' pinned':'');
+    card.className = 'card ' + item.kind + (item.pinned?' pinned':'') + (item.algebra?' algebra':'');
     card.dataset.id = item.id;
     const body = document.createElement('div');
     body.className = 'card-body';
@@ -2165,6 +2525,7 @@ function renderCards() {
       toolbar.className = 'card-controls';
       if (item.kind === 'graph') {
         control(toolbar,'⚙','Opcions de la gràfica',() => openGraphEditor(item,'settings'));
+        control(toolbar,'α','Mostra o amaga la vista algebraica',()=>toggleGraphAlgebra(item));
         control(toolbar,item.pinned?'⤓':'📌',item.pinned?'Insereix la gràfica a la pissarra':'Fixa la gràfica a la pantalla (flotant)',()=>toggleGraphPin(item));
       }
       if(item.kind==='textBox')control(toolbar,'✎','Edita el text',()=>openTextBox(item));
@@ -2998,6 +3359,7 @@ for(const [name,title] of [['Interseccions','Mostra o amaga les interseccions'],
   });
 }
 const finishInterpolationButton=control($('graphTools'),'Fet','Acaba la interpolació',finishGraphInterpolation);
+
 finishInterpolationButton.id='finishGraphInterpolation';finishInterpolationButton.hidden=true;
 let editingGraph = null;
 let editingCurveIndex = -1;
@@ -4686,7 +5048,7 @@ window.addEventListener('keydown',event=>{
     if(document.querySelector('dialog[open]'))return;
     if(textDraft)finishTextDraft(false);
     if(pendingShape)armShape(null);
-    setHeaderMenu(null);$('graphSliderTools').hidden=true;
+    setHeaderMenu(null);$('graphSliderTools').hidden=true;$('graphElementTools').hidden=true;stopGeoTool();
     if(dropperActive)setDropper(false);
     if(!$('shapeDialog').hidden)setShapesPopover(false);
     if(insertionRailMode)renderInsertionRail(null);
@@ -4849,12 +5211,12 @@ function addGraphParam(item,name){
   item.params??=[];
   if(item.params.some(param=>param.name===name))return;
   item.params.push({name,value:1,min:-5,max:5,step:.1});
-  item.h+=item.w*GRAPH_SLIDER_ROW;
+  if(!item.algebra)item.h+=item.w*GRAPH_SLIDER_ROW;
 }
 function removeGraphParam(item,name){
   const index=(item.params??[]).findIndex(param=>param.name===name);
   if(index<0)return;
-  item.params.splice(index,1);item.h=Math.max(item.w*.5,item.h-item.w*GRAPH_SLIDER_ROW);
+  item.params.splice(index,1);if(!item.algebra)item.h=Math.max(item.w*.5,item.h-item.w*GRAPH_SLIDER_ROW);
 }
 function graphOfElement(element){
   const id=element.closest('.card')?.dataset.id;
@@ -4885,7 +5247,7 @@ function toggleGraphAnimation(item,param,button){
 }
 let graphSliderBefore=null;
 board.addEventListener('pointerdown',event=>{
-  const panel=event.target.closest?.('.graph-sliders');
+  const panel=event.target.closest?.('.graph-sliders,.graph-algebra');
   if(!panel)return;
   event.stopPropagation();
   if(event.target.matches('input[type=range]'))graphSliderBefore=snapshot();
@@ -4971,6 +5333,446 @@ function toggleGraphPin(item){
   else item.pinned={x:item.x*camera.zoom+camera.x,y:item.y*camera.zoom+camera.y,w:item.w*camera.zoom,h:item.h*camera.zoom};
   pinnedCameraKey='';renderCards();commit(before);requestPaint();
   $('status').textContent=item.pinned?'La gràfica queda fixa a la pantalla.':'La gràfica s’ha inserit a la pissarra.';
+}
+
+// ---- Gràfica a l'estil del GeoGebra: entrada algebraica, eines i barra d'eines de cada element ----
+function graphNameTaken(item,name){
+  return (item.params??[]).some(param=>param.name===name)||(item.geo??[]).some(object=>object.name===name)
+    ||item.functions.some((curve,index)=>graphCurveName(item,index)===name);
+}
+function nextGraphName(item,kind){
+  if(kind==='point'){
+    for(let round=0;round<50;round++)for(const letter of 'ABCDEFGHIJKLMNOPQRSTUVWZ'){
+      const name=letter+(round?round:'');
+      if(!graphNameTaken(item,name))return name;
+    }
+  }
+  // funcions: f, g, h…; rectes, segments i circumferències: i, j, l, m… (així no es trepitgen)
+  const letters=kind==='function'?'fghpqrstuvw':'ijlmnoqrstuvw';
+  for(let round=0;round<50;round++)for(const letter of letters){
+    const name=letter+(round?round:'');
+    if(!graphNameTaken(item,name))return name;
+  }
+  return 'o'+Date.now();
+}
+function splitArguments(source){
+  const parts=[];let depth=0,start=0;
+  for(let i=0;i<source.length;i++){
+    const char=source[i];
+    if(char==='(')depth++;else if(char===')')depth--;
+    else if((char===','||char===';')&&!depth){parts.push(source.slice(start,i).trim());start=i+1;}
+  }
+  parts.push(source.slice(start).trim());
+  return parts.filter(part=>part!=='');
+}
+function setGraphAlgebraMessage(item,text){
+  const message=nodes.get(item.id)?.querySelector('.graph-algebra-message');
+  if(message)message.textContent=text;
+}
+function ensureGraphParams(item,expressions){
+  for(const name of new Set(expressions.flatMap(graphExpressionLetters)))
+    if(!graphNameTaken(item,name))addGraphParam(item,name);
+}
+// Interpreta una línia de l'entrada (com al GeoGebra) i l'afegeix a la gràfica
+function applyGraphInput(item,raw){
+  // «·» entre lletres és la ela geminada (Paral·lela); en altres llocs, multiplicació
+  const text=raw.trim().replace(/[−–]/g,'-').replace(/×/g,'*').replace(/(?<![A-Za-zÀ-ÿ])·|·(?![A-Za-zÀ-ÿ])/g,'*').replace(/÷/g,'/');
+  if(!text)return;
+  let name=null,rhs=text,functionName=null;
+  let match=text.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*x\s*\)\s*=\s*(.+)$/);
+  if(match){functionName=match[1];rhs=match[2];}
+  else if((match=text.match(/^([A-Za-z][A-Za-z0-9_']*)\s*(?::|=(?!=))\s*(.+)$/))&&!['x','y'].includes(match[1])){name=match[1];rhs=match[2].trim();}
+  const pointMatch=rhs.match(/^\(\s*(.+)\s*\)$/);
+  const tuple=pointMatch?splitArguments(pointMatch[1]):null;
+  const command=rhs.match(/^([A-Za-zÀ-ÿ·]+)\s*\((.*)\)$/);
+  const commandType=command&&geoCommandNames[command[1].toLowerCase()];
+  const replaceOrAdd=object=>{
+    item.geo??=[];
+    const index=item.geo.findIndex(entry=>entry.name===object.name);
+    if(index>=0)item.geo[index]={...item.geo[index],...object};else item.geo.push(object);
+  };
+  if(functionName||(!commandType&&!(tuple?.length===2)&&/[xy]/i.test(rhs.replace(/exp|max|min/gi,'')))){
+    const expression=functionName?rhs:(name&&rhs.includes('=')?rhs:rhs);
+    graphParamScope=graphParamValues({params:[...(item.params??[]),...[...new Set(graphExpressionLetters(expression))].map(letter=>({name:letter,value:1}))]});
+    try{compileGraphExpression(expression);}finally{graphParamScope=null;}
+    ensureGraphParams(item,[expression]);
+    const target=functionName??name;
+    const existing=target?item.functions.findIndex((curve,index)=>graphCurveName(item,index)===target):-1;
+    if(existing>=0)item.functions[existing]={...curveDetails(item.functions[existing],existing),expression,name:target};
+    else item.functions.push({expression,domain:'',color:nextGraphCurveColor(item),name:target&&!graphNameTaken(item,target)?target:nextGraphName(item,'function')});
+    return;
+  }
+  if(tuple?.length===2){
+    const [xs,ys]=tuple,numeric=value=>/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(value);
+    const pointName=name??nextGraphName(item,'point');
+    ensureGraphParams(item,[xs,ys].filter(value=>!numeric(value)));
+    const point=numeric(xs)&&numeric(ys)?{name:pointName,type:'point',x:Number(xs.replace(',','.')),y:Number(ys.replace(',','.'))}
+      :{name:pointName,type:'point',xExpr:xs,yExpr:ys};
+    if(point.xExpr!==undefined){delete point.x;delete point.y;}
+    replaceOrAdd(point);
+    if(point.xExpr===undefined){const entry=item.geo.find(o=>o.name===pointName);delete entry.xExpr;delete entry.yExpr;}
+    return;
+  }
+  if(commandType){
+    const args=splitArguments(command[2]);
+    const known=value=>graphNameTaken(item,value)&&!(item.params??[]).some(param=>param.name===value);
+    const object={name:name??nextGraphName(item,commandType==='intersect'||commandType==='midpoint'||commandType==='roots'||commandType==='extrema'?'point':'other'),type:commandType};
+    if(commandType==='circle'){
+      if(args.length!==2||!known(args[0]))throw Error('Escriu Circumferència(Centre, Radi) o Circumferència(Centre, Punt).');
+      if(known(args[1]))object.refs=[args[0],args[1]];else{object.refs=[args[0]];object.r=args[1];ensureGraphParams(item,[args[1]]);}
+    }else if(commandType==='tangent'){
+      const fName=args.find(known),other=args.find(arg=>arg!==fName);
+      if(!fName||other===undefined)throw Error('Escriu Tangent(x, f), per exemple Tangent(1, f).');
+      object.refs=[fName];object.at=other;ensureGraphParams(item,[other]);
+    }else if(commandType==='area'){
+      if(args.length!==3||!known(args[0]))throw Error('Escriu Integral(f, a, b), per exemple Integral(f, 0, 2).');
+      object.refs=[args[0]];object.from=args[1];object.to=args[2];ensureGraphParams(item,[args[1],args[2]]);
+    }else{
+      const needed={segment:2,line:2,ray:2,midpoint:2,perpendicular:2,parallel:2,intersect:2,derivative:1,roots:1,extrema:1}[commandType];
+      if(commandType==='polygon'?args.length<3:args.length!==needed)throw Error(`Revisa el nombre d'arguments de ${command[1]}.`);
+      const missing=args.find(arg=>!known(arg));
+      if(missing)throw Error(`No hi ha cap objecte que es digui ${missing}.`);
+      object.refs=args;
+    }
+    replaceOrAdd(object);
+    return;
+  }
+  if(name&&/^[a-z]$/.test(name)&&!'xye'.includes(name)){
+    const value=geoNumber(rhs,NaN);
+    if(!Number.isFinite(value))throw Error('No entenc el valor del lliscador.');
+    const param=(item.params??[]).find(entry=>entry.name===name);
+    if(param)param.value=value;
+    else{
+      addGraphParam(item,name);
+      const created=item.params.at(-1);created.value=value;
+      if(Math.abs(value)>5){created.min=-Math.ceil(Math.abs(value)*2);created.max=-created.min;created.step=Math.abs(value)>=20?1:.1;}
+    }
+    return;
+  }
+  throw Error('No ho entenc. Prova: f(x) = x^2, A = (1, 2), k = 2 o Segment(A, B).');
+}
+// Mostra o amaga la vista algebraica (la gràfica conserva la mida)
+const GRAPH_ALGEBRA_RATIO=.62; // amplada de la vista algebraica respecte del requadre de la gràfica
+function toggleGraphAlgebra(item){
+  const before=snapshot(),rows=item.params?.length??0;
+  if(item.algebra){
+    item.w/= (1+GRAPH_ALGEBRA_RATIO);delete item.algebra;
+    item.h+=item.w*GRAPH_SLIDER_ROW*rows;
+  }else{
+    item.h-=item.w*GRAPH_SLIDER_ROW*rows;item.w*=(1+GRAPH_ALGEBRA_RATIO);item.algebra=true;
+  }
+  if(item.pinned){const camera=current().camera;item.pinned={x:item.x*camera.zoom+camera.x,y:item.y*camera.zoom+camera.y,w:item.w*camera.zoom,h:item.h*camera.zoom};}
+  renderCards();commit(before);requestPaint();
+  if(item.algebra)setTimeout(()=>nodes.get(item.id)?.querySelector('.graph-algebra-input')?.focus(),30);
+}
+board.addEventListener('keydown',event=>{
+  const input=event.target.closest?.('.graph-algebra-input');
+  if(!input)return;
+  event.stopPropagation();
+  if(event.key==='Escape'){input.blur();return;}
+  if(event.key!=='Enter')return;
+  event.preventDefault();
+  const item=graphOfElement(input);
+  if(!item)return;
+  const before=snapshot(),backup=structuredClone({functions:item.functions,params:item.params,geo:item.geo,h:item.h,w:item.w});
+  try{
+    applyGraphInput(item,input.value);
+    renderCards();commit(before);requestPaint();
+    const fresh=nodes.get(item.id)?.querySelector('.graph-algebra-input');
+    if(fresh){fresh.value='';fresh.focus();}
+  }catch(error){
+    Object.assign(item,backup);setGraphAlgebraMessage(item,error.message);
+  }
+},true);
+// ---- Barra d'eines d'un element (clicar una corba, un punt, un objecte o la seva fila) ----
+const graphElementColors=['#111827','#2563eb','#16885b','#d72e45','#f97316','#7c3aed','#0891b2','#c02673','#ca8a04','#64748b'];
+function graphElement(item,name){
+  const object=(item.geo??[]).find(entry=>entry.name===name);
+  if(object)return {kind:'geo',object};
+  const index=item.functions.findIndex((curve,i)=>graphCurveName(item,i)===name);
+  return index>=0?{kind:'function',index}:null;
+}
+function graphDependents(item,name){
+  const out=new Set([name]);let grew=true;
+  while(grew){
+    grew=false;
+    for(const object of item.geo??[])if(!out.has(object.name)&&(object.refs??[]).some(ref=>out.has(ref))){out.add(object.name);grew=true;}
+  }
+  return out;
+}
+function openGraphElementTools(item,name,clientX,clientY){
+  const element=graphElement(item,name);
+  if(!element)return;
+  const menu=$('graphElementTools');menu.replaceChildren();
+  const get=()=>element.kind==='geo'?element.object:curveDetails(item.functions[element.index],element.index);
+  const change=style=>{
+    const before=snapshot();
+    if(element.kind==='geo')Object.assign(element.object,style);
+    else item.functions[element.index]={...get(),...style};
+    renderCards();commit(before);requestPaint();
+  };
+  const button=(text,title,action,extra='')=>{
+    const b=document.createElement('button');b.type='button';b.className='icon-button '+extra;b.innerHTML=text;b.title=title;b.setAttribute('aria-label',title);
+    b.onclick=()=>action(b);menu.append(b);return b;
+  };
+  const title=document.createElement('strong');title.textContent=name;menu.append(title);
+  for(const color of graphElementColors){
+    const b=button(`<span class="curve-swatch" style="--swatch:${color}"></span>`,'Color',()=>{noteUsedColor(color);change({color});});
+    b.toggleAttribute('aria-pressed',(get().color??'').toLowerCase()===color);
+  }
+  const widthKey=element.kind==='geo'?'width':'strokeWidth';
+  const isPoint=element.kind==='geo'&&['point','midpoint','intersect','roots','extrema'].includes(element.object.type);
+  if(isPoint){
+    button('−','Punt més petit',()=>change({size:Math.max(2.5,(get().size??5)-1)}));
+    button('+','Punt més gran',()=>change({size:Math.min(12,(get().size??5)+1)}));
+  }else if(element.kind!=='geo'||element.object.type!=='area'){
+    button('−','Línia més prima',()=>change({[widthKey]:Math.max(.8,(get()[widthKey]??2.2)-.7)}));
+    button('+','Línia més gruixuda',()=>change({[widthKey]:Math.min(10,(get()[widthKey]??2.2)+.7)}));
+    button('┄','Tipus de línia (continu o discontinu)',()=>{
+      if(element.kind==='geo')change({dash:((get().dash??0)+1)%4});else change({strokeMode:((get().strokeMode??0)+1)%4});
+    });
+  }
+  button(get().hidden?'👁':'◌',get().hidden?'Mostra':'Amaga',()=>change({hidden:!get().hidden}));
+  if(element.kind==='function'){
+    button('✎','Edita la funció',()=>{menu.hidden=true;setSelected(item.id);openGraphEditor(item,'editCurve',element.index);});
+    const add=(type,extra={})=>{
+      const before=snapshot();item.geo??=[];
+      item.geo.push({name:nextGraphName(item,['roots','extrema'].includes(type)?'point':'other'),type,refs:[name],...extra});
+      menu.hidden=true;renderCards();commit(before);requestPaint();
+    };
+    button('f′','Derivada',()=>add('derivative'));
+    button('⟋','Recta tangent (clica el punt de la corba)',()=>{menu.hidden=true;startGeoTool(item,'tangent',[name]);});
+    button('0','Arrels',()=>add('roots'));
+    button('⌃','Màxims i mínims',()=>add('extrema'));
+    button('∫','Àrea sota la corba (clica on comença i on acaba)',()=>{menu.hidden=true;startGeoTool(item,'area',[name]);});
+  }
+  button('⌫','Esborra',()=>{
+    const before=snapshot(),remove=graphDependents(item,name);
+    if(element.kind==='function'){
+      for(const object of item.geo??[])if((object.refs??[]).includes(name))for(const dependent of graphDependents(item,object.name))remove.add(dependent);
+      item.functions.splice(element.index,1);
+    }
+    item.geo=(item.geo??[]).filter(object=>!remove.has(object.name));
+    menu.hidden=true;renderCards();commit(before);requestPaint();
+  });
+  menu.hidden=false;
+  menu.style.left=Math.max(6,Math.min(clientX-menu.offsetWidth/2,innerWidth-menu.offsetWidth-6))+'px';
+  menu.style.top=Math.max(6,clientY-menu.offsetHeight-14)+'px';
+}
+document.addEventListener('pointerdown',event=>{
+  if(!$('graphElementTools').hidden&&!event.target.closest('#graphElementTools'))$('graphElementTools').hidden=true;
+},true);
+
+// ---- Eines de construcció (com les del GeoGebra) ----
+let geoTool=null;
+const geoToolInfo={
+  point:{label:'Punt',hint:'Clica a la gràfica per posar un punt.'},
+  segment:{label:'Segment',hint:'Clica dos punts.'},line:{label:'Recta',hint:'Clica dos punts.'},ray:{label:'Semirecta',hint:'Clica l’origen i un altre punt.'},
+  circle:{label:'Circumferència',hint:'Clica el centre i un punt de la circumferència.'},polygon:{label:'Polígon',hint:'Clica els vèrtexs i torna a clicar el primer per tancar.'},
+  midpoint:{label:'Punt mitjà',hint:'Clica dos punts.'},perpendicular:{label:'Perpendicular',hint:'Clica un punt i una recta o segment.'},
+  parallel:{label:'Paral·lela',hint:'Clica un punt i una recta o segment.'},intersect:{label:'Intersecció',hint:'Clica dos objectes (rectes, circumferències o funcions).'},
+  tangent:{label:'Tangent',hint:'Clica una funció al punt on vols la tangent.'},roots:{label:'Arrels',hint:'Clica una funció.'},
+  extrema:{label:'Extrems',hint:'Clica una funció.'},area:{label:'Àrea',hint:'Clica una funció, després on comença i on acaba l’àrea.'}
+};
+function startGeoTool(item,type,picks=[]){
+  geoTool={item,type,picks:[...picks],at:[]};
+  for(const b of document.querySelectorAll('[data-geo-tool]'))b.setAttribute('aria-pressed',String(b.dataset.geoTool===type));
+  $('status').textContent=type==='tangent'&&picks.length?'Clica el punt de la corba on vols la tangent.':type==='area'&&picks.length?'Clica on comença i on acaba l’àrea.':geoToolInfo[type].hint;
+}
+function stopGeoTool(){
+  if(geoTool&&Object.values(geoToolInfo).some(info=>info.hint===$('status').textContent)||/^Clica /.test($('status').textContent))$('status').textContent='';
+  geoTool=null;
+  for(const b of document.querySelectorAll('[data-geo-tool]'))b.setAttribute('aria-pressed','false');
+}
+function graphMathPoint(item,clientX,clientY){
+  const plot=graphPlotRect(item);
+  if(!plot)return null;
+  const {xMin,xMax,yMin,yMax}=graphBounds(item);
+  const u=(clientX-plot.left)/plot.width,v=(clientY-plot.top)/plot.height;
+  if(u<0||u>1||v<0||v>1)return null;
+  return {x:xMin+u*(xMax-xMin),y:yMax-v*(yMax-yMin),plot,scaleX:plot.width/(xMax-xMin),scaleY:plot.height/(yMax-yMin)};
+}
+function snapGraphCoordinate(value,scale){
+  // s'enganxa als enters o a les mitges unitats si s'hi és a prop (8 px)
+  for(const step of [1,.5]){const snapped=Math.round(value/step)*step;if(Math.abs(snapped-value)*scale<8)return Math.round(snapped*1e9)/1e9;}
+  return Math.round(value*100)/100;
+}
+// Busca l'objecte més proper al clic: punts primer, després línies, circumferències i funcions
+function geoHit(item,at,accept){
+  return withGraphParams(item,()=>{
+    const {values,curves,get}=evaluateGraphGeometry(item),{xMin,xMax}=graphBounds(item);
+    const pixel=(dx,dy)=>Math.hypot(dx*at.scaleX,dy*at.scaleY);
+    let best=null,bestDistance=13;
+    const consider=(name,distance,kind)=>{if(distance<bestDistance&&(!accept||accept(kind))){best={name,kind};bestDistance=distance;}};
+    for(const object of item.geo??[]){
+      if(object.hidden)continue;
+      const value=values.get(object.name);
+      if(value?.type==='point')consider(object.name,pixel(value.x-at.x,value.y-at.y)-3,'point');
+    }
+    if(best)return best;
+    for(const object of item.geo??[]){
+      if(object.hidden)continue;
+      const value=values.get(object.name);
+      if(!value)continue;
+      if(['segment','line','ray'].includes(value.type)){
+        const dx=value.b.x-value.a.x,dy=value.b.y-value.a.y,len=dx*dx+dy*dy;
+        if(!len)continue;
+        let t=((at.x-value.a.x)*dx+(at.y-value.a.y)*dy)/len;
+        if(value.type==='segment')t=Math.max(0,Math.min(1,t));else if(value.type==='ray')t=Math.max(0,t);
+        consider(object.name,pixel(value.a.x+t*dx-at.x,value.a.y+t*dy-at.y),'line');
+      }else if(value.type==='circle'){
+        const angle=Math.atan2((at.y-value.c.y),(at.x-value.c.x));
+        consider(object.name,pixel(value.c.x+value.r*Math.cos(angle)-at.x,value.c.y+value.r*Math.sin(angle)-at.y),'circle');
+      }else if(value.type==='function'&&value.calculate){
+        const y=value.calculate(at.x);if(Number.isFinite(y))consider(object.name,Math.abs(y-at.y)*at.scaleY,'function');
+      }
+    }
+    for(const [name,curve] of curves){
+      if(!curve.calculate||curveDetails(item.functions[curve.index],curve.index).hidden)continue;
+      const y=curve.calculate(at.x);
+      if(Number.isFinite(y)&&at.x>=xMin&&at.x<=xMax)consider(name,Math.abs(y-at.y)*at.scaleY,'function');
+    }
+    return best;
+  });
+}
+function geoPointAt(item,at){
+  const hit=geoHit(item,at,kind=>kind==='point');
+  if(hit)return hit.name;
+  const name=nextGraphName(item,'point');
+  item.geo??=[];
+  item.geo.push({name,type:'point',x:snapGraphCoordinate(at.x,at.scaleX),y:snapGraphCoordinate(at.y,at.scaleY)});
+  return name;
+}
+function handleGeoToolClick(item,event){
+  const at=graphMathPoint(item,event.clientX,event.clientY);
+  if(!at)return;
+  const tool=geoTool,before=snapshot();
+  const finish=object=>{
+    item.geo??=[];item.geo.push({name:nextGraphName(item,['midpoint','intersect','roots','extrema'].includes(object.type)?'point':'other'),...object});
+    tool.picks=[];tool.at=[];
+  };
+  const type=tool.type;
+  if(type==='point')geoPointAt(item,at);
+  else if(['segment','line','ray','midpoint','circle'].includes(type)){
+    tool.picks.push(geoPointAt(item,at));
+    if(tool.picks.length===2){
+      if(tool.picks[0]===tool.picks[1])tool.picks.pop();
+      else finish({type,refs:[...tool.picks]});
+    }
+  }else if(type==='polygon'){
+    const hit=geoHit(item,at,kind=>kind==='point');
+    if(hit&&tool.picks.length>=3&&hit.name===tool.picks[0])finish({type,refs:[...tool.picks]});
+    else{const name=geoPointAt(item,at);if(tool.picks.at(-1)!==name)tool.picks.push(name);}
+  }else if(type==='perpendicular'||type==='parallel'){
+    const line=geoHit(item,at,kind=>kind==='line');
+    if(line&&!tool.line)tool.line=line.name;
+    else tool.point=geoPointAt(item,at);
+    if(tool.line&&tool.point){finish({type,refs:[tool.point,tool.line]});tool.line=tool.point=null;}
+  }else if(type==='intersect'){
+    const hit=geoHit(item,at,kind=>kind!=='point');
+    if(!hit){$('status').textContent='Clica sobre una recta, una circumferència o una funció.';return;}
+    if(!tool.picks.includes(hit.name))tool.picks.push(hit.name);
+    if(tool.picks.length===2)finish({type,refs:[...tool.picks]});
+  }else if(['tangent','roots','extrema','area'].includes(type)){
+    if(!tool.picks.length){
+      const hit=geoHit(item,at,kind=>kind==='function');
+      if(!hit){$('status').textContent='Clica sobre una funció.';return;}
+      tool.picks.push(hit.name);
+      if(type==='roots'||type==='extrema')finish({type,refs:[...tool.picks]});
+      else if(type==='tangent')finish({type,refs:[...tool.picks],at:snapGraphCoordinate(at.x,at.scaleX)});
+      else $('status').textContent='Clica on comença i on acaba l’àrea.';
+    }else if(type==='tangent')finish({type,refs:[...tool.picks],at:snapGraphCoordinate(at.x,at.scaleX)});
+    else{
+      tool.at.push(snapGraphCoordinate(at.x,at.scaleX));
+      if(tool.at.length===2)finish({type,refs:[...tool.picks],from:tool.at[0],to:tool.at[1]});
+    }
+  }
+  renderCards();commit(before);requestPaint();
+}
+// Clics dins la gràfica: eines, arrossegar punts lliures i barra d'eines dels elements
+let geoDrag=null;
+board.addEventListener('pointerdown',event=>{
+  if(event.target.closest?.('.graph-algebra')){event.stopPropagation();return;}
+  const card=event.target.closest?.('.card.graph');
+  if(!card||!['select','pan'].includes(tool)||boardReplay)return;
+  const item=current().items.find(entry=>entry.id===card.dataset.id);
+  if(!item)return;
+  if(geoTool&&geoTool.item.id===item.id){
+    if(!event.target.closest('.card-body > svg'))return;
+    event.stopPropagation();event.preventDefault();
+    handleGeoToolClick(item,event);return;
+  }
+  const dragName=event.target.closest('[data-geo-drag]')?.dataset.geoDrag;
+  const name=dragName??event.target.closest('[data-geo]')?.dataset.geo;
+  const curve=event.target.closest('[data-curve]');
+  if(!name&&!curve)return;
+  event.stopPropagation();event.preventDefault();
+  if(dragName){
+    geoDrag={item,name:dragName,before:snapshot(),start:{x:event.clientX,y:event.clientY},moved:false,pointerId:event.pointerId};
+    return;
+  }
+  const curveName=curve?graphCurveName(item,Number(curve.dataset.curve)):null;
+  openGraphElementTools(item,name??curveName,event.clientX,event.clientY);
+},true);
+window.addEventListener('pointermove',event=>{
+  if(!geoDrag||event.pointerId!==geoDrag.pointerId)return;
+  if(!geoDrag.moved&&Math.hypot(event.clientX-geoDrag.start.x,event.clientY-geoDrag.start.y)<4)return;
+  geoDrag.moved=true;
+  const item=current().items.find(entry=>entry.id===geoDrag.item.id),point=item?.geo?.find(object=>object.name===geoDrag.name);
+  const plot=item&&graphPlotRect(item);
+  if(!point||!plot)return;
+  const {xMin,xMax,yMin,yMax}=graphBounds(item);
+  const scaleX=plot.width/(xMax-xMin),scaleY=plot.height/(yMax-yMin);
+  const x=xMin+(Math.min(Math.max(event.clientX,plot.left),plot.left+plot.width)-plot.left)/scaleX;
+  const y=yMax-(Math.min(Math.max(event.clientY,plot.top),plot.top+plot.height)-plot.top)/scaleY;
+  point.x=snapGraphCoordinate(x,scaleX);point.y=snapGraphCoordinate(y,scaleY);
+  refreshGraphPicture(item);
+  const row=nodes.get(item.id)?.querySelector(`.graph-algebra-row[data-object="${CSS.escape(point.name)}"] .graph-algebra-text`);
+  if(row)row.textContent=geoDefinitionText(point);
+});
+window.addEventListener('pointerup',event=>{
+  if(!geoDrag||event.pointerId!==geoDrag.pointerId)return;
+  const drag=geoDrag;geoDrag=null;
+  if(drag.moved){commit(drag.before);requestPaint();}
+  else openGraphElementTools(drag.item,drag.name,event.clientX,event.clientY);
+});
+board.addEventListener('click',event=>{
+  const row=event.target.closest?.('.graph-algebra-row:not(.graph-slider)');
+  if(!row)return;
+  const item=graphOfElement(row);
+  if(!item)return;
+  const name=row.dataset.object;
+  if(event.target.closest('.graph-algebra-dot')){
+    const element=graphElement(item,name);
+    if(!element)return;
+    const before=snapshot();
+    if(element.kind==='geo')element.object.hidden=!element.object.hidden;
+    else item.functions[element.index]={...curveDetails(item.functions[element.index],element.index),hidden:!curveDetails(item.functions[element.index],element.index).hidden};
+    renderCards();commit(before);requestPaint();return;
+  }
+  const box=row.getBoundingClientRect();
+  openGraphElementTools(item,name,box.left+box.width/2,box.top);
+});
+
+// Eines de construcció a la barra de la gràfica (com al GeoGebra) i vista algebraica
+{
+  const icons={algebra:'<text x="12" y="16.5" text-anchor="middle" font-size="14" font-style="italic" font-family="Times New Roman,serif" fill="currentColor" stroke="none">α</text>',point:'<circle cx="12" cy="12" r="3.2" fill="currentColor"/>',segment:'<path d="M5 18 19 6"/><circle cx="5" cy="18" r="2" fill="currentColor"/><circle cx="19" cy="6" r="2" fill="currentColor"/>',line:'<path d="M2 21 22 3"/><circle cx="8" cy="15.6" r="2" fill="currentColor"/><circle cx="16" cy="8.4" r="2" fill="currentColor"/>',ray:'<path d="M5 18 22 3"/><circle cx="5" cy="18" r="2" fill="currentColor"/>',circle:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',polygon:'<path d="M5 18 4 8l8-5 8 6-3 10z"/>',midpoint:'<path d="M4 18 20 6"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>',perpendicular:'<path d="M3 19h18M12 19V4"/><path d="M12 15h4v4" stroke-width="1.3"/>',parallel:'<path d="M3 15 15 3M9 21 21 9"/>',intersect:'<path d="M3 18 21 6M3 6l18 12"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>',tangent:'<path d="M3 18c5-1 8-6 9-12"/><path d="M5 4 19 10" /><circle cx="11.4" cy="7.3" r="1.8" fill="currentColor"/>',roots:'<path d="M2 12h20"/><path d="M4 4c3 14 8 14 16 0"/><circle cx="6.6" cy="12" r="1.8" fill="currentColor"/><circle cx="17.6" cy="12" r="1.8" fill="currentColor"/>',extrema:'<path d="M3 19c4-16 14-16 18 0"/><circle cx="12" cy="7" r="2" fill="currentColor"/>',area:'<path d="M3 18h18M5 18c3-12 9-12 14-4"/><path d="M8 18V11.5M11 18V9.6M14 18v-8M17 18v-5.8" stroke-width="1"/>'};
+  const add=(key,title,action)=>{
+    const b=document.createElement('button');b.type='button';b.className='icon-button';b.title=title;b.setAttribute('aria-label',title);
+    b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`;b.onclick=action;
+    if(key!=='algebra')b.dataset.geoTool=key;
+    $('graphTools').append(b);return b;
+  };
+  const separator=document.createElement('span');separator.className='graph-tools-separator';$('graphTools').append(separator);
+  add('algebra','Vista algebraica (entrada de funcions, punts, lliscadors i ordres)',()=>{const item=selectedGraph();if(item)toggleGraphAlgebra(item);});
+  for(const key of ['point','segment','line','ray','circle','polygon','midpoint','perpendicular','parallel','intersect','tangent','roots','extrema','area']){
+    add(key,geoToolInfo[key].label+': '+geoToolInfo[key].hint,()=>{
+      const item=selectedGraph();
+      if(!item)return;
+      if(geoTool?.type===key){stopGeoTool();$('status').textContent='';return;}
+      startGeoTool(item,key);
+    });
+  }
 }
 
 let spaceHand=null;
