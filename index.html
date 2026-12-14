@@ -511,6 +511,8 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #geoWindowGrip{position:fixed;z-index:6;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#7fa69a 50%,#7fa69a 58%,transparent 58%,transparent 70%,#7fa69a 70%,#7fa69a 78%,transparent 78%)}
 .card.graph.window{pointer-events:auto}
 .card.graph-anchored{z-index:7}
+body.graph-expanded #header{visibility:hidden}
+body.graph-expanded .card.graph.window{border-radius:0}
 .card.graph.window .card-body{position:relative}
 .card.graph.window .card-body>svg{cursor:default}
 .card.graph.window[data-geo-tool] .card-body>svg{cursor:none}
@@ -5488,7 +5490,7 @@ function openGraphSliderTools(item,param,anchor){
     wrap.append(input);menu.append(wrap);
   };
   const title=document.createElement('strong');title.textContent=param.name;menu.append(title);
-  field('Mín.','min');field('Màx.','max');field('Pas','step');
+  field('Des de','min');field('Fins a','max');field('Salt','step');
   const remove=document.createElement('button');remove.type='button';remove.className='icon-button';remove.textContent='⌫';
   remove.title='Esborra el lliscador '+param.name;
   remove.onclick=()=>{
@@ -5504,6 +5506,28 @@ function openGraphSliderTools(item,param,anchor){
 document.addEventListener('pointerdown',event=>{
   if(!$('graphSliderTools').hidden&&!event.target.closest('#graphSliderTools,.graph-slider-name'))$('graphSliderTools').hidden=true;
 },true);
+// Clic dret o mantenir premut sobre un lliscador: des d'on fins on va i de quant és el salt
+function openSliderMenuFrom(target){
+  const row=target.closest?.('.graph-slider');
+  if(!row)return false;
+  const item=graphOfElement(row),param=item?.params?.find(entry=>entry.name===row.dataset.param);
+  if(!param)return false;
+  openGraphSliderTools(item,param,row);
+  return true;
+}
+board.addEventListener('contextmenu',event=>{
+  if(openSliderMenuFrom(event.target)){event.preventDefault();event.stopImmediatePropagation();}
+},true);
+{
+  let hold=null;
+  board.addEventListener('pointerdown',event=>{
+    clearTimeout(hold);
+    if(event.pointerType==='mouse'||!event.target.closest?.('.graph-slider'))return;
+    const target=event.target;hold=setTimeout(()=>openSliderMenuFrom(target),550);
+  },true);
+  for(const type of ['pointerup','pointercancel'])board.addEventListener(type,()=>clearTimeout(hold),true);
+  board.addEventListener('pointermove',event=>{if(hold&&event.pointerType!=='mouse'&&Math.abs(event.movementX)+Math.abs(event.movementY)>3)clearTimeout(hold);},true);
+}
 
 // ---- Gràfica flotant: fixada a la pantalla o inserida a la pissarra ----
 let pinnedCameraKey='';
@@ -6152,13 +6176,16 @@ function syncGraphWindowButton(){positionGraphWindowChrome();}
 function positionGraphWindowChrome(){
   const chrome=$('geoWindowChrome'),footer=$('geoWindowFooter'),item=graphWindowItem();
   const show=Boolean(item&&!item.hidden&&!boardReplay);
+  document.body.classList.toggle('graph-expanded',Boolean(show&&item.expanded));
   $('geoToggle')?.setAttribute('aria-pressed',String(show));
   chrome.hidden=footer.hidden=$('geoWindowGrip').hidden=!show;
   if(!show)return;
   const rect=graphWindowRect(item);
   Object.assign(chrome.style,{left:rect.x+'px',top:(rect.y-GEO_HEADER)+'px',width:rect.w+'px'});
   const plotLeft=rect.x+(item.algebra?rect.w*(item.algebraFrac??.383):0);
-  Object.assign(footer.style,{left:plotLeft+'px',top:(rect.y+rect.h-GEO_FOOTER-6)+'px',width:(rect.x+rect.w-plotLeft)+'px'});
+  // ampliada, els botons de baix queden just per sobre de la barra d'eines de la pissarra
+  const dockTop=item.expanded?document.querySelector('.projection-dock')?.getBoundingClientRect().top??innerHeight:innerHeight;
+  Object.assign(footer.style,{left:plotLeft+'px',top:(Math.min(rect.y+rect.h,dockTop)-GEO_FOOTER-6)+'px',width:(rect.x+rect.w-plotLeft-(item.expanded?52:0))+'px'});
   Object.assign($('geoWindowGrip').style,{left:(rect.x+rect.w-18)+'px',top:(rect.y+rect.h-18)+'px'});
   $('geoWindowGrip').hidden=Boolean(item.expanded);
   const pressed=(action,value)=>chrome.querySelector(`[data-geo-action="${action}"]`)?.setAttribute('aria-pressed',String(Boolean(value)));
@@ -6245,8 +6272,8 @@ function toggleGraphWindowExpand(item){
     item.pinned={...item.expanded};delete item.expanded;
   }else{
     item.expanded={...item.pinned};
-    const top=Math.max(8,($('header')?.getBoundingClientRect().bottom??50)+6)+GEO_HEADER;
-    item.pinned={x:8,y:top,w:innerWidth-16,h:Math.max(200,innerHeight-top-78)};
+    // tota la pantalla: la barra de la finestra queda a dalt de tot i la resta és gràfica
+    item.pinned={x:0,y:GEO_HEADER,w:innerWidth,h:innerHeight-GEO_HEADER};
   }
   syncGraphWindowAspect(item);placeGraphWindow(item);refreshGraphPicture(item);renderCards();scheduleSave();requestPaint();
 }
@@ -6476,6 +6503,12 @@ board.addEventListener('wheel',event=>{
   drawGeoPreview(item,event);
 },{capture:true,passive:false});
 $('geoToggle').onclick=openGraphWindow;
+window.addEventListener('resize',()=>{
+  const item=graphWindowItem();
+  if(!item?.expanded||!item.pinned)return;
+  item.pinned={x:0,y:GEO_HEADER,w:innerWidth,h:innerHeight-GEO_HEADER};
+  syncGraphWindowAspect(item);placeGraphWindow(item);refreshGraphPicture(item);requestPaint();
+});
 
 // ---- Vista prèvia de les eines, cursor i guia ----
 let geoSelectionBox=null,geoSelected=new Set(),geoHover=null;
