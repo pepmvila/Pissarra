@@ -1442,6 +1442,7 @@ function snapStraight(active,anchor,point,zoom,initial=false){
 }
 const lineShapes=['line','arrow','arrowBack','arrowBoth','ray','infiniteLine'];
 function lineItem(item){return item?.kind==='shape'&&lineShapes.includes(item.shape);}
+function isInkStroke(stroke){return ['pen','highlighter'].includes(stroke.kind);}
 function itemLinePoints(item){
   const points=item.endpoints??[{x:0,y:item.h},{x:item.w,y:0}];
   return points.map(({x,y})=>({x:x+item.x,y:y+item.y}));
