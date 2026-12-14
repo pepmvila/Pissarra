@@ -1334,7 +1334,8 @@ function boundsForStroke(stroke){
   // Recta infinita: en la seva direcció no té límits
   if(stroke.axis&&stroke.points?.length){
     const [point]=stroke.points;
-    return stroke.axis==='v'?[point.x,-Infinity,point.x,Infinity]:[-Infinity,point.y,Infinity,point.y];
+    const [low,high]=axisSpan(stroke);
+    return stroke.axis==='v'?[point.x,low,point.x,high]:[low,point.y,high,point.y];
   }
   const cached=inkBounds.get(stroke);
   if(cached)return cached;
@@ -1356,9 +1357,16 @@ function paintInkStroke(context,stroke,text){
 }
 // Zona visible (en coordenades de la pissarra), amb marge: les rectes infinites s'hi dibuixen de vora a vora.
 let inkView={left:-1e5,top:-1e5,right:1e5,bottom:1e5};
+// Tram d'una recta vertical/horitzontal: [inici, final] en la seva direcció. null = fins a l'infinit.
+function axisSpan(stroke){
+  const [low,high]=stroke.span??[null,null];
+  return [low??-Infinity,high??Infinity];
+}
 function axisStrokeView(stroke){
-  const [point]=stroke.points,{left,top,right,bottom}=inkView;
-  return {...stroke,points:stroke.axis==='v'?[{x:point.x,y:top},{x:point.x,y:bottom}]:[{x:left,y:point.y},{x:right,y:point.y}]};
+  const [point]=stroke.points,{left,top,right,bottom}=inkView,[low,high]=axisSpan(stroke);
+  return {...stroke,points:stroke.axis==='v'
+    ?[{x:point.x,y:Math.max(low,top)},{x:point.x,y:Math.min(high,bottom)}]
+    :[{x:Math.max(low,left),y:point.y},{x:Math.min(high,right),y:point.y}]};
 }
 function repaintInk(camera,strokes,text,dpr,width,height,resized){
   const scale=camera.zoom*dpr;
@@ -2372,9 +2380,25 @@ function startAxisLine(point){
   placeAxisLine(active,point);
   return active;
 }
+// Les rectes divideixen la zona on són: una recta nova arriba, per cada costat, fins a la primera
+// recta perpendicular que la talla; si no n'hi ha cap, fins a l'infinit. Així es van fent requadres.
+function computeAxisSpan(axis,point,exclude){
+  let low=-Infinity,high=Infinity;
+  const along=axis==='v'?point.y:point.x,across=axis==='v'?point.x:point.y;
+  for(const other of current().strokes){
+    if(other===exclude||!other.axis||other.axis===axis||!other.points?.length)continue;
+    const [start,end]=axisSpan(other),position=axis==='v'?other.points[0].y:other.points[0].x;
+    if(across<start-1e-6||across>end+1e-6)continue;
+    if(position<along)low=Math.max(low,position);
+    else if(position>along)high=Math.min(high,position);
+  }
+  return [low,high];
+}
 function placeAxisLine(active,point){
-  const far=60000;
-  active.stroke.points=active.lock==='v'?[{x:point.x,y:point.y-far},{x:point.x,y:point.y+far}]:[{x:point.x-far,y:point.y},{x:point.x+far,y:point.y}];
+  const far=60000,stroke=active.stroke,[low,high]=computeAxisSpan(active.lock,point,stroke);
+  stroke.span=[Number.isFinite(low)?low:null,Number.isFinite(high)?high:null];
+  const from=Number.isFinite(low)?low:(active.lock==='v'?point.y:point.x)-far,to=Number.isFinite(high)?high:(active.lock==='v'?point.y:point.x)+far;
+  stroke.points=active.lock==='v'?[{x:point.x,y:from},{x:point.x,y:to}]:[{x:from,y:point.y},{x:to,y:point.y}];
   invalidateInk();requestPaint();
 }
 function finishAxisLine(active,cancel){
@@ -6415,9 +6439,9 @@ function selectionBounds(items){
     const radius=stroke.width*current().text/2;
     if(stroke.axis){
       // Recta infinita: el marc només n'abasta el tros visible
-      const [point]=stroke.points;
-      if(stroke.axis==='v')include(point.x-radius,view.top,point.x+radius,view.bottom);
-      else include(view.left,point.y-radius,view.right,point.y+radius);
+      const [point]=stroke.points,[low,high]=axisSpan(stroke);
+      if(stroke.axis==='v')include(point.x-radius,Math.max(low,view.top),point.x+radius,Math.min(high,view.bottom));
+      else include(Math.max(low,view.left),point.y-radius,Math.min(high,view.right),point.y+radius);
       continue;
     }
     for(const {x,y} of stroke.points)include(x-radius,y-radius,x+radius,y+radius);

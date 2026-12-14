@@ -1069,7 +1069,8 @@ function boundsForStroke(stroke){
   // Recta infinita: en la seva direcció no té límits
   if(stroke.axis&&stroke.points?.length){
     const [point]=stroke.points;
-    return stroke.axis==='v'?[point.x,-Infinity,point.x,Infinity]:[-Infinity,point.y,Infinity,point.y];
+    const [low,high]=axisSpan(stroke);
+    return stroke.axis==='v'?[point.x,low,point.x,high]:[low,point.y,high,point.y];
   }
   const cached=inkBounds.get(stroke);
   if(cached)return cached;
@@ -1091,9 +1092,16 @@ function paintInkStroke(context,stroke,text){
 }
 // Zona visible (en coordenades de la pissarra), amb marge: les rectes infinites s'hi dibuixen de vora a vora.
 let inkView={left:-1e5,top:-1e5,right:1e5,bottom:1e5};
+// Tram d'una recta vertical/horitzontal: [inici, final] en la seva direcció. null = fins a l'infinit.
+function axisSpan(stroke){
+  const [low,high]=stroke.span??[null,null];
+  return [low??-Infinity,high??Infinity];
+}
 function axisStrokeView(stroke){
-  const [point]=stroke.points,{left,top,right,bottom}=inkView;
-  return {...stroke,points:stroke.axis==='v'?[{x:point.x,y:top},{x:point.x,y:bottom}]:[{x:left,y:point.y},{x:right,y:point.y}]};
+  const [point]=stroke.points,{left,top,right,bottom}=inkView,[low,high]=axisSpan(stroke);
+  return {...stroke,points:stroke.axis==='v'
+    ?[{x:point.x,y:Math.max(low,top)},{x:point.x,y:Math.min(high,bottom)}]
+    :[{x:Math.max(low,left),y:point.y},{x:Math.min(high,right),y:point.y}]};
 }
 function repaintInk(camera,strokes,text,dpr,width,height,resized){
   const scale=camera.zoom*dpr;
