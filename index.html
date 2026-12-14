@@ -454,6 +454,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #shortcutsList dt{white-space:nowrap}
 #shortcutsList dd{margin:0;color:#24363d}
 #shortcutsList kbd{display:inline-block;min-width:1.2em;padding:0 5px;border:1px solid #9fb3b8;border-bottom-width:2px;border-radius:5px;background:#f6fafb;font:600 .92em system-ui,sans-serif;text-align:center}
+#selectionFrame[data-axis-only] [data-grip],#selectionFrame[data-axis-only] .rotate-grip,#selectionFrame[data-axis-only] [data-rotate]{display:none!important}
 #colorSuggestions,#usedColors{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 #usedColorsTitle[hidden],#usedColors[hidden]{display:none}
 #colorSuggestions .suggested-color,#usedColors .suggested-color{background:var(--swatch);padding:0;width:100%;aspect-ratio:1;min-height:0;border:1px solid #233a3c46;border-radius:6px}
@@ -3845,7 +3846,8 @@ function applyAreaSelection(active){
   setBoardSelection(strokes,objects);
 }
 function selectedLine(){
-  if(brushSelection.length===1&&!shapeSelection.length&&brushSelection[0].points.length===2){
+  // Les rectes vertical i horitzontal infinites no tenen menú de recta (girar, llargada, angle): només es mouen
+  if(brushSelection.length===1&&!shapeSelection.length&&brushSelection[0].points.length===2&&!brushSelection[0].axis){
     const stroke=brushSelection[0];
     if(Math.hypot(stroke.points[1].x-stroke.points[0].x,stroke.points[1].y-stroke.points[0].y)>.01)
       return {points:stroke.points,stroke};
@@ -6355,7 +6357,11 @@ function startSelectionMove(event,start){
   action={id:event.pointerId,type:'selectionMove',start,...selectionPositions()};
 }
 function translateSelection({strokes,items},dx,dy){
-  for(const [stroke,points] of strokes)stroke.points=points.map(point=>({x:point.x+dx,y:point.y+dy}));
+  for(const [stroke,points] of strokes){
+    // Recta vertical: només es desplaça en horitzontal; recta horitzontal: només en vertical
+    const mx=stroke.axis==='h'?0:dx,my=stroke.axis==='v'?0:dy;
+    stroke.points=points.map(point=>({x:point.x+mx,y:point.y+my}));
+  }
   for(const [item,x,y] of items){item.x=x+dx;item.y=y+dy;positionCard(item);}
 }
 $('moveSelection').onpointerdown=event=>{
@@ -6379,8 +6385,17 @@ function selectionBounds(items){
   function include(x,y,r,b){
     left=Math.min(x,left);top=Math.min(y,top);right=Math.max(r,right);bottom=Math.max(b,bottom);
   }
+  const camera=current().camera,margin=14/camera.zoom;
+  const view={left:-camera.x/camera.zoom+margin,top:(70-camera.y)/camera.zoom,right:(innerWidth-camera.x)/camera.zoom-margin,bottom:(innerHeight-130-camera.y)/camera.zoom};
   for(const stroke of brushSelection){
     const radius=stroke.width*current().text/2;
+    if(stroke.axis){
+      // Recta infinita: el marc només n'abasta el tros visible
+      const [point]=stroke.points;
+      if(stroke.axis==='v')include(point.x-radius,view.top,point.x+radius,view.bottom);
+      else include(view.left,point.y-radius,view.right,point.y+radius);
+      continue;
+    }
     for(const {x,y} of stroke.points)include(x-radius,y-radius,x+radius,y+radius);
   }
   for(const item of items){
@@ -6397,6 +6412,7 @@ function positionSelectionFrame(){
   frame.hidden=Boolean(boardReplay||textDraft||insertionRailMode||tool!=='select'||(!items.length&&!brushSelection.length));
   if(frame.hidden)return;
   frame.toggleAttribute('data-group',!selected||brushSelection.length>0);
+  frame.toggleAttribute('data-axis-only',!items.length&&brushSelection.length>0&&brushSelection.every(stroke=>stroke.axis));
   const {left,top,right,bottom}=selectionBounds(items);
   const a=selectionScreen({x:left,y:top}),b=selectionScreen({x:right,y:bottom});
   Object.assign(frame.style,{left:a.x+'px',top:a.y+'px',
