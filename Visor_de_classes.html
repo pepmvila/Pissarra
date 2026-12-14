@@ -1066,6 +1066,11 @@ function invalidateInk(){
   inkBounds=new WeakMap();
 }
 function boundsForStroke(stroke){
+  // Recta infinita: en la seva direcció no té límits
+  if(stroke.axis&&stroke.points?.length){
+    const [point]=stroke.points;
+    return stroke.axis==='v'?[point.x,-Infinity,point.x,Infinity]:[-Infinity,point.y,Infinity,point.y];
+  }
   const cached=inkBounds.get(stroke);
   if(cached)return cached;
   let bounds;
@@ -1084,8 +1089,18 @@ function paintInkStroke(context,stroke,text){
   if(stroke.kind==='fill')drawInkFill(context,stroke);
   else drawInkStroke(context,stroke,text);
 }
+// Zona visible (en coordenades de la pissarra), amb marge: les rectes infinites s'hi dibuixen de vora a vora.
+let inkView={left:-1e5,top:-1e5,right:1e5,bottom:1e5};
+function axisStrokeView(stroke){
+  const [point]=stroke.points,{left,top,right,bottom}=inkView;
+  return {...stroke,points:stroke.axis==='v'?[{x:point.x,y:top},{x:point.x,y:bottom}]:[{x:left,y:point.y},{x:right,y:point.y}]};
+}
 function repaintInk(camera,strokes,text,dpr,width,height,resized){
   const scale=camera.zoom*dpr;
+  {
+    const w=width/dpr/camera.zoom,h=height/dpr/camera.zoom,left=-camera.x/camera.zoom,top=-camera.y/camera.zoom;
+    inkView={left:left-w,top:top-h,right:left+2*w,bottom:top+2*h};
+  }
   const transform=context=>context.setTransform(scale,0,0,scale,camera.x*dpr,camera.y*dpr);
   const live=action?.type==='draw'?action.stroke:null;
   const editing=(action?.type==='lineEdit'||action?.type==='selectionMove')&&action.before||lengthEdit;
@@ -2431,6 +2446,7 @@ function traceInk(context,points){
   const last=points.at(-1);context.lineTo(last.x,last.y);
 }
 function drawInkStroke(context,stroke,text,mask=false){
+  if(stroke.axis&&stroke.points?.length)stroke=axisStrokeView(stroke);
   if(!mask&&(stroke.texture||stroke.rainbow)&&stroke.kind!=='eraser'){drawStyledInk(context,stroke,text);return;}
   context.globalAlpha=stroke.kind==='highlighter'?highlighterAlpha():1;
   context.globalCompositeOperation=stroke.kind==='eraser'?'destination-out':'source-over';
