@@ -1501,7 +1501,7 @@ function syncGraphBoardMode(){
   if(typeof graphWindows!=='function')return;
   const wanted=tool!=='pan'||Boolean(pendingShape);
   let changed=false;
-  for(const item of graphWindows())if(!item.hidden&&Boolean(item.boardInk)!==wanted){item.boardInk=wanted;changed=true;}
+  for(const item of graphWindows())if(!item.hidden&&Boolean(item.boardInk)!==wanted){item.boardInk=wanted;if(!wanted)delete item.inkOnly;changed=true;}
   if(changed){if(wanted&&geoTool?.item?.window)stopGeoTool();renderCards();scheduleSave();requestPaint();}
 }
 // tornar a clicar l'eina que ja està triada també posa les gràfiques en mode «eines de la pissarra»
@@ -4580,6 +4580,12 @@ function traceInk(context,points){
   const last=points.at(-1);context.lineTo(last.x,last.y);
 }
 function drawInkStroke(context,stroke,text,mask=false){
+  // traç que es fa sobre una gràfica amb el llapis de la finestra: només es veu dins la gràfica
+  if(stroke.clip){
+    const {x,y,w,h}=stroke.clip,{clip,...plain}=stroke;
+    context.save();context.beginPath();context.rect(x,y,w,h);context.clip();
+    drawInkStroke(context,plain,text,mask);context.restore();return;
+  }
   if(stroke.axis&&stroke.points?.length)stroke=axisStrokeView(stroke);
   if(!mask&&(stroke.texture||stroke.rainbow)&&stroke.kind!=='eraser'){drawStyledInk(context,stroke,text);return;}
   context.globalAlpha=stroke.kind==='highlighter'?highlighterAlpha():1;
@@ -5268,6 +5274,7 @@ board.addEventListener('pointerdown',event=>{
     const stroke={kind:tool,color:$('inkColor').value,
       rainbow:tool!=='eraser'&&rainbowColor,seed:(Math.random()*2147483647)|0,dashLevel:Math.max(0,lineMode-1),width:(tool==='pen'?size:tool==='highlighter'?size*4:size*10)/current().camera.zoom,
       dashed:tool!=='eraser'&&lineMode>0,points:[start]};
+    graphInkOnlyClip(stroke,event);
     // Maj premuda en fer clic amb el llapis o el subratllador: recta directa,
     // com quan es manté el punter quiet (amb el mateix ajust a horitzontal/vertical).
     const straight=event.shiftKey&&event.pointerType!=='touch'&&(tool==='pen'||tool==='highlighter');
@@ -6543,7 +6550,7 @@ function positionGraphWindowChrome(){
     Object.assign(grip.style,{left:(rect.x+rect.w-18)+'px',top:(rect.y+rect.h-18)+'px'});
     grip.hidden=Boolean(item.expanded);
     const pressed=(action,value)=>chrome.querySelector(`[data-geo-action="${action}"]`)?.setAttribute('aria-pressed',String(Boolean(value)));
-    pressed('grid',item.grid);pressed('algebra',item.algebra);pressed('dock',!item.pinned);pressed('boardInk',item.boardInk);
+    pressed('grid',item.grid);pressed('algebra',item.algebra);pressed('dock',!item.pinned);pressed('boardInk',item.inkOnly);
     const dock=chrome.querySelector('[data-geo-action="dock"]');
     if(dock)dock.title=item.pinned?'Aferra la gràfica a la pissarra (es mourà amb la pissarra)':'Torna-la flotant (fixa a la pantalla)';
     syncGraphFooter(item);
@@ -6694,7 +6701,7 @@ function wireGraphWindowChrome(set){
     b.onclick=()=>{
       const item=graphWindowItem();
       if(!item)return;
-      if(item.boardInk){item.boardInk=false;renderCards();scheduleSave();requestPaint();}
+      if(item.boardInk){item.boardInk=false;delete item.inkOnly;renderCards();scheduleSave();requestPaint();}
       if(key==='move'||geoTool?.type===key){stopGeoTool();return;}
       startGeoTool(item,key);
     };
@@ -6706,8 +6713,15 @@ function wireGraphWindowChrome(set){
     if(action==='close'){if(item.expanded)toggleGraphWindowExpand(item);item.hidden=true;if(geoTool?.item===item)stopGeoTool();renderCards();scheduleSave();requestPaint();return;}
     if(action==='dock'){toggleGraphDock(item);return;}
     if(action==='boardInk'){
-      item.boardInk=!item.boardInk;stopGeoTool();renderCards();scheduleSave();requestPaint();
-      $('status').textContent=item.boardInk?'Eines de la pissarra: el que dibuixis sobre la gràfica en formarà part i s’hi mourà.':'Tornes a les eines de la gràfica.';
+      // llapis de la finestra: es pinta només dins la gràfica (fora no es veu res)
+      if(item.inkOnly){delete item.inkOnly;item.boardInk=false;}
+      else{
+        item.inkOnly=true;item.boardInk=true;stopGeoTool();
+        if(!['pen','highlighter','eraser'].includes(tool))changeTool('pen');
+        item.boardInk=true;
+      }
+      renderCards();scheduleSave();requestPaint();
+      $('status').textContent=item.inkOnly?'Llapis de la gràfica: només es pinta dins la gràfica, i s’hi queda enganxat.':'Tornes a les eines de la gràfica.';
       return;
     }
     if(action==='algebra'){
@@ -7385,7 +7399,26 @@ function graphInkTarget(stroke){
   }
   return null;
 }
+// Amb el llapis de la finestra de gràfica premut, només es pinta dins les gràfiques: fora no es veu res
+function graphInkOnlyClip(stroke,event){
+  const windows=graphWindows().filter(item=>!item.hidden&&item.boardInk&&item.inkOnly);
+  if(!windows.length)return;
+  const camera=current().camera;
+  for(const item of windows.reverse()){
+    const plot=graphPlotRect(item);
+    if(plot&&event.clientX>=plot.left&&event.clientX<=plot.left+plot.width&&event.clientY>=plot.top&&event.clientY<=plot.top+plot.height){
+      stroke.clip={x:(plot.left-camera.x)/camera.zoom,y:(plot.top-camera.y)/camera.zoom,w:plot.width/camera.zoom,h:plot.height/camera.zoom};
+      return;
+    }
+  }
+  stroke.clip={x:0,y:0,w:0,h:0};stroke.discard=true;
+}
 function attachStrokeToGraphWindow(stroke){
+  if(stroke.discard){
+    const index=current().strokes.indexOf(stroke);
+    if(index!==-1)current().strokes.splice(index,1);
+    invalidateInk();requestPaint();return true;
+  }
   const target=graphInkTarget(stroke);
   if(!target)return false;
   const {item,plot,screen}=target,{xMin,xMax,yMin,yMax}=graphBounds(item);
