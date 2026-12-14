@@ -2366,7 +2366,7 @@ function startAxisLine(point){
   const spec=shapeVariants[pendingShape],before=snapshot(),zoom=current().camera.zoom;
   const width=(newFigureStyle.outlineWidth??2.4)/zoom;
   const stroke={kind:'pen',axis:spec.lock,color:newFigureStyle.color??$('inkColor').value,width,seed:(Math.random()*2147483647)|0,
-    dashed:!!newFigureStyle.dashed,dashLevel:newFigureStyle.dashLevel??1,points:[]};
+    dashed:newFigureStyle.outlineStyle==='dashed',dashLevel:newFigureStyle.dashLevel??1,points:[]};
   current().strokes.push(stroke);
   const active={type:'axisLine',stroke,lock:spec.lock,before};
   placeAxisLine(active,point);
@@ -2383,6 +2383,30 @@ function finishAxisLine(active,cancel){
   if(!active.stroke.rainbow)noteUsedColor(active.stroke.color);
   commit(active.before);invalidateInk();requestPaint();
 }
+// Mentre es manté premuda la recta (abans d'amollar-la): A/D o ←/→ canvien el color,
+// W/S o ↑/↓ el gruix i Q el patró (continu o discontinus). Queda com a estil de les figures noves.
+document.addEventListener('keydown',event=>{
+  if(action?.type!=='axisLine'||event.ctrlKey||event.altKey||event.metaKey)return;
+  const key=event.key.toLowerCase(),stroke=action.stroke,zoom=current().camera.zoom;
+  const colorStep={a:-1,arrowleft:-1,d:1,arrowright:1}[key],widthStep={w:1,arrowup:1,s:-1,arrowdown:-1}[key];
+  if(!colorStep&&!widthStep&&key!=='q')return;
+  event.preventDefault();event.stopImmediatePropagation();
+  if(colorStep){
+    const colors=inkPreferences.pen.colors,index=colors.indexOf(stroke.color);
+    stroke.color=colors[index<0?(colorStep>0?0:colors.length-1):(index+colorStep+colors.length)%colors.length];
+    newFigureStyle.color=stroke.color;newFigureStyle.rainbow=false;
+  }else if(widthStep){
+    const current=newFigureStyle.outlineWidth??2.4,widths=boxBorderWidths;
+    const next=widthStep>0?widths.find(width=>width>current+1e-6)??widths.at(-1):[...widths].reverse().find(width=>width<current-1e-6)??widths[0];
+    newFigureStyle.outlineWidth=next;stroke.width=next/zoom;
+  }else{
+    const level=stroke.dashed?stroke.dashLevel??1:0,next=(level+1)%4;
+    stroke.dashed=next>0;stroke.dashLevel=next||1;
+    newFigureStyle.outlineStyle=next?'dashed':'solid';newFigureStyle.dashed=next>0;newFigureStyle.dashLevel=next||1;
+  }
+  syncNewFigureStyle();invalidateInk();requestPaint();
+  $('status').textContent=`Recta: gruix ${String(newFigureStyle.outlineWidth).replace('.',',')} · ${stroke.dashed?'discontínua':'contínua'}`;
+},true);
 // --- Polígons per punts ---
 function polyDraftPoints(){return polyDraft.floating?[...polyDraft.points,polyDraft.floating]:polyDraft.points;}
 function renderPolyDraft(){
