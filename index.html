@@ -380,12 +380,15 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 /* Barra d'opcions sempre flotant: només ocupa l'amplada dels seus botons */
 .projection-dock .options-rail{align-self:flex-start;width:max-content;max-width:calc(100% - 2*max(8px,env(safe-area-inset-left)));
   margin:0 0 6px max(8px,env(safe-area-inset-left));padding:4px 8px;border:1px solid #bacfc8;border-radius:12px;box-shadow:0 6px 18px #1b2d3326}
-/* Desfés i refés al centre de la barra inferior (si hi caben) */
+/* Desfés i refés: més grans i separats; al centre de la barra inferior quan hi caben */
 .projection-controls{position:relative}
-@media(min-width:1000px){
+@media(min-width:760px){
+  .projection-controls .tool-section[data-section="historial"]{gap:clamp(10px,2vw,32px);padding:2px clamp(4px,.6vw,10px)}
+  .projection-controls .tool-section[data-section="historial"]>.icon-button{width:clamp(44px,3.6vw,54px);height:clamp(42px,3.3vw,48px);min-height:clamp(42px,3.3vw,48px)}
+  .projection-controls .tool-section[data-section="historial"] svg{width:clamp(25px,1.9vw,30px);height:clamp(25px,1.9vw,30px)}
+}
+@media(min-width:1180px){
   .projection-controls .tool-section[data-section="historial"]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-  .projection-controls .tool-section[data-section="historial"]>.icon-button{width:44px;height:44px;min-height:44px}
-  .projection-controls .tool-section[data-section="historial"] svg{width:25px;height:25px}
 }
 
 .projection-dock .wheel-row{bottom:calc(100% + 7px)}
