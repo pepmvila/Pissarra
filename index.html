@@ -465,6 +465,25 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #shortcutsList dd{margin:0;color:#24363d}
 #shortcutsList kbd{display:inline-block;min-width:1.2em;padding:0 5px;border:1px solid #9fb3b8;border-bottom-width:2px;border-radius:5px;background:#f6fafb;font:600 .92em system-ui,sans-serif;text-align:center}
 #selectionFrame[data-axis-only] [data-grip],#selectionFrame[data-axis-only] .rotate-grip,#selectionFrame[data-axis-only] [data-rotate]{display:none!important}
+/* Lliscadors de la gràfica */
+.card.graph{container-type:inline-size}
+.card.graph .card-body{display:flex;flex-direction:column}
+.card.graph .card-body>svg{flex:1 1 0;min-height:0;width:100%}
+.graph-sliders{flex:none;display:grid;grid-auto-rows:8.5cqw;align-content:start;padding:0 2.5cqw;background:#fff;border-top:1px solid #dbe6ea}
+.graph-slider{display:grid;grid-template-columns:7cqw 1fr 11cqw 7cqw;align-items:center;gap:2cqw;font:600 3.6cqw/1 system-ui,sans-serif;color:#244457}
+.graph-slider button{all:unset;cursor:pointer;text-align:center;font:inherit;border-radius:1.4cqw;padding:.8cqw 0}
+.graph-slider button:hover{background:#e2f0f4}
+.graph-slider-name{font-style:italic;font-family:'Times New Roman',serif!important;font-size:4.6cqw!important}
+.graph-slider input[type=range]{width:100%;margin:0;accent-color:#0e7c66;height:4cqw}
+.graph-slider output{text-align:right;font-variant-numeric:tabular-nums}
+/* Botons de la gràfica a la dreta, en columna: no queden tapats per la barra de selecció */
+.card.graph .card-controls{left:calc(100% + 8px);right:auto;bottom:auto;top:0;flex-direction:column}
+.card.pinned{box-shadow:0 10px 30px #1b2d3340;border-radius:10px;z-index:5}
+.card.pinned .card-body{border-radius:10px;overflow:hidden}
+#graphSliderTools{position:fixed;z-index:60;display:flex;align-items:center;gap:8px;padding:6px 9px;background:#f6faf8;border:1px solid #bacfc8;border-radius:11px;box-shadow:0 8px 22px #1b2d3330;font-size:.85em}
+#graphSliderTools[hidden]{display:none}
+#graphSliderTools input{width:64px;padding:3px 5px}
+#graphSliderTools strong{font-style:italic;font-family:'Times New Roman',serif;font-size:1.2em;padding-inline:3px}
 #colorSuggestions,#usedColors{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 #usedColorsTitle[hidden],#usedColors[hidden]{display:none}
 #colorSuggestions .suggested-color,#usedColors .suggested-color{background:var(--swatch);padding:0;width:100%;aspect-ratio:1;min-height:0;border:1px solid #233a3c46;border-radius:6px}
@@ -877,6 +896,7 @@ button:is([data-tool="select"],#insertShapes,#insertButton,#lineStyle){position:
 <div><kbd>+</kbd> Augmenta la velocitat</div>
 <div><kbd>−</kbd> Redueix la velocitat</div>
 </aside><button type="button" id="replaySkipQuiet" hidden></button><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replayQuietAuto" aria-pressed="true">⏩</button><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><select id="replayMarkers" aria-label="Ves a un marcador" hidden></select><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
+<div id="graphSliderTools" role="group" aria-label="Opcions del lliscador" hidden></div>
 <dialog id="backgroundDialog" aria-labelledby="backgroundTitle">
   <h2 id="backgroundTitle">Fons de la pissarra</h2>
   <h3 class="color-suggestions-title">Color</h3>
@@ -1597,6 +1617,7 @@ function paint() {
   const {camera,clip}=replayLayout(sourceCamera);
   applyBoardBackground(camera);
   board.style.clipPath=clip;
+  if(!boardReplay)syncPinnedItems(camera);
   world.style.transform = 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.zoom + ')';
   world.style.setProperty('--text-scale',text);
   world.style.setProperty('--inverse-board-zoom',1/camera.zoom);
@@ -1690,7 +1711,35 @@ function graphTicks(min,max) {
   }
   return [min,...positions,max];
 }
-function graphSVG(item) {
+// ---- Lliscadors de la gràfica (paràmetres k, a, b…) ----
+const GRAPH_SLIDER_ROW=.085; // alçada d'una fila de lliscador, en proporció a l'amplada de la gràfica
+function graphParamText(value){return String(Math.round(value*1e6)/1e6);}
+function graphCardContent(item,interactive){
+  const parts=[graphSVG(item)];
+  if(item.params?.length){
+    const panel=document.createElement('div');panel.className='graph-sliders';
+    for(const param of item.params){
+      const row=document.createElement('div');row.className='graph-slider';row.dataset.param=param.name;
+      const name=document.createElement('button');name.type='button';name.className='graph-slider-name';name.textContent=param.name;
+      name.title='Opcions del lliscador '+param.name;name.disabled=!interactive;
+      const range=document.createElement('input');range.type='range';
+      Object.assign(range,{min:String(param.min??-5),max:String(param.max??5),step:String(param.step??.1),value:String(param.value??0),disabled:!interactive});
+      range.setAttribute('aria-label','Valor de '+param.name);
+      const value=document.createElement('output');value.textContent=graphParamText(Number(param.value)||0);
+      row.append(name,range,value);
+      if(interactive){
+        const play=document.createElement('button');play.type='button';play.className='graph-slider-play';
+        play.title='Anima '+param.name;play.textContent='▶';
+        row.append(play);
+      }
+      panel.append(row);
+    }
+    parts.push(panel);
+  }
+  return parts;
+}
+function graphSVG(item){return withGraphParams(item,()=>graphPicture(item));}
+function graphPicture(item) {
   const metrics=graphMetrics(item);
   const {width,height,margin,side,x,y,xMin,xMax,yMin,yMax}=metrics;
   const picture=svg('svg',{viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',role:'img',
@@ -1783,7 +1832,7 @@ function graphSVG(item) {
       svg('circle',{cx:x(point.x),cy:y(point.y),r:4.7,fill:point.color??'#2464d7',stroke:'white','data-point':index,'stroke-width':1}));
   }
   plot.append(graphAnalysisOverlay(item,metrics));
-  picture.append(plot,...curveLabels);
+  picture.append(plot); // sense etiquetes a les corbes
   if(interpolationDraft?.item===item){
     const preview=svg('g',{'data-interpolation-preview':'','pointer-events':'none'});
     plot.append(preview);paintInterpolationPreview(item,preview);
@@ -2065,7 +2114,7 @@ function renderCards() {
   world.replaceChildren();$('coverLayer').replaceChildren();nodes.clear();
   for (const item of current().items) {
     const card = document.createElement('div');
-    card.className = 'card ' + item.kind;
+    card.className = 'card ' + item.kind + (item.pinned?' pinned':'');
     card.dataset.id = item.id;
     const body = document.createElement('div');
     body.className = 'card-body';
@@ -2083,7 +2132,7 @@ function renderCards() {
       card.dataset.markKind=item.markKind;
       lessonMarkBody(item,body);
     }
-    if (item.kind === 'graph') body.append(graphSVG(item));
+    if (item.kind === 'graph') body.append(...graphCardContent(item,true));
     if (item.kind === 'table') body.append(tableDOM(item));
     if (item.kind==='image'){
       const image=document.createElement('img');image.src=item.src;image.alt=item.name;image.draggable=false;body.append(image);
@@ -2116,6 +2165,7 @@ function renderCards() {
       toolbar.className = 'card-controls';
       if (item.kind === 'graph') {
         control(toolbar,'⚙','Opcions de la gràfica',() => openGraphEditor(item,'settings'));
+        control(toolbar,item.pinned?'⤓':'📌',item.pinned?'Insereix la gràfica a la pissarra':'Fixa la gràfica a la pantalla (flotant)',()=>toggleGraphPin(item));
       }
       if(item.kind==='textBox')control(toolbar,'✎','Edita el text',()=>openTextBox(item));
       if(item.kind==='exercise'&&!item.latex&&!textDraft)control(toolbar,'✎','Edita el text i les solucions',()=>openExerciseEditor(item));
@@ -2556,12 +2606,25 @@ function curveDetails(curve,index){
   return typeof curve==='string'?{expression:curve,color:curveColor(index)}:curve;
 }
 const mathFunctions = {sqrt:Math.sqrt,abs:Math.abs,sin:Math.sin,cos:Math.cos,tan:Math.tan,ln:Math.log,log:Math.log10,exp:Math.exp};
+// Paràmetres de la gràfica (lliscadors): lletres soles que no són x, y ni e.
+let graphParamScope=null;
+function graphParamValues(item){return new Map((item?.params??[]).map(param=>[param.name,Number(param.value)||0]));}
+function withGraphParams(item,work){
+  const previous=graphParamScope;graphParamScope=graphParamValues(item);
+  try{return work();}finally{graphParamScope=previous;}
+}
+function graphExpressionLetters(expression){
+  const source=expression.toLowerCase().replace(/^(?:f\s*\(\s*x\s*\))\s*=/,'').replace(/sqrt|abs|sin|cos|tan|ln|log|exp|pi/g,' ');
+  return [...new Set(source.match(/[a-z]/g)??[])].filter(letter=>!'xye'.includes(letter));
+}
 function compileFunction(expression,allowY=false) {
+  const params=graphParamScope??new Map(),letters=[...params.keys()].join('');
   const source = expression.toLowerCase().trim().replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/,'')
     .replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/,/g,'.')
     .replace(/π/g,'pi').replace(/√\s*\(/g,'sqrt(').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'');
   if (!source || source.length > 160) throw Error('Escriu una expressió de fins a 160 caràcters.');
-  const tokens = source.match(/\d+(?:\.\d*)?|\.\d+|sqrt|abs|sin|cos|tan|ln|log|exp|pi|[xye()+*/^-]/g) || [];
+  const tokenPattern=new RegExp('\\d+(?:\\.\\d*)?|\\.\\d+|sqrt|abs|sin|cos|tan|ln|log|exp|pi|[xye()+*/^-]'+(letters?'|['+letters+']':''),'g');
+  const tokens = source.match(tokenPattern) || [];
   if (tokens.join('') !== source) throw Error('Revisa els símbols de la funció.');
   const operations = {'+':(a,b)=>a+b,'-':(a,b)=>a-b,'*':(a,b)=>a*b,'/':(a,b)=>a/b,'^':(a,b)=>a**b};
   const precedence = {'+':1,'-':1,'*':2,'/':2,'^':4};
@@ -2581,6 +2644,7 @@ function compileFunction(expression,allowY=false) {
     if (token === 'y' && allowY) return (x,y)=>y;
     if (token === 'pi') return ()=>Math.PI;
     if (token === 'e') return ()=>Math.E;
+    if (token && params.has(token)){const value=params.get(token);return ()=>value;}
     if (token && /^\d|^\./.test(token)) return ()=>Number(token);
     throw Error('Falta un nombre, una x o un parèntesi.');
   }
@@ -2588,7 +2652,7 @@ function compileFunction(expression,allowY=false) {
     let left=atom();
     while (index < tokens.length) {
       const token=tokens[index];
-      const implicit=/^(?:[\d.(]|x|y|e|pi|sqrt|abs|sin|cos|tan|ln|log|exp)/.test(token);
+      const implicit=/^(?:[\d.(]|x|y|e|pi|sqrt|abs|sin|cos|tan|ln|log|exp)/.test(token)||params.has(token);
       const signsAdjacent=/\d|\./.test(tokens[index-1]?.at(-1)) && /^[\d.]/.test(token);
       if (implicit && signsAdjacent) throw Error('Revisa el nombre decimal.');
       const operator=implicit?'*':token;
@@ -2779,7 +2843,8 @@ window.addEventListener('pointermove',event=>{
 document.addEventListener('keydown',event=>{
   if(interpolationDraft&&event.key==='Escape')finishGraphInterpolation();
 },true);
-function graphExplicitCurves(item){
+function graphExplicitCurves(item){return withGraphParams(item,()=>graphExplicitCurveList(item));}
+function graphExplicitCurveList(item){
   return item.functions.flatMap((curve,index)=>{
     const {expression,color,domain,interpolation}=curveDetails(curve,index);
     try{
@@ -2855,7 +2920,7 @@ function graphAnalysisOverlay(item,metrics){
     const labelOnLeft=cx>metrics.margin+metrics.side*.66;
     const text=svg('text',{x:cx+(labelOnLeft?-7:7),y:cy+(cy<metrics.margin+16?15:-8),
       'text-anchor':labelOnLeft?'end':'start','font-size':11,fill:color,stroke:'white','stroke-width':3,'paint-order':'stroke'});
-    text.textContent=label;group.append(dot,text);
+    group.append(dot); // sense etiquetes de coordenades
   };
   if(state.intersections)for(const point of graphIntersections(curves,metrics))mark(point.x,point.y,'#9b2867');
   if(state.probe){
@@ -2869,7 +2934,9 @@ function graphUnder(target){
   return item&&target.closest('.card')?.dataset.id===item.id?item:null;
 }
 function refreshGraphPicture(item){
-  nodes.get(item.id)?.querySelector('.card-body')?.replaceChildren(graphSVG(item));
+  const picture=nodes.get(item.id)?.querySelector('.card-body > svg');
+  if(picture)picture.replaceWith(graphSVG(item));
+  else nodes.get(item.id)?.querySelector('.card-body')?.replaceChildren(...graphCardContent(item,true));
 }
 function graphPlotRect(item){
   const box=nodes.get(item.id)?.querySelector('.card-body > svg')?.getBoundingClientRect();
@@ -3045,7 +3112,7 @@ $('pickPoint').onclick=()=>{
   $('status').textContent='Toca la quadrícula per marcar un punt';
 };
 function updateGraph(change) {
-  const before=snapshot();change();$('graphDialog').close();renderCards();commit(before);
+  const before=snapshot();change();$('graphDialog').close();renderCards();commit(before);requestPaint();
 }
 $('saveGraph').onclick=()=>{
   const mode=$('graphEntry').dataset.mode,item=editingGraph;
@@ -3056,6 +3123,11 @@ $('saveGraph').onclick=()=>{
     const point={x,y,color:pointIndex<0?'#2464d7':$('pointColor').value};
     updateGraph(()=>{if(pointIndex<0)item.points.push(point);else item.points[pointIndex]=point;});
   } else if(mode==='function'||mode==='piecewise'){
+    // Lletres noves a l'expressió (k, a, b…): es creen lliscadors per a cadascuna
+    const typed=mode==='function'?[$('graphExpression').value]:[...$('graphPieces').querySelectorAll('[data-expression]')].map(input=>input.value);
+    const newParams=[...new Set(typed.flatMap(graphExpressionLetters))].filter(name=>!(item.params??[]).some(param=>param.name===name));
+    const scopeItem={params:[...(item.params??[]),...newParams.map(name=>({name,value:1}))]};
+    graphParamScope=graphParamValues(scopeItem);
     const curve=editingCurveIndex>=0?curveDetails(item.functions[editingCurveIndex],editingCurveIndex):null;
     const color=curve?.color??nextGraphCurveColor(item);
     const fields=mode==='function'?[[$('graphExpression'),$('graphDomain')]]:
@@ -3081,8 +3153,10 @@ $('saveGraph').onclick=()=>{
       updateGraph(()=>{
         if(curve)item.functions[editingCurveIndex]={...curve,...pieces[0]};
         else item.functions.push(...pieces);
+        for(const name of newParams)addGraphParam(item,name);
       });
     }catch(error){graphMessage(error.message);}
+    finally{graphParamScope=null;}
   } else {
     const bounds=readGraphRange();
     if(!Object.values(bounds).every(Number.isFinite))return graphMessage('Omple els quatre límits amb nombres.');
@@ -4612,7 +4686,7 @@ window.addEventListener('keydown',event=>{
     if(document.querySelector('dialog[open]'))return;
     if(textDraft)finishTextDraft(false);
     if(pendingShape)armShape(null);
-    setHeaderMenu(null);
+    setHeaderMenu(null);$('graphSliderTools').hidden=true;
     if(dropperActive)setDropper(false);
     if(!$('shapeDialog').hidden)setShapesPopover(false);
     if(insertionRailMode)renderInsertionRail(null);
@@ -4769,6 +4843,135 @@ document.addEventListener('keydown',event=>{
   if(event.repeat||studentMode||boardReplay||document.querySelector('dialog[open]'))return;
   $('recordBoard').click();
 },true);
+
+// ---- Lliscadors: interacció ----
+function addGraphParam(item,name){
+  item.params??=[];
+  if(item.params.some(param=>param.name===name))return;
+  item.params.push({name,value:1,min:-5,max:5,step:.1});
+  item.h+=item.w*GRAPH_SLIDER_ROW;
+}
+function removeGraphParam(item,name){
+  const index=(item.params??[]).findIndex(param=>param.name===name);
+  if(index<0)return;
+  item.params.splice(index,1);item.h=Math.max(item.w*.5,item.h-item.w*GRAPH_SLIDER_ROW);
+}
+function graphOfElement(element){
+  const id=element.closest('.card')?.dataset.id;
+  return current().items.find(item=>item.id===id&&item.kind==='graph');
+}
+const graphAnimations=new Map();
+function stopGraphAnimation(key){
+  const running=graphAnimations.get(key);
+  if(running){clearInterval(running.timer);graphAnimations.delete(key);}
+}
+function toggleGraphAnimation(item,param,button){
+  const key=item.id+':'+param.name;
+  if(graphAnimations.has(key)){stopGraphAnimation(key);button.textContent='▶';button.title='Anima '+param.name;scheduleSave();return;}
+  let direction=1;
+  const timer=setInterval(()=>{
+    const live=current().items.find(entry=>entry.id===item.id)?.params?.find(entry=>entry.name===param.name);
+    if(!live){stopGraphAnimation(key);return;}
+    const min=Number(live.min??-5),max=Number(live.max??5),step=Number(live.step)||.1;
+    let next=Number(live.value)+direction*step;
+    if(next>max){next=max;direction=-1;}else if(next<min){next=min;direction=1;}
+    live.value=Math.round(next/step)*step;live.value=Math.round(live.value*1e6)/1e6;
+    const owner=current().items.find(entry=>entry.id===item.id);
+    refreshGraphPicture(owner);
+    const row=nodes.get(item.id)?.querySelector(`.graph-slider[data-param="${param.name}"]`);
+    if(row){row.querySelector('input').value=String(live.value);row.querySelector('output').textContent=graphParamText(live.value);}
+  },70);
+  graphAnimations.set(key,{timer});button.textContent='❚❚';button.title='Atura l’animació de '+param.name;
+}
+let graphSliderBefore=null;
+board.addEventListener('pointerdown',event=>{
+  const panel=event.target.closest?.('.graph-sliders');
+  if(!panel)return;
+  event.stopPropagation();
+  if(event.target.matches('input[type=range]'))graphSliderBefore=snapshot();
+},true);
+board.addEventListener('input',event=>{
+  const range=event.target.closest?.('.graph-slider input[type=range]');
+  if(!range)return;
+  const item=graphOfElement(range),name=range.closest('.graph-slider').dataset.param;
+  const param=item?.params?.find(entry=>entry.name===name);
+  if(!param)return;
+  param.value=Number(range.value);
+  range.parentElement.querySelector('output').textContent=graphParamText(param.value);
+  refreshGraphPicture(item);
+});
+board.addEventListener('change',event=>{
+  if(!event.target.closest?.('.graph-slider input[type=range]'))return;
+  if(graphSliderBefore){commit(graphSliderBefore);graphSliderBefore=null;}
+});
+board.addEventListener('click',event=>{
+  const button=event.target.closest?.('.graph-slider button');
+  if(!button)return;
+  const item=graphOfElement(button),name=button.closest('.graph-slider').dataset.param;
+  const param=item?.params?.find(entry=>entry.name===name);
+  if(!param)return;
+  if(button.classList.contains('graph-slider-play'))toggleGraphAnimation(item,param,button);
+  else openGraphSliderTools(item,param,button);
+});
+// Barra d'eines d'un lliscador: mínim, màxim, pas i esborrar
+function openGraphSliderTools(item,param,anchor){
+  const menu=$('graphSliderTools');
+  menu.replaceChildren();
+  const field=(label,key)=>{
+    const wrap=document.createElement('label');wrap.textContent=label+' ';
+    const input=document.createElement('input');input.type='number';input.step='any';input.value=String(param[key]??(key==='min'?-5:key==='max'?5:.1));
+    input.onchange=()=>{
+      const value=Number(input.value.replace(',','.'));
+      if(!Number.isFinite(value)||(key==='step'&&value<=0))return;
+      const before=snapshot();param[key]=value;
+      if(Number(param.min)>=Number(param.max)){param[key==='min'?'max':'min']=key==='min'?value+1:value-1;}
+      param.value=Math.min(Math.max(Number(param.value),Number(param.min)),Number(param.max));
+      renderCards();commit(before);
+    };
+    wrap.append(input);menu.append(wrap);
+  };
+  const title=document.createElement('strong');title.textContent=param.name;menu.append(title);
+  field('Mín.','min');field('Màx.','max');field('Pas','step');
+  const remove=document.createElement('button');remove.type='button';remove.className='icon-button';remove.textContent='⌫';
+  remove.title='Esborra el lliscador '+param.name;
+  remove.onclick=()=>{
+    const used=item.functions.some((curve,index)=>graphExpressionLetters(curveDetails(curve,index).expression??'').includes(param.name));
+    if(used){$('status').textContent=`El lliscador ${param.name} es fa servir en una funció: treu-lo primer de la funció.`;return;}
+    const before=snapshot();stopGraphAnimation(item.id+':'+param.name);removeGraphParam(item,param.name);menu.hidden=true;renderCards();commit(before);
+  };
+  menu.append(remove);menu.hidden=false;
+  const box=anchor.getBoundingClientRect();
+  menu.style.left=Math.max(6,Math.min(box.left,innerWidth-menu.offsetWidth-6))+'px';
+  menu.style.top=Math.max(6,box.top-menu.offsetHeight-8)+'px';
+}
+document.addEventListener('pointerdown',event=>{
+  if(!$('graphSliderTools').hidden&&!event.target.closest('#graphSliderTools,.graph-slider-name'))$('graphSliderTools').hidden=true;
+},true);
+
+// ---- Gràfica flotant: fixada a la pantalla o inserida a la pissarra ----
+let pinnedCameraKey='';
+function syncPinnedItems(camera){
+  const key=camera.x+','+camera.y+','+camera.zoom+','+active;
+  const cameraMoved=key!==pinnedCameraKey;pinnedCameraKey=key;
+  for(const item of current().items){
+    if(!item.pinned)continue;
+    const pin=item.pinned;
+    if(cameraMoved){
+      item.x=(pin.x-camera.x)/camera.zoom;item.y=(pin.y-camera.y)/camera.zoom;
+      item.w=pin.w/camera.zoom;item.h=pin.h/camera.zoom;
+      if(nodes.has(item.id))positionCard(item);
+    }else{
+      pin.x=item.x*camera.zoom+camera.x;pin.y=item.y*camera.zoom+camera.y;pin.w=item.w*camera.zoom;pin.h=item.h*camera.zoom;
+    }
+  }
+}
+function toggleGraphPin(item){
+  const before=snapshot(),camera=current().camera;
+  if(item.pinned)delete item.pinned;
+  else item.pinned={x:item.x*camera.zoom+camera.x,y:item.y*camera.zoom+camera.y,w:item.w*camera.zoom,h:item.h*camera.zoom};
+  pinnedCameraKey='';renderCards();commit(before);requestPaint();
+  $('status').textContent=item.pinned?'La gràfica queda fixa a la pantalla.':'La gràfica s’ha inserit a la pissarra.';
+}
 
 let spaceHand=null;
 function releaseSpaceHand(){

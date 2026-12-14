@@ -33,6 +33,21 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 #wallClock,#timerButton{font:700 1em ui-monospace,monospace;font-variant-numeric:tabular-nums}
 #timerButton{color:#a71935;background:#fff1f4}
 #timerButton.finished{background:#a71935;color:white}
+/* Lliscadors de la gràfica */
+.card.graph{container-type:inline-size}
+.card.graph .card-body{display:flex;flex-direction:column}
+.card.graph .card-body>svg{flex:1 1 0;min-height:0;width:100%}
+.graph-sliders{flex:none;display:grid;grid-auto-rows:8.5cqw;align-content:start;padding:0 2.5cqw;background:#fff;border-top:1px solid #dbe6ea}
+.graph-slider{display:grid;grid-template-columns:7cqw 1fr 11cqw 7cqw;align-items:center;gap:2cqw;font:600 3.6cqw/1 system-ui,sans-serif;color:#244457}
+.graph-slider button{all:unset;cursor:pointer;text-align:center;font:inherit;border-radius:1.4cqw;padding:.8cqw 0}
+.graph-slider button:hover{background:#e2f0f4}
+.graph-slider-name{font-style:italic;font-family:'Times New Roman',serif!important;font-size:4.6cqw!important}
+.graph-slider input[type=range]{width:100%;margin:0;accent-color:#0e7c66;height:4cqw}
+.graph-slider output{text-align:right;font-variant-numeric:tabular-nums}
+/* Botons de la gràfica a la dreta, en columna: no queden tapats per la barra de selecció */
+.card.graph .card-controls{left:calc(100% + 8px);right:auto;bottom:auto;top:0;flex-direction:column}
+.card.pinned{box-shadow:0 10px 30px #1b2d3340;border-radius:10px;z-index:5}
+.card.pinned .card-body{border-radius:10px;overflow:hidden}
 #board{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-touch-callout:none}
 #board[data-dark-board] .card:is(.exercise,.textBox,.shape,.table,.graph) .card-body{filter:invert(1) hue-rotate(180deg)}
 #board[data-tool=pan]{cursor:grab}
@@ -1387,9 +1402,40 @@ function graphTicks(min,max) {
   }
   return [min,...positions,max];
 }
-function graphSVG(item) {
-  const {width,height,margin,side,x,y,xMin,xMax,yMin,yMax,xSpan,ySpan}=graphMetrics(item);
-  const picture=svg('svg',{viewBox:'0 0 '+width+' '+height,role:'img',
+// ---- Gràfiques (copiat de la pissarra: mateix dibuix, lliscadors i trossos) ----
+let interpolationDraft=null;
+function graphAnalysisOverlay(){return svg('g',{});}
+const GRAPH_SLIDER_ROW=.085; // alçada d'una fila de lliscador, en proporció a l'amplada de la gràfica
+function graphParamText(value){return String(Math.round(value*1e6)/1e6);}
+function graphCardContent(item,interactive){
+  const parts=[graphSVG(item)];
+  if(item.params?.length){
+    const panel=document.createElement('div');panel.className='graph-sliders';
+    for(const param of item.params){
+      const row=document.createElement('div');row.className='graph-slider';row.dataset.param=param.name;
+      const name=document.createElement('button');name.type='button';name.className='graph-slider-name';name.textContent=param.name;
+      name.title='Opcions del lliscador '+param.name;name.disabled=!interactive;
+      const range=document.createElement('input');range.type='range';
+      Object.assign(range,{min:String(param.min??-5),max:String(param.max??5),step:String(param.step??.1),value:String(param.value??0),disabled:!interactive});
+      range.setAttribute('aria-label','Valor de '+param.name);
+      const value=document.createElement('output');value.textContent=graphParamText(Number(param.value)||0);
+      row.append(name,range,value);
+      if(interactive){
+        const play=document.createElement('button');play.type='button';play.className='graph-slider-play';
+        play.title='Anima '+param.name;play.textContent='▶';
+        row.append(play);
+      }
+      panel.append(row);
+    }
+    parts.push(panel);
+  }
+  return parts;
+}
+function graphSVG(item){return withGraphParams(item,()=>graphPicture(item));}
+function graphPicture(item) {
+  const metrics=graphMetrics(item);
+  const {width,height,margin,side,x,y,xMin,xMax,yMin,yMax}=metrics;
+  const picture=svg('svg',{viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',role:'img',
     'aria-label':'Gràfica de X '+xMin+' a '+xMax+' i Y '+yMin+' a '+yMax});
   picture.append(svg('rect',{width,height,fill:'#fff'}));
   const edge=margin+side;
@@ -1425,18 +1471,52 @@ function graphSVG(item) {
     svg('path',{d:`M${axisY-4} ${margin-5}l4-7 4 7`,fill:'none',stroke:'#244457'}),label('y',axisY+7,margin-13));
   if(xVisible&&yVisible)picture.append(label('0',axisY+5,axisX+13));
   const plot=svg('svg',{x:margin,y:margin,width:side,height:side,viewBox:[margin,margin,side,side].join(' '),overflow:'hidden'});
+  const curveLabels=[];
   for(const [index,curve] of item.functions.entries()){
-    const {expression,color}=curveDetails(curve,index);
+    const {expression,color,interpolation,domain,strokeWidth=2.3,strokeMode=0}=curveDetails(curve,index);
     try{
-      const calculate=compileFunction(expression);
-      let path='',previous=null;
-      for(let i=0;i<=720;i++){
-        const t=xMin+xSpan*(i/720),value=calculate(t),px=x(t),py=y(value);
-        if(!Number.isFinite(py)||py< -side*10||py>side*11){previous=null;continue;}
-        path+=((previous===null||Math.abs(value-previous)>ySpan)?'M':'L')+px.toFixed(2)+' '+py.toFixed(2);
-        previous=value;
+      const {calculate,implicit}=interpolation
+        ? {calculate:interpolationPolynomial(interpolation),implicit:false}
+        : compileGraphExpression(expression);
+      const intervals=parseGraphDomain(domain);
+      const group=svg('g',{'data-curve':index});
+      const path=implicit?relationPath(calculate,metrics):intervals.map(interval=>functionPath(calculate,metrics,interval)).join('');
+      if(implicit&&domain){
+        const id='curve-domain-'+item.id+'-'+index;
+        const clip=svg('clipPath',{id});
+        for(const {lo,hi} of intervals){
+          const left=Math.max(xMin,lo),right=Math.min(xMax,hi);
+          if(left<right)clip.append(svg('rect',{x:x(left),y:margin,width:x(right)-x(left),height:side}));
+        }
+        plot.append(clip);group.setAttribute('clip-path','url(#'+id+')');
       }
-      plot.append(svg('path',{d:path,fill:'none',stroke:color,'stroke-width':2.3,'vector-effect':'non-scaling-stroke'}));
+      const attrs={d:path,fill:'none','vector-effect':'non-scaling-stroke'};
+      const visible=svg('path',{...attrs,stroke:color,'stroke-width':strokeWidth,'stroke-linecap':'round','stroke-linejoin':'round'});
+      if(strokeMode)visible.setAttribute('stroke-dasharray',dashLengths(strokeWidth,strokeMode-1).join(' '));
+      group.append(visible,svg('path',{...attrs,stroke:'transparent','stroke-width':Math.max(12,strokeWidth+6),'pointer-events':'stroke'}));
+      if(!implicit)for(const {lo,hi,loClosed,hiClosed} of intervals){
+        for(const [endpoint,closed] of [[lo,loClosed],[hi,hiClosed]]){
+          if(endpoint<xMin||endpoint>xMax)continue;
+          const value=calculate(endpoint);
+          if(Number.isFinite(value)&&value>=yMin&&value<=yMax)
+            group.append(svg('circle',{cx:x(endpoint),cy:y(value),r:3.8,fill:closed?color:'white',stroke:color,'stroke-width':1.5}));
+        }
+      }
+      plot.append(group);
+      const caption=interpolation?interpolationLabel(interpolation):graphEquationLabel(expression);
+      const candidates=[...path.matchAll(/[ML](-?\d+\.\d+) (-?\d+\.\d+)/g)]
+        .map(([,px,py])=>[Number(px),Number(py)]).filter(([px,py])=>px>=margin&&px<=edge&&py>=margin&&py<=edge);
+      if(candidates.length){
+        const [px,py]=candidates[Math.floor(candidates.length*.66)];
+        const fontSize=Math.min(11,(side-8)/Math.max(1,caption.length*.63));
+        const width=caption.length*.63*fontSize,anchor=px>margin+side*.55?'end':'start';
+        const labelX=anchor==='end'?clamp(px,margin+4+width,edge-4):clamp(px,margin+4,edge-4-width);
+        const label=svg('text',{x:labelX,y:py<margin+16?py+13:py-7,
+          'text-anchor':anchor,'font-size':fontSize,fill:color,
+          stroke:'white','stroke-width':3,'paint-order':'stroke','stroke-linejoin':'round','pointer-events':'none'});
+        label.textContent=caption;
+        curveLabels.push(label);
+      }
     }catch{}
   }
   for(const [index,point] of item.points.entries()){
@@ -1444,8 +1524,189 @@ function graphSVG(item) {
     plot.append(svg('circle',{cx:x(point.x),cy:y(point.y),r:12,fill:'transparent','data-point':index}),
       svg('circle',{cx:x(point.x),cy:y(point.y),r:4.7,fill:point.color??'#2464d7',stroke:'white','data-point':index,'stroke-width':1}));
   }
-  picture.append(plot);
+  plot.append(graphAnalysisOverlay(item,metrics));
+  picture.append(plot); // sense etiquetes a les corbes
+  if(interpolationDraft?.item===item){
+    const preview=svg('g',{'data-interpolation-preview':'','pointer-events':'none'});
+    plot.append(preview);paintInterpolationPreview(item,preview);
+  }
   return picture;
+}
+let graphParamScope=null;
+function graphParamValues(item){return new Map((item?.params??[]).map(param=>[param.name,Number(param.value)||0]));}
+function withGraphParams(item,work){
+  const previous=graphParamScope;graphParamScope=graphParamValues(item);
+  try{return work();}finally{graphParamScope=previous;}
+}
+function graphExpressionLetters(expression){
+  const source=expression.toLowerCase().replace(/^(?:f\s*\(\s*x\s*\))\s*=/,'').replace(/sqrt|abs|sin|cos|tan|ln|log|exp|pi/g,' ');
+  return [...new Set(source.match(/[a-z]/g)??[])].filter(letter=>!'xye'.includes(letter));
+}
+function compileFunction(expression,allowY=false) {
+  const params=graphParamScope??new Map(),letters=[...params.keys()].join('');
+  const source = expression.toLowerCase().trim().replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/,'')
+    .replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/,/g,'.')
+    .replace(/π/g,'pi').replace(/√\s*\(/g,'sqrt(').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'');
+  if (!source || source.length > 160) throw Error('Escriu una expressió de fins a 160 caràcters.');
+  const tokenPattern=new RegExp('\\d+(?:\\.\\d*)?|\\.\\d+|sqrt|abs|sin|cos|tan|ln|log|exp|pi|[xye()+*/^-]'+(letters?'|['+letters+']':''),'g');
+  const tokens = source.match(tokenPattern) || [];
+  if (tokens.join('') !== source) throw Error('Revisa els símbols de la funció.');
+  const operations = {'+':(a,b)=>a+b,'-':(a,b)=>a-b,'*':(a,b)=>a*b,'/':(a,b)=>a/b,'^':(a,b)=>a**b};
+  const precedence = {'+':1,'-':1,'*':2,'/':2,'^':4};
+  let index = 0;
+  function atom() {
+    const token=tokens[index++];
+    if (token === '+' || token === '-') {
+      const inner=parse(3);return token==='-' ? (x,y)=>-inner(x,y) : inner;
+    }
+    if (token === '(' || Object.hasOwn(mathFunctions,token)) {
+      if (token !== '(' && tokens[index++] !== '(') throw Error('Posa l’argument entre parèntesis.');
+      const inner=parse(0);
+      if (tokens[index++] !== ')') throw Error('Falta tancar un parèntesi.');
+      return token === '(' ? inner : (x,y)=>mathFunctions[token](inner(x,y));
+    }
+    if (token === 'x') return x=>x;
+    if (token === 'y' && allowY) return (x,y)=>y;
+    if (token === 'pi') return ()=>Math.PI;
+    if (token === 'e') return ()=>Math.E;
+    if (token && params.has(token)){const value=params.get(token);return ()=>value;}
+    if (token && /^\d|^\./.test(token)) return ()=>Number(token);
+    throw Error('Falta un nombre, una x o un parèntesi.');
+  }
+  function parse(level) {
+    let left=atom();
+    while (index < tokens.length) {
+      const token=tokens[index];
+      const implicit=/^(?:[\d.(]|x|y|e|pi|sqrt|abs|sin|cos|tan|ln|log|exp)/.test(token)||params.has(token);
+      const signsAdjacent=/\d|\./.test(tokens[index-1]?.at(-1)) && /^[\d.]/.test(token);
+      if (implicit && signsAdjacent) throw Error('Revisa el nombre decimal.');
+      const operator=implicit?'*':token;
+      const power=precedence[operator];
+      if (!power || power < level) break;
+      if (!implicit) index++;
+      const right=parse(power + (operator==='^'?0:1)), previous=left;
+      left=(x,y)=>operations[operator](previous(x,y),right(x,y));
+    }
+    return left;
+  }
+  const evaluate=parse(0);
+  if (index!==tokens.length) throw Error('Revisa els parèntesis.');
+  return evaluate;
+}
+function compileGraphExpression(expression){
+  const [left,right,...extra]=expression.split('=').map(part=>part.trim());
+  if(right===undefined)return {calculate:compileFunction(left),implicit:false};
+  if(extra.length||!left||!right)throw Error('Escriu una expressió a cada costat del signe igual.');
+  if(/^f\s*\(\s*x\s*\)$/i.test(left)||(/^y$/i.test(left)&&!/y/i.test(right)))
+    return {calculate:compileFunction(right),implicit:false};
+  const lhs=compileFunction(left,true),rhs=compileFunction(right,true);
+  return {calculate:(x,y)=>lhs(x,y)-rhs(x,y),implicit:true};
+}
+function parseGraphDomain(source=''){
+  const text=source.trim().replace(/[−–]/g,'-');
+  if(!text||/^(ℝ|R|reals)$/i.test(text))return [{lo:-Infinity,hi:Infinity}];
+  function endpoint(raw){
+    const value=raw.trim().replace(',','.');
+    if(/^[+]?(∞|inf|infinity)$/i.test(value))return Infinity;
+    if(/^-(∞|inf|infinity)$/i.test(value))return -Infinity;
+    return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)?Number(value):NaN;
+  }
+  return text.split(/∪|\s+U\s+/i).map(part=>{
+    const term=part.trim(),first=term[0],last=term.at(-1),inside=term.slice(1,-1);
+    const limits=inside.split(inside.includes(';')?';':',');
+    const [lo,hi]=limits.map(endpoint);
+    if(!['[','(',']'].includes(first)||![']',')','['].includes(last)||limits.length!==2||!(lo<hi))
+      throw Error('Revisa el domini. Escriu intervals com [−2; 3) o (−∞; 0] ∪ [2; ∞).');
+    return {lo,hi,loClosed:first==='[',hiClosed:last===']'};
+  });
+}
+function interpolationDifferences(points){
+  if(points.length<2)throw Error('Afegeix almenys dos punts a la gràfica.');
+  const xs=points.map(point=>point.x),coefficients=points.map(point=>point.y);
+  if(new Set(xs).size!==xs.length)throw Error('Cada punt ha de tenir una coordenada x diferent.');
+  for(let order=1;order<xs.length;order++){
+    for(let i=xs.length-1;i>=order;i--){
+      coefficients[i]=(coefficients[i]-coefficients[i-1])/(xs[i]-xs[i-order]);
+    }
+  }
+  if(!coefficients.every(Number.isFinite))throw Error('No s’ha pogut calcular el polinomi amb aquestes coordenades.');
+  return {xs,coefficients};
+}
+function interpolationPolynomial(points){
+  const {xs,coefficients}=interpolationDifferences(points);
+  return x=>{
+    let y=coefficients.at(-1);
+    for(let i=xs.length-2;i>=0;i--)y=coefficients[i]+(x-xs[i])*y;
+    return y;
+  };
+}
+function interpolationLabel(points){
+  const {xs,coefficients}=interpolationDifferences(points);
+  let expanded=[coefficients.at(-1)];
+  for(let i=xs.length-2;i>=0;i--){
+    const next=Array(expanded.length+1).fill(0);
+    for(const [power,value] of expanded.entries()){
+      next[power]-=xs[i]*value;next[power+1]+=value;
+    }
+    next[0]+=coefficients[i];expanded=next;
+  }
+  const terms=[];
+  const rounded=expanded.map(coefficient=>Math.round(coefficient*10)/10);
+  const approximate=expanded.some((value,i)=>Math.abs(value-rounded[i])>1e-10);
+  for(let power=rounded.length-1;power>=0;power--){
+    const coefficient=rounded[power];
+    if(!coefficient)continue;
+    const magnitude=Math.abs(coefficient);
+    const value=power&&magnitude===1?'':magnitude.toLocaleString('ca',{maximumFractionDigits:1,useGrouping:false});
+    terms.push((coefficient<0?(terms.length?' − ':'−'):(terms.length?' + ':''))+value+
+      (power?'x'+(power>1?'⁰¹²³⁴⁵⁶⁷⁸⁹'[power]??'^'+power:''):''));
+  }
+  return (approximate?'y ≈ ':'y = ')+(terms.join('')||'0');
+}
+function graphEquationLabel(expression){
+  return expression.includes('=')?expression:('y = '+expression);
+}
+function functionPath(calculate,{xMin,xSpan,ySpan,side,x,y},{lo,hi}){
+  const left=Math.max(xMin,lo),right=Math.min(xMin+xSpan,hi);
+  if(left>=right)return '';
+  const count=Math.max(2,Math.ceil(720*((right-left)/xSpan)));
+  let path='',previous=null;
+  for(let i=0;i<=count;i++){
+    const t=i===count?right:left+(right-left)*(i/count),value=calculate(t),px=x(t),py=y(value);
+    if(!Number.isFinite(py)||py< -side*10||py>side*11){previous=null;continue;}
+    path+=((previous===null||Math.abs(value-previous)>ySpan)?'M':'L')+px.toFixed(2)+' '+py.toFixed(2);
+    previous=value;
+  }
+  return path;
+}
+function relationPath(calculate,{margin,side,xMin,xSpan,yMax,ySpan}){
+  const grid=128,step=side/grid;
+  const valueAt=(x,y)=>calculate(xMin+xSpan*x/grid,yMax-ySpan*y/grid);
+  const corners=[[0,0],[1,0],[1,1],[0,1]];
+  const format=([x,y])=>(margin+x*step).toFixed(2)+' '+(margin+y*step).toFixed(2);
+  const sampleRow=y=>Array.from({length:grid+1},(_,x)=>valueAt(x,y));
+  let path='',top=sampleRow(0);
+  for(let row=0;row<grid;row++){
+    const bottom=sampleRow(row+1);
+    for(let col=0;col<grid;col++){
+      const values=[top[col],top[col+1],bottom[col+1],bottom[col]];
+      if(!values.every(Number.isFinite)||values.every(v=>v>=0)||values.every(v=>v<0))continue;
+      const crossings=[];
+      for(let a=0;a<4;a++){
+        const b=(a+1)%4,v=values[a],w=values[b];
+        if((v<0)===(w<0))continue;
+        const t=Math.abs(v)/(Math.abs(v)+Math.abs(w));
+        const [ax,ay]=corners[a],[bx,by]=corners[b];
+        crossings.push([col+ax+(bx-ax)*t,row+ay+(by-ay)*t]);
+      }
+      if(crossings.length===4&&(valueAt(col+.5,row+.5)<0)!==(values[0]<0))
+        crossings.unshift(crossings.pop());
+      for(let i=0;i<crossings.length;i+=2)
+        path+='M'+format(crossings[i])+'L'+format(crossings[i+1]);
+    }
+    top=bottom;
+  }
+  return path;
 }
 function snapStraight(active,anchor,point,zoom,initial=false){
   const dx=point.x-anchor.x,dy=point.y-anchor.y;
@@ -1692,7 +1953,7 @@ function renderCards() {
       card.dataset.markKind=item.markKind;
       lessonMarkBody(item,body);
     }
-    if (item.kind === 'graph') body.append(graphSVG(item));
+    if (item.kind === 'graph') body.append(...graphCardContent(item,false));
     if (item.kind === 'table') body.append(tableDOM(item));
     if (item.kind==='image'){
       const image=document.createElement('img');image.src=item.src;image.alt=item.name;image.draggable=false;body.append(image);
@@ -1810,53 +2071,6 @@ function curveDetails(curve,index){
   return typeof curve==='string'?{expression:curve,color:curveColor(index)}:curve;
 }
 const mathFunctions = {sqrt:Math.sqrt,abs:Math.abs,sin:Math.sin,cos:Math.cos,tan:Math.tan,ln:Math.log,log:Math.log10,exp:Math.exp};
-function compileFunction(expression) {
-  const source = expression.toLowerCase().trim().replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/,'')
-    .replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/,/g,'.')
-    .replace(/π/g,'pi').replace(/√\s*\(/g,'sqrt(').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'');
-  if (!source || source.length > 160) throw Error('Escriu una expressió de fins a 160 caràcters.');
-  const tokens = source.match(/\d+(?:\.\d*)?|\.\d+|sqrt|abs|sin|cos|tan|ln|log|exp|pi|[xe()+*/^-]/g) || [];
-  if (tokens.join('') !== source) throw Error('Revisa els símbols de la funció.');
-  const operations = {'+':(a,b)=>a+b,'-':(a,b)=>a-b,'*':(a,b)=>a*b,'/':(a,b)=>a/b,'^':(a,b)=>a**b};
-  const precedence = {'+':1,'-':1,'*':2,'/':2,'^':4};
-  let index = 0;
-  function atom() {
-    const token=tokens[index++];
-    if (token === '+' || token === '-') {
-      const inner=parse(3);return token==='-' ? x=>-inner(x) : inner;
-    }
-    if (token === '(' || Object.hasOwn(mathFunctions,token)) {
-      if (token !== '(' && tokens[index++] !== '(') throw Error('Posa l’argument entre parèntesis.');
-      const inner=parse(0);
-      if (tokens[index++] !== ')') throw Error('Falta tancar un parèntesi.');
-      return token === '(' ? inner : x=>mathFunctions[token](inner(x));
-    }
-    if (token === 'x') return x=>x;
-    if (token === 'pi') return ()=>Math.PI;
-    if (token === 'e') return ()=>Math.E;
-    if (token && /^\d|^\./.test(token)) return ()=>Number(token);
-    throw Error('Falta un nombre, una x o un parèntesi.');
-  }
-  function parse(level) {
-    let left=atom();
-    while (index < tokens.length) {
-      const token=tokens[index];
-      const implicit=/^(?:[\d.(]|x|e|pi|sqrt|abs|sin|cos|tan|ln|log|exp)/.test(token);
-      const signsAdjacent=/\d|\./.test(tokens[index-1]?.at(-1)) && /^[\d.]/.test(token);
-      if (implicit && signsAdjacent) throw Error('Revisa el nombre decimal.');
-      const operator=implicit?'*':token;
-      const power=precedence[operator];
-      if (!power || power < level) break;
-      if (!implicit) index++;
-      const right=parse(power + (operator==='^'?0:1)), previous=left;
-      left=x=>operations[operator](previous(x),right(x));
-    }
-    return left;
-  }
-  const evaluate=parse(0);
-  if (index!==tokens.length) throw Error('Revisa els parèntesis.');
-  return evaluate;
-}
 let editingGraph = null;
 let graphPointTarget = null;
 let pointIndex = -1;
