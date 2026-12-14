@@ -1995,6 +1995,15 @@ function graphAlgebraPanel(item,interactive){
     dot.style.setProperty('--dot',color);dot.toggleAttribute('data-hidden',Boolean(hidden));dot.disabled=!interactive;
     dot.title=hidden?'Mostra':'Amaga';
     const label=document.createElement('button');label.type='button';label.className='graph-algebra-text';label.textContent=text;label.disabled=!interactive;
+    // les funcions es veuen escrites com a fórmula (LaTeX), amb les lletres dels lliscadors
+    if(kind==='function'){
+      const curve=item.functions.find((entry,index)=>graphCurveName(item,index)===name),details=curve&&curveDetails(curve,item.functions.indexOf(curve));
+      if(details?.expression&&!details.interpolation)try{
+        const body=expressionToLatex(details.expression,null);
+        const source=(/[=<>≤≥]/.test(details.expression)?name+':\ '+body:name+'(x) = '+body)+(details.domain?',\ '+details.domain.replace(/[{}\\]/g,''):'');
+        label.textContent='';katex.render(source,label,{output:'mathml',throwOnError:true,trust:false});label.title=text;label.classList.add('latex');
+      }catch{label.textContent=text;}
+    }
     entry.append(dot,label);list.append(entry);
     return entry;
   };
@@ -2654,6 +2663,16 @@ function positionCard(item) {
   style.left=item.x/zoom+'px';style.top=item.y/zoom+'px';style.width=item.w/zoom+'px';
   style.height=item.kind==='exercise'?'auto':item.h/zoom+'px';
   if(item.kind==='classMarker')style.setProperty('--marker-height',item.h+'px');
+  // peça enganxada a una gràfica: només es veu dins la zona de la gràfica
+  if(item.graphAnchor){
+    const graph=current().items.find(entry=>entry.id===item.graphAnchor.graph);
+    if(graph){
+      const z=zoom,side=graph.algebra?graph.w*(graph.algebraFrac??.383):0;
+      const left=graph.x+side,top=graph.y,right=graph.x+graph.w,bottom=graph.y+graph.h;
+      const inset=[Math.max(0,top-item.y),Math.max(0,item.x+item.w-right),Math.max(0,item.y+item.h-bottom),Math.max(0,left-item.x)].map(value=>value/z+'px');
+      style.clipPath=inset.every(v=>v==='0px')?'':`inset(${inset.join(' ')})`;
+    }
+  }
   const card=nodes.get(item.id);
   if(item.kind==='lessonMark'&&card?.isConnected)fitLessonMark(card,item);
   if(item.kind==='textBox'&&card?.isConnected)fitTextBox(card.firstElementChild,{...defaultTextStyle,...item.textStyle});

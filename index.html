@@ -1504,6 +1504,8 @@ function syncGraphBoardMode(){
   for(const item of graphWindows())if(!item.hidden&&Boolean(item.boardInk)!==wanted){item.boardInk=wanted;changed=true;}
   if(changed){if(wanted&&geoTool?.item?.window)stopGeoTool();renderCards();scheduleSave();requestPaint();}
 }
+// tornar a clicar l'eina que ja està triada també posa les gràfiques en mode «eines de la pissarra»
+document.addEventListener('pointerup',event=>{if(event.target.closest?.('button[data-tool]'))setTimeout(syncGraphBoardMode,0);},true);
 document.querySelectorAll('button[data-tool]').forEach(button => {
   button.onclick=()=>{
     const next=button.dataset.tool;
@@ -2443,6 +2445,15 @@ function graphAlgebraPanel(item,interactive){
     dot.style.setProperty('--dot',color);dot.toggleAttribute('data-hidden',Boolean(hidden));dot.disabled=!interactive;
     dot.title=hidden?'Mostra':'Amaga';
     const label=document.createElement('button');label.type='button';label.className='graph-algebra-text';label.textContent=text;label.disabled=!interactive;
+    // les funcions es veuen escrites com a fórmula (LaTeX), amb les lletres dels lliscadors
+    if(kind==='function'){
+      const curve=item.functions.find((entry,index)=>graphCurveName(item,index)===name),details=curve&&curveDetails(curve,item.functions.indexOf(curve));
+      if(details?.expression&&!details.interpolation)try{
+        const body=expressionToLatex(details.expression,null);
+        const source=(/[=<>≤≥]/.test(details.expression)?name+':\ '+body:name+'(x) = '+body)+(details.domain?',\ '+details.domain.replace(/[{}\\]/g,''):'');
+        label.textContent='';katex.render(source,label,{output:'mathml',throwOnError:true,trust:false});label.title=text;label.classList.add('latex');
+      }catch{label.textContent=text;}
+    }
     entry.append(dot,label);list.append(entry);
     return entry;
   };
@@ -6801,7 +6812,7 @@ function wireGraphWindowChrome(set){
       else{item.w=Math.max(260/zoom,drag.world.w+dx/zoom);item.h=Math.max(180/zoom,drag.world.h+dy/zoom);}
     }
     if(drag.mode==='size'){syncGraphWindowAspect(item,drag.unit);refreshGraphPicture(item);}
-    placeGraphWindow(item);
+    placeGraphWindow(item);requestPaint();
   });
   window.addEventListener('pointerup',event=>{
     if(!drag||event.pointerId!==drag.id)return;
@@ -7316,6 +7327,16 @@ function placeGraphAnchor(item,frame,camera){
   a.last=anchorRectKey(item);
   if(nodes.has(item.id))positionCard(item);
 }
+// una peça enganxada només es veu dins la zona de la gràfica
+function clipGraphAnchored(item,frame,camera){
+  const node=nodes.get(item.id);
+  if(!node)return;
+  const z=item.kind!=='textBox'?item.graphAnchor?.z||1:1,{plot}=frame;
+  const left=(plot.left-camera.x)/camera.zoom,top=(plot.top-camera.y)/camera.zoom,right=left+plot.width/camera.zoom,bottom=top+plot.height/camera.zoom;
+  const inset=[Math.max(0,top-item.y),Math.max(0,item.x+item.w-right),Math.max(0,item.y+item.h-bottom),Math.max(0,left-item.x)].map(value=>value/z+'px');
+  const value=inset.every(v=>v==='0px')?'':`inset(${inset.join(' ')})`;
+  if(node.style.clipPath!==value)node.style.clipPath=value;
+}
 function syncGraphAnchors(camera){
   const sheet=current(),windows=graphWindows(),frames=new Map(windows.map(entry=>[entry.id,graphAnchorFrame(entry)]));
   const seed=anchorSheet!==sheet;anchorSheet=sheet;
@@ -7340,6 +7361,8 @@ function syncGraphAnchors(camera){
           changed=true;
         }else placeGraphAnchor(item,frame,camera);
       }
+      if(visible&&item.graphAnchor)clipGraphAnchored(item,frame,camera);
+      else if(node&&!item.graphAnchor)node.style.clipPath='';
     }else if(!seed&&!busy&&seen!==key){
       const graph=windows.filter(entry=>entry.boardInk&&frames.get(entry.id)&&anchorCenterInside(item,frames.get(entry.id),camera)).at(-1);
       if(graph){setGraphAnchor(item,graph,frames.get(graph.id),camera);positionCard(item);changed=true;}
@@ -7356,8 +7379,9 @@ function graphInkTarget(stroke){
   for(const item of graphWindows().filter(entry=>!entry.hidden&&entry.boardInk).reverse()){
     const plot=graphPlotRect(item);
     if(!plot)continue;
-    const inside=screen.filter(point=>point.x>=plot.left&&point.x<=plot.left+plot.width&&point.y>=plot.top&&point.y<=plot.top+plot.height).length;
-    if(inside>=screen.length*.6)return {item,plot,screen};
+    // el traç que comença dins la gràfica en forma part (el que surt fora no es veu)
+    const start=screen[0];
+    if(start.x>=plot.left&&start.x<=plot.left+plot.width&&start.y>=plot.top&&start.y<=plot.top+plot.height)return {item,plot,screen};
   }
   return null;
 }
