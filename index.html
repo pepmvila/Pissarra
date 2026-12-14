@@ -4192,9 +4192,10 @@ const shortcutGroups=[
     [kb('Espai')+' mantingut','Mà temporal; en deixar-lo, torna a l\'eina d\'abans'],[kb('Esc'),'Tanca el menú obert i posa la mà']]],
   ['Llapis i subratllador',[[either(kb('A')+' '+kb('D'),kb('←')+' '+kb('→')),'Color de l\'esquerra / de la dreta'],
     [either(kb('W')+' '+kb('S'),kb('↑')+' '+kb('↓')),'Gruix superior / inferior'],
+    [kb('W')+' '+kb('S')+' mantingudes','Tots els gruixos +1 / −1'],
     [kb('Q'),'Traç continu o discontinus (alterna); mantinguda, torna a continu'],[kb('T'),'Multicolor'],[kb('G'),'Gruix següent'],[kb('Intro'),'Selector de color RGB'],
     [kb('Maj')+' + clic','Recta des del principi']]],
-  ['Goma',[[either(kb('W')+' '+kb('S'),kb('↑')+' '+kb('↓')),'Gruix superior / inferior']]],
+  ['Goma',[[either(kb('W')+' '+kb('S'),kb('↑')+' '+kb('↓')),'Gruix superior / inferior'],[kb('W')+' '+kb('S')+' mantingudes','Tots els gruixos +1 / −1']]],
   ['Figures (amb el menú obert)',[[kb('Q'),'Segment'],[kb('W'),'Fletxa'],[kb('E'),'Rectangle'],[kb('R'),'Quadrat'],[kb('T'),'El·lipse'],
     [kb('Y'),'Cercle'],[kb('U'),'Triangle'],['Arrossegar','Dibuixa la figura de l\'inici al final'],[kb('Maj')+' en arrossegar','Rectangle i el·lipse proporcionats']]],
   ['Selecció',[[kb('Supr'),'Esborra la selecció'],[kb('Ctrl','D'),'Duplica la selecció'],['Fletxes','Mou la selecció ('+kb('Maj')+': més ràpid)'],
@@ -4221,6 +4222,26 @@ document.addEventListener('click',event=>{
   if(button&&event.detail>0&&!button.closest('dialog,#context'))button.blur();
 });
 
+const widthKeyHold={};
+function stepWidthSlot(step){
+  const next=activePalette().widthSlot+step;
+  if(next>=0&&next<widthButtons.length)widthButtons[next].click();
+}
+function shiftAllWidths(step){
+  const palette=activePalette();
+  if(!palette)return;
+  palette.widths=palette.widths.map(width=>Math.round(Math.min(48,Math.max(Math.min(width,.25),width+step))*1000)/1000);
+  $('inkWidth').value=String(palette.widths[palette.widthSlot]);
+  syncPalette();
+  $('status').textContent='Gruixos: '+palette.widths.map(width=>String(width).replace('.',',')).join(' · ');
+}
+document.addEventListener('keyup',event=>{
+  const key=event.key.toLowerCase(),hold=widthKeyHold[key];
+  if(!hold)return;
+  if(hold!=='held'){clearTimeout(hold);stepWidthSlot(key==='w'?1:-1);}
+  delete widthKeyHold[key];
+});
+window.addEventListener('blur',()=>{for(const key in widthKeyHold){if(widthKeyHold[key]!=='held')clearTimeout(widthKeyHold[key]);delete widthKeyHold[key];}});
 let lineKeyHold=null;
 function setLineContinuous(){
   lineMode=3;$('lineStyle').click(); // el clic fa 3 → 0 i ho aplica també a la selecció
@@ -4300,7 +4321,12 @@ function handleBoardShortcut(event){
       // W/S o ↑/↓: gruix superior o inferior. A/D o ←/→: color de l'esquerra o de la dreta.
       const widthStep={w:1,arrowup:1,s:-1,arrowdown:-1}[key];
       const colorStep={a:-1,arrowleft:-1,d:1,arrowright:1}[key];
-      if(widthStep){
+      if(widthStep&&(key==='w'||key==='s')){
+        // W/S: un toc tria el gruix superior/inferior; mantenir-la premuda suma/resta 1 a tots els gruixos
+        event.preventDefault();
+        if(!event.repeat&&!widthKeyHold[key])widthKeyHold[key]=setTimeout(()=>{widthKeyHold[key]='held';shiftAllWidths(widthStep);},450);
+        return true;
+      }else if(widthStep){
         const next=activePalette().widthSlot+widthStep;
         repeatable=true;
         action=()=>{if(next>=0&&next<widthButtons.length)widthButtons[next].click();};
