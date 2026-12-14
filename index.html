@@ -186,6 +186,16 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #inkOptions{position:fixed;z-index:1;max-width:calc(100vw - 16px)}
 .ink-options-open .wheel-row{margin-bottom:50px}
 #header{width:max-content;max-width:100%;left:auto;border:1px solid var(--line);border-top:0;border-right:0;border-bottom-left-radius:11px}
+/* Bloc del rellotge més gran, separat de la vora; les finestres, a dalt de tot a la dreta */
+#header{top:max(8px,env(safe-area-inset-top));right:calc(max(8px,env(safe-area-inset-right)) + 54px);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 18px #1b2d3322}
+#header #boardTabs{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
+#header .session-bar{gap:12px;padding:7px 14px 7px 10px}
+#header .header-menus{gap:5px}
+#header .header-menus .header-toggle{width:42px;height:32px;min-height:32px;border-radius:9px}
+#header .header-menus .header-toggle svg{width:22px;height:22px}
+#header #wallClock{font-size:2.9em}
+#header #timerButton{width:50px;height:50px;min-height:50px;border-radius:12px}
+#header #timerButton svg{width:28px;height:28px}
 #header .session-bar{border-bottom:0}
 #sessionBadge{max-width:min(34vw,245px)}
 #boardTabs{position:absolute;z-index:4;top:calc(100% + 6px);right:max(8px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;background:#eef4f2;border:1px solid #c5d6d0;border-radius:9px}
