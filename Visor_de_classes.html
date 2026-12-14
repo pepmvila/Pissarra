@@ -1214,7 +1214,7 @@ function adaptInkColor(color,kind='pen',background=boardBackground().color){
   if(adaptedInk.has(key))return adaptedInk.get(key);
   const lighter=boardIsDark(background),highlighter=kind==='highlighter';
   // Sobre fons fosc es demana més contrast: el traç ha de destacar com el guix.
-  const target=highlighter?(lighter?2.4:1.45):(lighter?4.5:3);
+  const target=highlighter?(lighter?2.4:1.45):(lighter?4.5:2.5);
   const seen=value=>highlighter?mixColors(background,value,lighter?.5:.34):value;
   const enough=value=>colorContrast(seen(value),background)>=target;
   let result=color.toLowerCase();
