@@ -1440,25 +1440,120 @@ function snapStraight(active,anchor,point,zoom,initial=false){
   if(snap.free)return point;
   return axis==='horizontal'?{x:point.x,y:anchor.y}:{x:anchor.x,y:point.y};
 }
-function lineItem(item){return item?.kind==='shape'&&['line','arrow'].includes(item.shape);}
-function isInkStroke(stroke){return ['pen','highlighter'].includes(stroke.kind);}
+const lineShapes=['line','arrow','arrowBack','arrowBoth','ray','infiniteLine'];
+function lineItem(item){return item?.kind==='shape'&&lineShapes.includes(item.shape);}
 function itemLinePoints(item){
-  const points=item.endpoints??[{x:item.w*.035,y:item.h*(128/140)},{x:item.w*.965,y:item.h*(12/140)}];
+  const points=item.endpoints??[{x:0,y:item.h},{x:item.w,y:0}];
   return points.map(({x,y})=>({x:x+item.x,y:y+item.y}));
+}
+// Extrems que es dibuixen: la semirecta s'allarga més enllà del segon punt i la recta, pels dos costats.
+function lineDrawnEnds(item,a,b){
+  const length=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/length,uy=(b.y-a.y)/length,far=60000;
+  const start=item.shape==='infiniteLine'?{x:a.x-ux*far,y:a.y-uy*far}:a;
+  const end=['ray','infiniteLine'].includes(item.shape)?{x:b.x+ux*far,y:b.y+uy*far}:b;
+  return [start,end];
 }
 function shapeLineSVG(item){
   const picture=svg('svg',{viewBox:'0 0 '+item.w+' '+item.h,preserveAspectRatio:'none','aria-hidden':'true'});
   const [a,b]=itemLinePoints(item).map(point=>({x:point.x-item.x,y:point.y-item.y}));
-  let path=`M${a.x} ${a.y}L${b.x} ${b.y}`;
-  const angle=Math.atan2(b.y-a.y,b.x-a.x),arrow=Math.min(Math.hypot(b.x-a.x,b.y-a.y)*.34,22);
-  if(item.shape==='arrow'){
-    for(const offset of [-.47,.47]){
-      const x=b.x-arrow*Math.cos(angle+offset),y=b.y-arrow*Math.sin(angle+offset);
-      path+=`M${x} ${y}L${b.x} ${b.y}`;
-    }
-  }
+  const [start,end]=lineDrawnEnds(item,a,b);
+  let path=`M${start.x} ${start.y}L${end.x} ${end.y}`;
+  const arrow=Math.min(Math.hypot(b.x-a.x,b.y-a.y)*.34,22);
+  const head=(tip,from)=>{
+    const angle=Math.atan2(tip.y-from.y,tip.x-from.x);
+    for(const offset of [-.47,.47])path+=`M${tip.x-arrow*Math.cos(angle+offset)} ${tip.y-arrow*Math.sin(angle+offset)}L${tip.x} ${tip.y}`;
+  };
+  if(['arrow','arrowBoth'].includes(item.shape))head(b,a);
+  if(['arrowBack','arrowBoth'].includes(item.shape))head(a,b);
   const style=figureStroke(picture,item);
   appendFigureOutline(picture,svg('path',{d:path,'data-outline':''}),item,style);
+  // Punts que defineixen la semirecta (origen) i la recta (els dos)
+  const dot=point=>picture.append(svg('circle',{cx:point.x,cy:point.y,r:Math.max(2.6,(item.outlineWidth??2.4)*1.15),fill:style.stroke==='none'?item.color:item.color}));
+  if(item.shape==='ray')dot(a);
+  if(item.shape==='infiniteLine'){dot(a);dot(b);}
+  return picture;
+}
+// Polígons, arcs, sectors i angles: vèrtexs normalitzats dins del requadre (que és la mida real).
+function polygonSVG(item){
+  const W=Math.max(item.w,.0001),H=Math.max(item.h,.0001);
+  const picture=svg('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none','aria-hidden':'true'});
+  const styles=figureStroke(picture,item);
+  if(item.circle)picture.append(svg('ellipse',{cx:W/2,cy:H/2,rx:W/2,ry:H/2,fill:'none',stroke:'#9ca3af','stroke-width':1.6,'vector-effect':'non-scaling-stroke'}));
+  const points=(item.vertices??[]).map(vertex=>`${+(vertex.x*W).toFixed(3)},${+(vertex.y*H).toFixed(3)}`).join(' ');
+  const open=item.open||item.openPath;
+  const geometry=svg(open?'polyline':'polygon',{points});
+  if(open)geometry.setAttribute('fill','none');else setShapeFill(picture,geometry,item);
+  picture.append(geometry);
+  appendFigureOutline(picture,geometry,item,styles);
+  if(item.angleMark&&item.vertices?.length===3)appendAngleMark(picture,item,W,H,styles);
+  return picture;
+}
+function appendAngleMark(picture,item,W,H,styles){
+  const [p1,v,p2]=item.vertices.map(vertex=>({x:vertex.x*W,y:vertex.y*H}));
+  const a1=Math.atan2(p1.y-v.y,p1.x-v.x),a2=Math.atan2(p2.y-v.y,p2.x-v.x);
+  const shortest=Math.min(Math.hypot(p1.x-v.x,p1.y-v.y),Math.hypot(p2.x-v.x,p2.y-v.y));
+  const r=Math.max(10,Math.min(34,shortest*.3)),degrees=item.angleMark.degrees;
+  // L'angle va del primer costat al segon en sentit antihorari (a la pantalla, y cap avall)
+  const sweep=-degrees*Math.PI/180;
+  const end={x:v.x+r*Math.cos(a1+sweep),y:v.y+r*Math.sin(a1+sweep)},start={x:v.x+r*Math.cos(a1),y:v.y+r*Math.sin(a1)};
+  const mark=degrees===90
+    ?`M${v.x+r*.7*Math.cos(a1)} ${v.y+r*.7*Math.sin(a1)}L${v.x+r*.7*Math.SQRT2*Math.cos(a1-Math.PI/4)} ${v.y+r*.7*Math.SQRT2*Math.sin(a1-Math.PI/4)}L${v.x+r*.7*Math.cos(a2)} ${v.y+r*.7*Math.sin(a2)}`
+    :`M${start.x} ${start.y}A${r} ${r} 0 ${degrees>180?1:0} 0 ${end.x} ${end.y}`;
+  const arc=svg('path',{d:mark});
+  for(const [key,value] of Object.entries(styles))arc.setAttribute(key,value);
+  arc.setAttribute('stroke-width',Math.max(1.2,(item.outlineWidth??2.4)*.7));arc.setAttribute('stroke-dasharray','none');arc.setAttribute('fill','none');
+  picture.append(arc);
+  const middle=a1+sweep/2,label=svg('text',{x:v.x+(r+15)*Math.cos(middle),y:v.y+(r+15)*Math.sin(middle),fill:item.color,'font-size':17,'font-weight':600,
+    'text-anchor':'middle','dominant-baseline':'central','font-family':'system-ui,sans-serif'});
+  label.textContent=String(degrees).replace('.',',')+'°';
+  picture.append(label);
+}
+// Cossos geomètrics en perspectiva cavallera: arestes visibles contínues i amagades discontínues.
+const solidKinds={cube:'Cub',cuboid:'Prisma rectangular',triPrism:'Prisma triangular',pyramid:'Piràmide',cylinder:'Cilindre',cone:'Con',sphere:'Esfera'};
+function solidGeometry(kind,W,H){
+  const k=.3,dx=W*k,dy=H*k,P=(x,y)=>`${+x.toFixed(3)} ${+y.toFixed(3)}`;
+  if(kind==='cube'||kind==='cuboid'){
+    const fx=W-dx,fy=dy;
+    return {outline:`M${P(0,fy)}L${P(dx,0)}L${P(W,0)}L${P(W,H-dy)}L${P(fx,H)}L${P(0,H)}Z`,
+      visible:`M${P(0,fy)}H${fx}V${H}H0Z M${P(0,fy)}L${P(dx,0)}H${W}L${P(fx,fy)} M${P(W,0)}V${H-dy}L${P(fx,H)}`,
+      hidden:`M${P(dx,0)}V${H-dy}H${W} M${P(dx,H-dy)}L${P(0,H)}`};
+  }
+  if(kind==='triPrism'){
+    const fx=W-dx,apex=[fx/2,dy];
+    return {outline:`M${P(0,H)}L${P(...apex)}L${P(apex[0]+dx,0)}L${P(W,H-dy)}L${P(fx,H)}Z`,
+      visible:`M${P(0,H)}L${P(...apex)}L${P(fx,H)}Z M${P(...apex)}L${P(apex[0]+dx,0)}L${P(W,H-dy)}L${P(fx,H)}`,
+      hidden:`M${P(apex[0]+dx,0)}L${P(dx,H-dy)}L${P(W,H-dy)} M${P(dx,H-dy)}L${P(0,H)}`};
+  }
+  if(kind==='pyramid'){
+    const by=H*.22,A=[0,H],B=[W*.72,H],C=[W,H-by],D=[W*.28,H-by],E=[W*.5,0];
+    return {outline:`M${P(...A)}L${P(...E)}L${P(...C)}L${P(...B)}Z`,
+      visible:`M${P(...A)}L${P(...B)}L${P(...C)}M${P(...E)}L${P(...A)}M${P(...E)}L${P(...B)}M${P(...E)}L${P(...C)}`,
+      hidden:`M${P(...C)}L${P(...D)}L${P(...A)}M${P(...E)}L${P(...D)}`};
+  }
+  const e=Math.min(H*.14,W*.22),rx=W/2;
+  if(kind==='cylinder')return {outline:`M0 ${e}A${rx} ${e} 0 0 1 ${W} ${e}V${H-e}A${rx} ${e} 0 0 1 0 ${H-e}Z`,
+    visible:`M0 ${e}A${rx} ${e} 0 1 1 ${W} ${e}A${rx} ${e} 0 1 1 0 ${e}V${H-e}A${rx} ${e} 0 0 0 ${W} ${H-e}V${e}`,
+    hidden:`M0 ${H-e}A${rx} ${e} 0 0 1 ${W} ${H-e}`};
+  if(kind==='cone')return {outline:`M${rx} 0L${W} ${H-e}A${rx} ${e} 0 0 1 0 ${H-e}Z`,
+    visible:`M0 ${H-e}L${rx} 0L${W} ${H-e}A${rx} ${e} 0 0 1 0 ${H-e}`,
+    hidden:`M0 ${H-e}A${rx} ${e} 0 0 1 ${W} ${H-e}`};
+  const ry=H/2,eq=H*.13;
+  return {outline:`M0 ${ry}A${rx} ${ry} 0 1 1 ${W} ${ry}A${rx} ${ry} 0 1 1 0 ${ry}Z`,
+    visible:`M0 ${ry}A${rx} ${ry} 0 1 1 ${W} ${ry}A${rx} ${ry} 0 1 1 0 ${ry}M0 ${ry}A${rx} ${eq} 0 0 0 ${W} ${ry}`,
+    hidden:`M0 ${ry}A${rx} ${eq} 0 0 1 ${W} ${ry}`};
+}
+function solidSVG(item){
+  const W=Math.max(item.w,.0001),H=Math.max(item.h,.0001);
+  const picture=svg('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none','aria-hidden':'true'});
+  const styles=figureStroke(picture,item),geometry=solidGeometry(item.solid,W,H);
+  const area=svg('path',{d:geometry.outline,stroke:'none'});
+  setShapeFill(picture,area,item);picture.append(area);
+  const hidden=svg('path',{d:geometry.hidden,fill:'none'});
+  for(const [key,value] of Object.entries(styles))hidden.setAttribute(key,value);
+  const width=item.outlineWidth??2.4;
+  hidden.setAttribute('stroke-width',Math.max(1,width*.75));hidden.setAttribute('stroke-dasharray',`${width*2.6+3} ${width*2.2+3}`);hidden.setAttribute('opacity','.75');
+  picture.append(hidden);
+  appendFigureOutline(picture,svg('path',{d:geometry.visible,fill:'none'}),item,styles);
   return picture;
 }
 function shapeOutline(item){
@@ -1506,21 +1601,10 @@ function outlineIntersects(points,polygon){
   return false;
 }
 
-function polygonSVG(item){
-  const picture=svg('svg',{viewBox:'0 0 1000 1000',preserveAspectRatio:'none','aria-hidden':'true'});
-  const styles=figureStroke(picture,item);
-  // Circumferència circumscrita (en gris), quan la figura es dona pel radi
-  if(item.circle)picture.append(svg('ellipse',{cx:500,cy:500,rx:500,ry:500,fill:'none',stroke:'#9ca3af','stroke-width':1.6,'vector-effect':'non-scaling-stroke'}));
-  const points=(item.vertices??[]).map(vertex=>`${+(vertex.x*1000).toFixed(2)},${+(vertex.y*1000).toFixed(2)}`).join(' ');
-  const geometry=svg(item.open?'polyline':'polygon',{points});
-  if(item.open)geometry.setAttribute('fill','none');else setShapeFill(picture,geometry,item);
-  picture.append(geometry);
-  appendFigureOutline(picture,geometry,item,styles);
-  return picture;
-}
 function shapeSVG(item) {
   if(lineItem(item))return shapeLineSVG(item);
   if(item.shape==='polygon')return polygonSVG(item);
+  if(item.shape==='solid')return solidSVG(item);
   const picture = svg('svg',{viewBox:'0 0 200 140',preserveAspectRatio:'none','aria-hidden':'true'});
   const styles=figureStroke(picture,item);
   const shapes = {
@@ -2393,7 +2477,7 @@ function paintRegion(clientX,clientY,item,event){
   const style=$('fillStyle').value,color=$('inkColor').value;
   const alpha=style==='transparent'?Number($('fillOpacity').value)/100:1;
   const options={style,color,alpha,rainbow:rainbowColor,seed:(Math.random()*2147483647)|0};
-  if(item?.kind==='shape' && !['line','arrow'].includes(item.shape)){
+  if(item?.kind==='shape' && !lineItem(item)){
     const area=event.target.closest('[data-fill-area]');
     if(area){
       const matrix=area.getScreenCTM?.();
@@ -2453,7 +2537,7 @@ function drawInkFill(context,fill){
   context.restore();
 }
 function setShapeFill(picture,geometry,item){
-  if(['line','arrow'].includes(item.shape))return;
+  if(lineItem(item))return;
   geometry.dataset.fillArea='';
   // A transparent fill makes the inside of an unpainted shape tappable.
   geometry.setAttribute('fill','transparent');
