@@ -53,6 +53,11 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 #graphTools [data-geo-tool][aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
 .card.graph.window{pointer-events:auto}
 .card.graph-anchored{z-index:7}
+.graph-formula-box{overflow:visible;pointer-events:none}
+.graph-formula{display:inline-block;white-space:nowrap;padding:.15em .35em;border-radius:.3em;background:#ffffffd9;line-height:1.25;pointer-events:auto;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+.graph-formula:hover{box-shadow:0 0 0 1px #1682a280}
+.graph-formula.formula-selected{box-shadow:0 0 0 2px #f59e0b}
+
 .card.graph.window .graph-algebra{font-size:calc(14*var(--px,.15cqw))}
 .card.graph.window .graph-algebra-row{grid-template-columns:calc(14*var(--px,.15cqw)) 1fr;gap:calc(8*var(--px,.15cqw));padding:calc(7*var(--px,.15cqw)) calc(9*var(--px,.15cqw))}
 .card.graph.window .graph-algebra-row.graph-slider{grid-template-columns:calc(20*var(--px,.15cqw)) 1fr calc(40*var(--px,.15cqw)) calc(22*var(--px,.15cqw));font-size:calc(14*var(--px,.15cqw))}
@@ -1693,6 +1698,192 @@ function geoOnLine(line,point){
 }
 const geoDefaultColors={point:'#1d4ed8',dependentPoint:'#374151',polygon:'#9a3412',area:'#0e7c66',other:'#1f2937'};
 // Dibuixa la geometria dins del requadre de la gràfica (sense etiquetes)
+// ---- Fórmules en LaTeX dins la gràfica (els lliscadors hi surten amb el seu valor) ----
+function graphLatexNumber(value){
+  if(!Number.isFinite(value))return '?';
+  const rounded=Math.round(value*100)/100;
+  return String(Object.is(rounded,-0)?0:rounded).replace('.','{,}');
+}
+function expressionToLatex(source,params){
+  const text=String(source).replace(/\*\*/g,'^').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/π/g,'pi').trim();
+  // relacions (y = …, x² + y² = 4, …): cada costat per separat
+  let depth=0;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(c==='(')depth++;else if(c===')')depth--;
+    else if(depth===0&&/[=<>≤≥]/.test(c)){
+      const two=text.slice(i,i+2),op=['<=','>='].includes(two)?two:c,rest=text.slice(i+op.length);
+      const symbol={'=':'=','<':'<','>':'>','<=':'\\le','>=':'\\ge','≤':'\\le','≥':'\\ge'}[op];
+      return expressionToLatex(text.slice(0,i),params)+' '+symbol+' '+expressionToLatex(rest,params);
+    }
+  }
+  const tokens=[];
+  const pattern=/\s*(\d+(?:\.\d+)?|\.\d+|sqrt|abs|sin|cos|tan|ln|log|exp|pi|[A-Za-z]|[-+*/^(),])/y;
+  let position=0;
+  while(position<text.length){
+    pattern.lastIndex=position;
+    const match=pattern.exec(text);
+    if(!match){if(text.slice(position).trim())throw Error('format');break;}
+    tokens.push(match[1]);position=pattern.lastIndex;
+  }
+  let at=0;
+  const peek=()=>tokens[at],next=()=>tokens[at++];
+  const startsPrimary=token=>token!==undefined&&(/^[\d.]/.test(token)||/^[A-Za-z]/.test(token)||token==='(');
+  const functions=['sqrt','abs','sin','cos','tan','ln','log','exp'];
+  function primary(){
+    const token=next();
+    if(token===undefined)throw Error('format');
+    if(/^[\d.]/.test(token))return {t:'num',v:Number(token)};
+    if(token==='(') {const inner=expression();if(next()!==')')throw Error('format');return inner;}
+    if(functions.includes(token)){
+      const argument=peek()==='('?(next(),(()=>{const inner=expression();if(next()!==')')throw Error('format');return inner;})()):power();
+      return {t:'fn',f:token,a:argument};
+    }
+    if(token==='pi')return {t:'var',n:'\\pi'};
+    if(/^[A-Za-z]$/.test(token)){
+      if(params?.has(token)&&!['x','y'].includes(token))return {t:'num',v:params.get(token)};
+      return {t:'var',n:token};
+    }
+    throw Error('format');
+  }
+  function power(){
+    const base=primary();
+    if(peek()==='^'){next();return {t:'pow',b:base,e:unary()};}
+    return base;
+  }
+  function unary(){
+    if(peek()==='-'){next();return {t:'neg',a:unary()};}
+    if(peek()==='+'){next();return unary();}
+    return power();
+  }
+  function term(){
+    let left=unary();
+    for(;;){
+      const token=peek();
+      if(token==='*'){next();left={t:'mul',l:left,r:unary()};}
+      else if(token==='/'){next();left={t:'div',l:left,r:unary()};}
+      else if(startsPrimary(token))left={t:'mul',l:left,r:power()};
+      else return left;
+    }
+  }
+  function expression(){
+    let left=term();
+    while(peek()==='+'||peek()==='-'){const op=next();left={t:'add',op,l:left,r:term()};}
+    return left;
+  }
+  const tree=expression();
+  if(at<tokens.length)throw Error('format');
+  // simplificacions petites perquè els valors dels lliscadors quedin naturals (1x → x, −1x → −x, x + −2 → x − 2)
+  const isNum=(node,value)=>node.t==='num'&&node.v===value;
+  function simplify(node){
+    switch(node.t){
+      case 'add':{
+        const l=simplify(node.l),r=simplify(node.r);
+        if(isNum(r,0))return l;
+        if(isNum(l,0))return node.op==='+'?r:{t:'neg',a:r};
+        if(r.t==='num'&&r.v<0)return {t:'add',op:node.op==='+'?'-':'+',l,r:{t:'num',v:-r.v}};
+        if(r.t==='neg')return {t:'add',op:node.op==='+'?'-':'+',l,r:r.a};
+        if(r.t==='mul'&&r.l.t==='num'&&r.l.v<0)return {t:'add',op:node.op==='+'?'-':'+',l,r:simplify({t:'mul',l:{t:'num',v:-r.l.v},r:r.r})};
+        return {...node,l,r};
+      }
+      case 'mul':{
+        const l=simplify(node.l),r=simplify(node.r);
+        if(isNum(l,1))return r;
+        if(isNum(r,1))return l;
+        if(isNum(l,-1))return {t:'neg',a:r};
+        if(l.t==='num'&&r.t==='num')return {t:'num',v:l.v*r.v};
+        return {t:'mul',l,r};
+      }
+      case 'neg':{const a=simplify(node.a);if(a.t==='num')return {t:'num',v:-a.v};if(a.t==='neg')return a.a;return {t:'neg',a};}
+      case 'div':return {t:'div',l:simplify(node.l),r:simplify(node.r)};
+      case 'pow':return {t:'pow',b:simplify(node.b),e:simplify(node.e)};
+      case 'fn':return {t:'fn',f:node.f,a:simplify(node.a)};
+      default:return node;
+    }
+  }
+  const rank=node=>node.t==='add'?1:node.t==='neg'||(node.t==='num'&&node.v<0)?2:node.t==='mul'||node.t==='div'?2.5:node.t==='pow'?3:4;
+  const wrap=(node,min)=>rank(node)<min?'\\left('+latex(node)+'\\right)':latex(node);
+  function latex(node){
+    switch(node.t){
+      case 'num':return graphLatexNumber(node.v);
+      case 'var':return node.n;
+      case 'add':return latex(node.l)+' '+node.op+' '+wrap(node.r,node.op==='-'?2:1.5);
+      case 'neg':return '-'+wrap(node.a,2.5);
+      case 'div':return '\\frac{'+latex(node.l)+'}{'+latex(node.r)+'}';
+      case 'pow':return (node.b.t==='fn'&&node.b.f!=='sqrt'&&node.b.f!=='abs'?'\\left('+latex(node.b)+'\\right)':wrap(node.b,4))+'^{'+latex(node.e)+'}';
+      case 'mul':{
+        const left=wrap(node.l,2.5),right=wrap(node.r,2.6);
+        const firstRight=node.r.t==='pow'?node.r.b:node.r;
+        const needsDot=firstRight.t==='num'||(node.l.t==='num'&&firstRight.t==='num')||/^[\d-]/.test(right);
+        return left+(needsDot?' \\cdot ':' ')+right;
+      }
+      case 'fn':{
+        const a=latex(node.a);
+        if(node.f==='sqrt')return '\\sqrt{'+a+'}';
+        if(node.f==='abs')return '\\left|'+a+'\\right|';
+        if(node.f==='exp')return 'e^{'+a+'}';
+        return '\\'+node.f+'\\left('+a+'\\right)';
+      }
+    }
+    return '';
+  }
+  return latex(simplify(tree));
+}
+// La fórmula d'un element de la gràfica, amb els valors actuals
+function graphElementLatex(item,name){
+  const params=graphParamValues(item);
+  const index=item.functions.findIndex((curve,i)=>graphCurveName(item,i)===name);
+  if(index>=0){
+    const curve=curveDetails(item.functions[index],index);
+    if(curve.interpolation||!curve.expression)return null;
+    const body=expressionToLatex(curve.expression,params);
+    return /[=<>≤≥]/.test(curve.expression)?body:name+'(x) = '+body;
+  }
+  const object=(item.geo??[]).find(entry=>entry.name===name);
+  if(!object)return null;
+  const value=withGraphParams(item,()=>evaluateGraphGeometry(item).values.get(name));
+  const n=graphLatexNumber;
+  if(!value)return null;
+  if(value.type==='point')return `${name} = \\left(${n(value.x)},\\ ${n(value.y)}\\right)`;
+  if(value.type==='segment')return `\\overline{${(object.refs??[]).join('')}} = ${n(Math.hypot(value.b.x-value.a.x,value.b.y-value.a.y))}`;
+  if(['line','ray'].includes(value.type)){
+    const dx=value.b.x-value.a.x,dy=value.b.y-value.a.y;
+    if(Math.abs(dx)<1e-12)return `x = ${n(value.a.x)}`;
+    const m=dy/dx,b=value.a.y-m*value.a.x;
+    return `y = `+expressionToLatex(`${+m.toFixed(6)}*x+${+b.toFixed(6)}`,null);
+  }
+  if(value.type==='circle'){
+    const part=(letter,c)=>Math.abs(c)<1e-9?`${letter}^{2}`:`\\left(${letter} ${c>0?'-':'+'} ${n(Math.abs(c))}\\right)^{2}`;
+    return `${part('x',value.c.x)} + ${part('y',value.c.y)} = ${n(value.r*value.r)}`;
+  }
+  if(value.type==='polygon'){
+    let area=0;
+    value.points.forEach((p,i)=>{const q=value.points[(i+1)%value.points.length];area+=p.x*q.y-q.x*p.y;});
+    return `\\text{Àrea}(${name}) = ${n(Math.abs(area)/2)}`;
+  }
+  return null;
+}
+function drawGraphFormulas(item,metrics,plot){
+  const entries=[
+    ...item.functions.map((curve,index)=>[graphCurveName(item,index),curveDetails(curve,index)]),
+    ...(item.geo??[]).map(object=>[object.name,object])
+  ].filter(([,details])=>details?.formula&&!details.hidden);
+  if(!entries.length)return;
+  const screenHeight=item.pinned?.h??(item.pxWidth&&item.aspect?item.pxWidth/((item.algebra?1/(1-(item.algebraFrac??.383)):1)*item.aspect):null);
+  const unitsPerPx=item.window&&screenHeight?metrics.height/screenHeight:metrics.width/400;
+  for(const [name,details] of entries){
+    let source=null;
+    try{source=graphElementLatex(item,name);}catch{source=null;}
+    if(!source)continue;
+    const {x:mx,y:my,scale=1}=details.formula;
+    const size=18*scale*unitsPerPx;
+    const box=svg('foreignObject',{x:metrics.x(mx),y:metrics.y(my),width:metrics.width*4,height:metrics.height*2,class:'graph-formula-box'});
+    const label=document.createElement('div');label.className='graph-formula';label.dataset.formula=name;
+    label.style.fontSize=size+'px';label.style.color=details.color??'#111827';
+    try{katex.render(source,label,{output:'mathml',throwOnError:true,trust:false});}catch{label.textContent=source;}
+    box.append(label);plot.append(box);
+  }
+}
 function drawGraphInk(item,metrics,plot){
   if(!item.ink?.length)return;
   const {x,y,xSpan}=metrics,unit=(metrics.sideX??metrics.side)/xSpan;
@@ -1976,6 +2167,7 @@ function graphPlotContent(item,metrics,picture,plot){
   }
   drawGraphGeometry(item,metrics,plot);
   drawGraphInk(item,metrics,plot);
+  drawGraphFormulas(item,metrics,plot);
   plot.append(graphAnalysisOverlay(item,metrics));
   picture.append(plot); // sense etiquetes a les corbes
   if(interpolationDraft?.item===item){

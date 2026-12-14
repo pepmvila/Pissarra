@@ -260,7 +260,7 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #lineAngleValue{position:absolute;transform:translate(-50%,-50%);padding:3px 7px;border:1px solid #a9cad5;
   border-radius:6px;background:#fff;color:#06485e;font:600 14px/1.2 system-ui,sans-serif;pointer-events:none}
 #selectionLayer{position:absolute;inset:0;pointer-events:none;z-index:2}
-#selectionFrame{position:absolute;box-shadow:inset 0 0 0 1px #1682a2;box-sizing:border-box;touch-action:none}
+#selectionFrame{position:absolute;z-index:8;box-shadow:inset 0 0 0 1px #1682a2;box-sizing:border-box;touch-action:none}
 #selectionFrame[data-group]{pointer-events:auto;cursor:move}
 #selectionFrame [data-grip]{position:absolute;width:18px;height:18px;min-height:0;padding:0;border:0;
   background:transparent;box-shadow:none;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none}
@@ -513,6 +513,11 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .geo-window-grip{position:fixed;z-index:6;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#7fa69a 50%,#7fa69a 58%,transparent 58%,transparent 70%,#7fa69a 70%,#7fa69a 78%,transparent 78%)}
 .card.graph.window{pointer-events:auto}
 .card.graph-anchored{z-index:7}
+.graph-formula-box{overflow:visible;pointer-events:none}
+.graph-formula{display:inline-block;white-space:nowrap;padding:.15em .35em;border-radius:.3em;background:#ffffffd9;line-height:1.25;pointer-events:auto;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+.graph-formula:hover{box-shadow:0 0 0 1px #1682a280}
+.graph-formula.formula-selected{box-shadow:0 0 0 2px #f59e0b}
+
 .geo-window-chrome.drop-target{outline:3px solid #0e7c66;outline-offset:-2px;background:#bde5d5}
 .geo-page-ghost{position:fixed;z-index:80;width:30px;height:30px;border-radius:8px;border:1px solid #81ac9e;background:#bde5d5;font:700 13px system-ui,sans-serif;color:#174b47;pointer-events:none;box-shadow:0 6px 16px #1b2d3340}
 body.graph-expanded #header{visibility:hidden}
@@ -712,7 +717,7 @@ body.graph-expanded .card.graph.window{border-radius:0}
 #board[data-tool=eraser]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%2020%2017%205q2-2%204%200l7%207q2%202%200%204L17%2027h-6l-7-7Zm6-7%2013%2010%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2020%2017%205q2-2%204%200l7%207q2%202%200%204L17%2027h-6l-7-7Zm6-7%2013%2010%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 10 25, default}
 #board[data-tool=paint]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%2016%2014%205l12%2012-10%2010H11L4%2020Zm10-11-3-3m-7%2014h22m1%203q6%207%201%208-4%200-1-8Z%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2016%2014%205l12%2012-10%2010H11L4%2020Zm10-11-3-3m-7%2014h22m1%203q6%207%201%208-4%200-1-8Z%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 14 26, default}
 #board.eyedropper-active{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22m4%2028%202-7L22%205q3-3%206%200t0%206L12%2027l-8%201Zm13-16%206%206%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m4%2028%202-7L22%205q3-3%206%200t0%206L12%2027l-8%201Zm13-16%206%206%22%20fill%3D%22white%22%20stroke%3D%22%23172b37%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 4 28, default}
-#textBoxResize{position:absolute;z-index:6;pointer-events:auto;touch-action:none;
+#textBoxResize{position:absolute;z-index:9;pointer-events:auto;touch-action:none;
   width:24px;height:24px;padding:0;display:grid;place-items:center;cursor:nwse-resize;
   transform-origin:top left;transform:scale(var(--inverse-board-zoom,1)) translate(-50%,-50%);
   color:#fff;background:#1682a2;border:1px solid #fff;border-radius:6px}
@@ -738,7 +743,7 @@ body.graph-expanded .card.graph.window{border-radius:0}
 #textFormat button,#textPalette button{min-width:30px;min-height:32px;padding:3px 5px}
 #textColors span{display:block;height:16px;width:16px;border-radius:50%;border:1px solid #aaa}
 #textPalette button{width:30px;border:1px solid #a1aaa9}
-#textBoxInput{position:absolute;z-index:5;pointer-events:auto;box-sizing:border-box;display:block;resize:none;line-height:1.2;padding:max(3px,.3em) max(4px,.42em);outline:2px solid #1682a2;background:#fff;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;min-height:0;margin:0}
+#textBoxInput{position:absolute;z-index:8;pointer-events:auto;box-sizing:border-box;display:block;resize:none;line-height:1.2;padding:max(3px,.3em) max(4px,.42em);outline:2px solid #1682a2;background:#fff;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;min-height:0;margin:0}
 #textBoxInput,.rich-edit{user-select:text;-webkit-user-select:text;cursor:text}
 #textBoxInput :is(div,p),.card.textBox .card-body :is(div,p){margin:0}
 .exercise-editing{position:relative;pointer-events:auto;cursor:text;background:#fff;outline:2px solid #1682a2;outline-offset:4px;border-radius:2px}
@@ -1488,6 +1493,16 @@ function changeTool(next) {
   });
   if (next !== 'select') setSelected(null);
   refreshInkOptions();
+  // triar una eina de la pissarra (llapis, text, figures, goma, selecció…) fa que s'escrigui sobre les gràfiques obertes;
+  // la mà o una eina de la gràfica tornen a les eines de la gràfica
+  syncGraphBoardMode();
+}
+function syncGraphBoardMode(){
+  if(typeof graphWindows!=='function')return;
+  const wanted=tool!=='pan'||Boolean(pendingShape);
+  let changed=false;
+  for(const item of graphWindows())if(!item.hidden&&Boolean(item.boardInk)!==wanted){item.boardInk=wanted;changed=true;}
+  if(changed){if(wanted&&geoTool?.item?.window)stopGeoTool();renderCards();scheduleSave();requestPaint();}
 }
 document.querySelectorAll('button[data-tool]').forEach(button => {
   button.onclick=()=>{
@@ -2206,6 +2221,192 @@ function drawGraphGeometry(item,metrics,plot){
   plot.append(layers.fills,layers.lines,layers.points);
 }
 // Traços de la pissarra que formen part de la gràfica (en coordenades de la gràfica: es mouen i s'escalen amb ella)
+// ---- Fórmules en LaTeX dins la gràfica (els lliscadors hi surten amb el seu valor) ----
+function graphLatexNumber(value){
+  if(!Number.isFinite(value))return '?';
+  const rounded=Math.round(value*100)/100;
+  return String(Object.is(rounded,-0)?0:rounded).replace('.','{,}');
+}
+function expressionToLatex(source,params){
+  const text=String(source).replace(/\*\*/g,'^').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/π/g,'pi').trim();
+  // relacions (y = …, x² + y² = 4, …): cada costat per separat
+  let depth=0;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(c==='(')depth++;else if(c===')')depth--;
+    else if(depth===0&&/[=<>≤≥]/.test(c)){
+      const two=text.slice(i,i+2),op=['<=','>='].includes(two)?two:c,rest=text.slice(i+op.length);
+      const symbol={'=':'=','<':'<','>':'>','<=':'\\le','>=':'\\ge','≤':'\\le','≥':'\\ge'}[op];
+      return expressionToLatex(text.slice(0,i),params)+' '+symbol+' '+expressionToLatex(rest,params);
+    }
+  }
+  const tokens=[];
+  const pattern=/\s*(\d+(?:\.\d+)?|\.\d+|sqrt|abs|sin|cos|tan|ln|log|exp|pi|[A-Za-z]|[-+*/^(),])/y;
+  let position=0;
+  while(position<text.length){
+    pattern.lastIndex=position;
+    const match=pattern.exec(text);
+    if(!match){if(text.slice(position).trim())throw Error('format');break;}
+    tokens.push(match[1]);position=pattern.lastIndex;
+  }
+  let at=0;
+  const peek=()=>tokens[at],next=()=>tokens[at++];
+  const startsPrimary=token=>token!==undefined&&(/^[\d.]/.test(token)||/^[A-Za-z]/.test(token)||token==='(');
+  const functions=['sqrt','abs','sin','cos','tan','ln','log','exp'];
+  function primary(){
+    const token=next();
+    if(token===undefined)throw Error('format');
+    if(/^[\d.]/.test(token))return {t:'num',v:Number(token)};
+    if(token==='(') {const inner=expression();if(next()!==')')throw Error('format');return inner;}
+    if(functions.includes(token)){
+      const argument=peek()==='('?(next(),(()=>{const inner=expression();if(next()!==')')throw Error('format');return inner;})()):power();
+      return {t:'fn',f:token,a:argument};
+    }
+    if(token==='pi')return {t:'var',n:'\\pi'};
+    if(/^[A-Za-z]$/.test(token)){
+      if(params?.has(token)&&!['x','y'].includes(token))return {t:'num',v:params.get(token)};
+      return {t:'var',n:token};
+    }
+    throw Error('format');
+  }
+  function power(){
+    const base=primary();
+    if(peek()==='^'){next();return {t:'pow',b:base,e:unary()};}
+    return base;
+  }
+  function unary(){
+    if(peek()==='-'){next();return {t:'neg',a:unary()};}
+    if(peek()==='+'){next();return unary();}
+    return power();
+  }
+  function term(){
+    let left=unary();
+    for(;;){
+      const token=peek();
+      if(token==='*'){next();left={t:'mul',l:left,r:unary()};}
+      else if(token==='/'){next();left={t:'div',l:left,r:unary()};}
+      else if(startsPrimary(token))left={t:'mul',l:left,r:power()};
+      else return left;
+    }
+  }
+  function expression(){
+    let left=term();
+    while(peek()==='+'||peek()==='-'){const op=next();left={t:'add',op,l:left,r:term()};}
+    return left;
+  }
+  const tree=expression();
+  if(at<tokens.length)throw Error('format');
+  // simplificacions petites perquè els valors dels lliscadors quedin naturals (1x → x, −1x → −x, x + −2 → x − 2)
+  const isNum=(node,value)=>node.t==='num'&&node.v===value;
+  function simplify(node){
+    switch(node.t){
+      case 'add':{
+        const l=simplify(node.l),r=simplify(node.r);
+        if(isNum(r,0))return l;
+        if(isNum(l,0))return node.op==='+'?r:{t:'neg',a:r};
+        if(r.t==='num'&&r.v<0)return {t:'add',op:node.op==='+'?'-':'+',l,r:{t:'num',v:-r.v}};
+        if(r.t==='neg')return {t:'add',op:node.op==='+'?'-':'+',l,r:r.a};
+        if(r.t==='mul'&&r.l.t==='num'&&r.l.v<0)return {t:'add',op:node.op==='+'?'-':'+',l,r:simplify({t:'mul',l:{t:'num',v:-r.l.v},r:r.r})};
+        return {...node,l,r};
+      }
+      case 'mul':{
+        const l=simplify(node.l),r=simplify(node.r);
+        if(isNum(l,1))return r;
+        if(isNum(r,1))return l;
+        if(isNum(l,-1))return {t:'neg',a:r};
+        if(l.t==='num'&&r.t==='num')return {t:'num',v:l.v*r.v};
+        return {t:'mul',l,r};
+      }
+      case 'neg':{const a=simplify(node.a);if(a.t==='num')return {t:'num',v:-a.v};if(a.t==='neg')return a.a;return {t:'neg',a};}
+      case 'div':return {t:'div',l:simplify(node.l),r:simplify(node.r)};
+      case 'pow':return {t:'pow',b:simplify(node.b),e:simplify(node.e)};
+      case 'fn':return {t:'fn',f:node.f,a:simplify(node.a)};
+      default:return node;
+    }
+  }
+  const rank=node=>node.t==='add'?1:node.t==='neg'||(node.t==='num'&&node.v<0)?2:node.t==='mul'||node.t==='div'?2.5:node.t==='pow'?3:4;
+  const wrap=(node,min)=>rank(node)<min?'\\left('+latex(node)+'\\right)':latex(node);
+  function latex(node){
+    switch(node.t){
+      case 'num':return graphLatexNumber(node.v);
+      case 'var':return node.n;
+      case 'add':return latex(node.l)+' '+node.op+' '+wrap(node.r,node.op==='-'?2:1.5);
+      case 'neg':return '-'+wrap(node.a,2.5);
+      case 'div':return '\\frac{'+latex(node.l)+'}{'+latex(node.r)+'}';
+      case 'pow':return (node.b.t==='fn'&&node.b.f!=='sqrt'&&node.b.f!=='abs'?'\\left('+latex(node.b)+'\\right)':wrap(node.b,4))+'^{'+latex(node.e)+'}';
+      case 'mul':{
+        const left=wrap(node.l,2.5),right=wrap(node.r,2.6);
+        const firstRight=node.r.t==='pow'?node.r.b:node.r;
+        const needsDot=firstRight.t==='num'||(node.l.t==='num'&&firstRight.t==='num')||/^[\d-]/.test(right);
+        return left+(needsDot?' \\cdot ':' ')+right;
+      }
+      case 'fn':{
+        const a=latex(node.a);
+        if(node.f==='sqrt')return '\\sqrt{'+a+'}';
+        if(node.f==='abs')return '\\left|'+a+'\\right|';
+        if(node.f==='exp')return 'e^{'+a+'}';
+        return '\\'+node.f+'\\left('+a+'\\right)';
+      }
+    }
+    return '';
+  }
+  return latex(simplify(tree));
+}
+// La fórmula d'un element de la gràfica, amb els valors actuals
+function graphElementLatex(item,name){
+  const params=graphParamValues(item);
+  const index=item.functions.findIndex((curve,i)=>graphCurveName(item,i)===name);
+  if(index>=0){
+    const curve=curveDetails(item.functions[index],index);
+    if(curve.interpolation||!curve.expression)return null;
+    const body=expressionToLatex(curve.expression,params);
+    return /[=<>≤≥]/.test(curve.expression)?body:name+'(x) = '+body;
+  }
+  const object=(item.geo??[]).find(entry=>entry.name===name);
+  if(!object)return null;
+  const value=withGraphParams(item,()=>evaluateGraphGeometry(item).values.get(name));
+  const n=graphLatexNumber;
+  if(!value)return null;
+  if(value.type==='point')return `${name} = \\left(${n(value.x)},\\ ${n(value.y)}\\right)`;
+  if(value.type==='segment')return `\\overline{${(object.refs??[]).join('')}} = ${n(Math.hypot(value.b.x-value.a.x,value.b.y-value.a.y))}`;
+  if(['line','ray'].includes(value.type)){
+    const dx=value.b.x-value.a.x,dy=value.b.y-value.a.y;
+    if(Math.abs(dx)<1e-12)return `x = ${n(value.a.x)}`;
+    const m=dy/dx,b=value.a.y-m*value.a.x;
+    return `y = `+expressionToLatex(`${+m.toFixed(6)}*x+${+b.toFixed(6)}`,null);
+  }
+  if(value.type==='circle'){
+    const part=(letter,c)=>Math.abs(c)<1e-9?`${letter}^{2}`:`\\left(${letter} ${c>0?'-':'+'} ${n(Math.abs(c))}\\right)^{2}`;
+    return `${part('x',value.c.x)} + ${part('y',value.c.y)} = ${n(value.r*value.r)}`;
+  }
+  if(value.type==='polygon'){
+    let area=0;
+    value.points.forEach((p,i)=>{const q=value.points[(i+1)%value.points.length];area+=p.x*q.y-q.x*p.y;});
+    return `\\text{Àrea}(${name}) = ${n(Math.abs(area)/2)}`;
+  }
+  return null;
+}
+function drawGraphFormulas(item,metrics,plot){
+  const entries=[
+    ...item.functions.map((curve,index)=>[graphCurveName(item,index),curveDetails(curve,index)]),
+    ...(item.geo??[]).map(object=>[object.name,object])
+  ].filter(([,details])=>details?.formula&&!details.hidden);
+  if(!entries.length)return;
+  const screenHeight=item.pinned?.h??(item.pxWidth&&item.aspect?item.pxWidth/((item.algebra?1/(1-(item.algebraFrac??.383)):1)*item.aspect):null);
+  const unitsPerPx=item.window&&screenHeight?metrics.height/screenHeight:metrics.width/400;
+  for(const [name,details] of entries){
+    let source=null;
+    try{source=graphElementLatex(item,name);}catch{source=null;}
+    if(!source)continue;
+    const {x:mx,y:my,scale=1}=details.formula;
+    const size=18*scale*unitsPerPx;
+    const box=svg('foreignObject',{x:metrics.x(mx),y:metrics.y(my),width:metrics.width*4,height:metrics.height*2,class:'graph-formula-box'});
+    const label=document.createElement('div');label.className='graph-formula';label.dataset.formula=name;
+    label.style.fontSize=size+'px';label.style.color=details.color??'#111827';
+    try{katex.render(source,label,{output:'mathml',throwOnError:true,trust:false});}catch{label.textContent=source;}
+    box.append(label);plot.append(box);
+  }
+}
 function drawGraphInk(item,metrics,plot){
   if(!item.ink?.length)return;
   const {x,y,xSpan}=metrics,unit=(metrics.sideX??metrics.side)/xSpan;
@@ -2416,6 +2617,7 @@ function graphPlotContent(item,metrics,picture,plot){
   }
   drawGraphGeometry(item,metrics,plot);
   drawGraphInk(item,metrics,plot);
+  drawGraphFormulas(item,metrics,plot);
   plot.append(graphAnalysisOverlay(item,metrics));
   picture.append(plot); // sense etiquetes a les corbes
   if(interpolationDraft?.item===item){
@@ -2802,7 +3004,7 @@ function placeItem(item,before=snapshot()) {
   const target = insertion ?? toWorld(innerWidth * .28,Math.max($('header').offsetHeight + 45,innerHeight * .24));
   Object.assign(item,{id:makeId(),x:item.x ?? target.x,y:item.y ?? target.y});
   current().items.push(item);
-  changeTool('select');selected=item.id;graphPointTarget=null;renderCards();syncSelectionSettings();commit(before);requestPaint();
+  if(!pendingShape)changeTool('select');selected=item.id;graphPointTarget=null;renderCards();syncSelectionSettings();commit(before);requestPaint();
 }
 function inputInt(id,min,max,fallback) {return clamp(Math.round(Number($(id).value) || fallback),min,max);}
 $('insertButton').onclick = () => {insertion=null;openInsertDialog();};
@@ -2919,6 +3121,7 @@ function armShape(shape){
     button.setAttribute('aria-pressed',String(!!spec?.group&&spec.group===button.dataset.shapeGroup&&$('shapeSubmenu').dataset.group===spec.group));
   for(const button of $('shapeSubmenu').querySelectorAll('[data-variant]'))button.setAttribute('aria-pressed',String(button.dataset.variant===shape));
   board.dataset.shapeDraw=shape?'on':'';
+  if(shape)syncGraphBoardMode();
   const hints=[...Object.values(shapeHints),'Clica els 3 vèrtexs.','Clica els 4 vèrtexs.',polyHint];
   const hint=spec?.mode==='points'?(spec.count===Infinity?polyHint:`Clica els ${spec.count} vèrtexs.`):spec?shapeHints[spec.mode]:'';
   if(shape)$('status').textContent=hint;
@@ -3000,15 +3203,18 @@ function updateShapeDraw(active,point,proportional){
 }
 function closeShapeMenus(){armShape(null);renderShapeSubmenu(null);setShapesPopover(false);}
 function selectNewShape(item,before){
-  changeTool('select');selected=item.id;graphPointTarget=null;renderCards();syncSelectionSettings();commit(before);requestPaint();
+  // si la figura continua armada (per fer-ne una altra), no es canvia a l'eina de selecció
+  if(!pendingShape)changeTool('select');
+  selected=item.id;graphPointTarget=null;renderCards();syncSelectionSettings();commit(before);requestPaint();
 }
 function finishShapeDraw(active,cancel){
   const {item,before,start}=active,zoom=current().camera.zoom,spec=shapeVariants[active.shape];
   const items=current().items,index=items.indexOf(item);
   const size=lineItem(item)?Math.hypot(item.w,item.h)*zoom:Math.max(item.w,item.h)*zoom;
   if(index!==-1&&(cancel||size<6))items.splice(index,1);
-  closeShapeMenus();
-  if(cancel){renderCards();requestPaint();return;}
+  // el botó de la figura queda premut: es pot dibuixar una altra figura igual
+  if(cancel){closeShapeMenus();renderCards();requestPaint();return;}
+  if(!pendingShape)armShape(active.shape);
   if(size<6){
     // Un clic sense arrossegar: figura de mida estàndard a partir del punt clicat.
     const w=Math.min(235,innerWidth*.53)/zoom;
@@ -3057,8 +3263,7 @@ function placeAxisLine(active,point){
   invalidateInk();requestPaint();
 }
 function finishAxisLine(active,cancel){
-  closeShapeMenus();
-  if(cancel){current().strokes.splice(current().strokes.indexOf(active.stroke),1);invalidateInk();requestPaint();return;}
+  if(cancel){closeShapeMenus();current().strokes.splice(current().strokes.indexOf(active.stroke),1);invalidateInk();requestPaint();return;}
   if(!active.stroke.rainbow)noteUsedColor(active.stroke.color);
   commit(active.before);invalidateInk();requestPaint();
 }
@@ -3128,7 +3333,8 @@ function finishPolyDraft(){
   const item=draft.item;
   if(draft.points.length<3){current().items.splice(current().items.indexOf(item),1);closeShapeMenus();renderCards();requestPaint();return;}
   delete item.open;setPolygonWorld(item,draft.points,null);
-  closeShapeMenus();$('status').textContent='';
+  $('status').textContent='';
+  if(!pendingShape&&draft.key)armShape(draft.key);
   selectNewShape(item,draft.before);
 }
 function cancelPolyDraft(){
@@ -5921,6 +6127,19 @@ function openGraphElementTools(item,name,clientX,clientY){
     button('░','Emplenat més clar',()=>change({fillOpacity:Math.max(.05,(get().fillOpacity??.18)-.1)}));
     button('▓','Emplenat més fosc',()=>change({fillOpacity:Math.min(.9,(get().fillOpacity??.18)+.1)}));
   }
+  // fórmula en LaTeX dins la gràfica
+  let hasFormula=false;
+  try{hasFormula=Boolean(graphElementLatex(item,name));}catch{}
+  if(hasFormula){
+    button('<i style="font-family:Times New Roman,serif">fx</i>',get().formula?'Amaga la fórmula':'Mostra la fórmula a la gràfica',()=>{
+      if(get().formula){change({formula:undefined});return;}
+      change({formula:defaultFormulaSpot(item,name)});
+    }).toggleAttribute('aria-pressed',Boolean(get().formula));
+    if(get().formula){
+      button('A−','Fórmula més petita',()=>change({formula:{...get().formula,scale:Math.max(.4,(get().formula.scale??1)/1.2)}}));
+      button('A+','Fórmula més gran',()=>change({formula:{...get().formula,scale:Math.min(6,(get().formula.scale??1)*1.2)}}));
+    }
+  }
   button(get().hidden?'👁':'◌',get().hidden?'Mostra':'Amaga',()=>change({hidden:!get().hidden}));
   if(element.kind==='function'){
     button('✎','Edita la funció',()=>{menu.hidden=true;setSelected(item.id);openGraphEditor(item,'editCurve',element.index);});
@@ -6095,7 +6314,7 @@ let geoDrag=null;
 board.addEventListener('pointerdown',event=>{
   if(event.target.closest?.('.graph-algebra')){event.stopPropagation();return;}
   const card=event.target.closest?.('.card.graph');
-  if(!card||(!['select','pan'].includes(tool)&&!card.classList.contains('window'))||boardReplay)return;
+  if(!card||event.target.closest('[data-formula]')||(!['select','pan'].includes(tool)&&!card.classList.contains('window'))||boardReplay)return;
   const item=current().items.find(entry=>entry.id===card.dataset.id);
   if(!item)return;
   if(geoTool&&geoTool.item.id===item.id&&geoTool.type!=='select'){
@@ -6309,7 +6528,7 @@ function positionGraphWindowChrome(){
     const plotLeft=rect.x+(item.algebra?rect.w*(item.algebraFrac??.383):0);
     // ampliada, els botons de baix queden just per sobre de la barra d'eines de la pissarra
     const dockTop=item.expanded?document.querySelector('.projection-dock')?.getBoundingClientRect().top??innerHeight:innerHeight;
-    Object.assign(footer.style,{left:plotLeft+'px',top:(Math.min(rect.y+rect.h,dockTop)-GEO_FOOTER-6)+'px',width:(rect.x+rect.w-plotLeft-(item.expanded?52:0))+'px'});
+    Object.assign(footer.style,{left:plotLeft+'px',top:(Math.min(rect.y+rect.h,dockTop,nodes.get(item.id)?.querySelector('.card-body > svg')?.getBoundingClientRect().bottom||Infinity)-GEO_FOOTER-6)+'px',width:(rect.x+rect.w-plotLeft-(item.expanded?52:0))+'px'});
     Object.assign(grip.style,{left:(rect.x+rect.w-18)+'px',top:(rect.y+rect.h-18)+'px'});
     grip.hidden=Boolean(item.expanded);
     const pressed=(action,value)=>chrome.querySelector(`[data-geo-action="${action}"]`)?.setAttribute('aria-pressed',String(Boolean(value)));
@@ -6357,6 +6576,8 @@ function addGraphPage(item){
 function deleteGraphPage(item,index){
   const pages=graphPages(item);
   if(pages.length<2){clearGraphWindow(item);return;}
+  removeGraphAnchored(item,index);
+  for(const entry of current().items){const a=entry.graphAnchor;if(a?.graph===item.id&&(a.page??0)>index)a.page--;}
   stopGeoTool();
   if(index===item.page){
     pages.splice(index,1);
@@ -6367,7 +6588,18 @@ function deleteGraphPage(item,index){
   }else{pages.splice(index,1);if(index<item.page)item.page--;}
   graphHistories.delete(item.id);renderCards();scheduleSave();requestPaint();
 }
+// Esborra les peces de la pissarra enganxades a un dibuix de la gràfica (les que compleixen la condició)
+function removeGraphAnchored(item,page,test=()=>true){
+  const items=current().items,doomed=items.filter(entry=>entry.graphAnchor?.graph===item.id&&(entry.graphAnchor.page??0)===page&&test(entry));
+  if(!doomed.length)return false;
+  const before=snapshot();
+  for(const entry of doomed)items.splice(items.indexOf(entry),1);
+  if(doomed.some(entry=>entry.id===selected))setSelected(null);
+  renderCards();commit(before);requestPaint();
+  return true;
+}
 function clearGraphWindow(item){
+  removeGraphAnchored(item,item.page??0);
   const before=beginGraphChange(item);
   item.functions=[];item.params=[];item.geo=[];item.points=[];delete item.ink;
   for(const key of [...graphAnimations.keys()])if(key.startsWith(item.id+':'))stopGraphAnimation(key);
@@ -6451,6 +6683,7 @@ function wireGraphWindowChrome(set){
     b.onclick=()=>{
       const item=graphWindowItem();
       if(!item)return;
+      if(item.boardInk){item.boardInk=false;renderCards();scheduleSave();requestPaint();}
       if(key==='move'||geoTool?.type===key){stopGeoTool();return;}
       startGeoTool(item,key);
     };
@@ -6694,14 +6927,14 @@ board.addEventListener('contextmenu',event=>{
   if(!card)return;
   event.preventDefault();event.stopImmediatePropagation();
   const item=current().items.find(entry=>entry.id===card.dataset.id);
-  const name=event.target.closest('[data-geo]')?.dataset.geo??event.target.closest('[data-geo-drag]')?.dataset.geoDrag;
+  const name=event.target.closest('[data-geo]')?.dataset.geo??event.target.closest('[data-geo-drag]')?.dataset.geoDrag??event.target.closest('[data-formula]')?.dataset.formula;
   const curve=event.target.closest('[data-curve]');
   const target=name??(curve?graphCurveName(item,Number(curve.dataset.curve)):null);
   if(item&&target)openGraphElementTools(item,target,event.clientX,event.clientY);
 },true);
 board.addEventListener('pointerdown',event=>{
   const card=event.target.closest?.('.card.graph.window');
-  if(!card)return;
+  if(!card||event.target.closest('[data-formula]'))return;
   event.stopPropagation();
   if(event.target.closest('.graph-algebra'))return;
   const item=current().items.find(entry=>entry.id===card.dataset.id);
@@ -6754,7 +6987,7 @@ board.addEventListener('wheel',event=>{
     }
   }
   const card=event.target.closest?.('.card.graph.window');
-  if(!card)return;
+  if(!card||event.target.closest('[data-formula]'))return;
   event.preventDefault();event.stopPropagation();
   const item=current().items.find(entry=>entry.id===card.dataset.id);
   if(!item||event.target.closest('.graph-algebra'))return;
@@ -6770,6 +7003,68 @@ window.addEventListener('resize',()=>{
   syncGraphWindowAspect(item);placeGraphWindow(item);refreshGraphPicture(item);requestPaint();
 });
 
+
+// On surt la fórmula d'un element la primera vegada: a prop de l'element, dins la vista
+function defaultFormulaSpot(item,name){
+  const {xMin,xMax,yMin,yMax}=graphBounds(item),dx=xMax-xMin,dy=yMax-yMin;
+  const inside=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=xMin&&x<=xMax-dx*.2&&y>=yMin+dy*.1&&y<=yMax;
+  let spot=null;
+  withGraphParams(item,()=>{
+    const {values,curves}=evaluateGraphGeometry(item),value=values.get(name)??curves.get(name);
+    if(value?.calculate){
+      for(const t of [.62,.7,.55,.78,.45,.3]){const x=xMin+dx*t,y=value.calculate(x);if(inside(x,y+dy*.08)){spot={x:x+dx*.015,y:y+dy*.08};break;}}
+    }else if(value?.type==='point')spot={x:value.x+dx*.015,y:value.y+dy*.07};
+    else if(value?.a&&value?.b)spot={x:(value.a.x+value.b.x)/2+dx*.015,y:(value.a.y+value.b.y)/2+dy*.07};
+    else if(value?.type==='circle')spot={x:value.c.x+value.r*.72,y:value.c.y+value.r*.72+dy*.07};
+    else if(value?.type==='polygon')spot={x:value.points[0].x,y:value.points[0].y+dy*.07};
+  });
+  if(!spot||!inside(spot.x,spot.y))spot={x:xMin+dx*.06,y:yMax-dy*.06};
+  return {...spot,scale:1};
+}
+// Arrossegar una fórmula la mou; clicar-la n'obre les opcions; la roda la fa més gran o més petita
+let formulaDrag=null;
+function formulaTarget(event){
+  const label=event.target.closest?.('[data-formula]');
+  if(!label)return null;
+  const item=graphOfElement(label),name=label.dataset.formula;
+  const element=item&&graphElement(item,name);
+  if(!element)return null;
+  const get=()=>element.kind==='geo'?element.object:curveDetails(item.functions[element.index],element.index);
+  const set=formula=>{if(element.kind==='geo')element.object.formula=formula;else item.functions[element.index]={...get(),formula};};
+  return {item,name,label,get,set};
+}
+board.addEventListener('pointerdown',event=>{
+  const target=formulaTarget(event);
+  if(!target||event.button>0)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const {item}=target,plot=graphPlotRect(item);
+  if(!plot)return;
+  if(item.window)bringGraphWindowToFront(item);
+  formulaDrag={...target,plot,id:event.pointerId,x:event.clientX,y:event.clientY,start:{...target.get().formula},before:beginGraphChange(item),moved:false};
+},true);
+window.addEventListener('pointermove',event=>{
+  if(!formulaDrag||event.pointerId!==formulaDrag.id)return;
+  const drag=formulaDrag,dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+  drag.moved=true;
+  const b=graphBounds(drag.item);
+  drag.set({...drag.start,x:drag.start.x+dx*(b.xMax-b.xMin)/drag.plot.width,y:drag.start.y-dy*(b.yMax-b.yMin)/drag.plot.height});
+  refreshGraphPicture(drag.item);
+});
+window.addEventListener('pointerup',event=>{
+  if(!formulaDrag||event.pointerId!==formulaDrag.id)return;
+  const drag=formulaDrag;formulaDrag=null;
+  if(drag.moved){renderCards();endGraphChange(drag.item,drag.before);requestPaint();}
+  else openGraphElementTools(drag.item,drag.name,event.clientX,event.clientY);
+});
+board.addEventListener('wheel',event=>{
+  const target=formulaTarget(event);
+  if(!target)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const before=beginGraphChange(target.item),formula=target.get().formula;
+  target.set({...formula,scale:Math.min(6,Math.max(.4,(formula.scale??1)*(event.deltaY<0?1.1:1/1.1)))});
+  renderCards();endGraphChange(target.item,before);requestPaint();
+},{capture:true,passive:false});
 // ---- Vista prèvia de les eines, cursor i guia ----
 let geoSelectionBox=null,geoSelected=new Set(),geoHover=null;
 function geoStepHint(){
@@ -7077,6 +7372,12 @@ function attachStrokeToGraphWindow(stroke){
   if(stroke.kind==='eraser'){
     // la goma esborra els traços de la gràfica que toca
     const points=screen.map(toMath),radius=stroke.width*current().text*current().camera.zoom/2/unitPx+.05;
+    // i també les figures i els textos enganxats que toca
+    const camera=current().camera,radiusPx=stroke.width*current().text*camera.zoom/2;
+    removeGraphAnchored(item,item.page??0,entry=>{
+      const left=entry.x*camera.zoom+camera.x,top=entry.y*camera.zoom+camera.y,right=left+entry.w*camera.zoom,bottom=top+entry.h*camera.zoom;
+      return screen.some(p=>p.x>=left-radiusPx&&p.x<=right+radiusPx&&p.y>=top-radiusPx&&p.y<=bottom+radiusPx);
+    });
     item.ink=(item.ink??[]).filter(ink=>!ink.points.some(p=>points.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<radius+ink.width/2)));
   }else{
     item.ink??=[];
