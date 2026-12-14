@@ -387,11 +387,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
   .projection-controls .tool-section[data-section="historial"]>.icon-button{width:44px;height:44px;min-height:44px}
   .projection-controls .tool-section[data-section="historial"] svg{width:25px;height:25px}
 }
-/* Rellotge gran a l'esquerra */
-#floatingClock{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:4;pointer-events:none;
-  padding:3px 12px;border:1px solid #bacfc8;border-radius:11px;background:#f6faf8e8;box-shadow:0 4px 12px #1b2d331f;
-  font:700 1.75em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#10272e}
-html[data-student] #floatingClock{display:none}
+
 .projection-dock .wheel-row{bottom:calc(100% + 7px)}
 #graphTools{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px;
   border-top:1px solid #c8d9d1;background:#eef5f2;pointer-events:auto}
@@ -669,7 +665,21 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 .math-array{padding:3px;border:1px solid #809a96}
 #figureFormat{display:flex;flex:none}
 #figureFormat button,#shapeDialog #newFigureBorder,#shapeDialog #newFigureWidth{width:34px}
-#classMarkerTools{display:flex;align-items:center;gap:3px;margin-inline-end:8px;padding-inline-end:9px;border-inline-end:1px solid #b9cdd0;flex:none}
+#classMarkerTools{display:flex;align-items:center;gap:3px;flex:none}
+/* Capçalera: marcadors i opcions plegats en dos botons apilats, a l'esquerra del rellotge */
+#header .session-bar{position:relative;gap:8px;padding:4px 8px}
+.header-menus{display:grid;grid-template-rows:1fr 1fr;gap:3px;flex:none}
+.header-menus .header-toggle{width:30px;height:24px;min-height:24px;padding:2px;border-radius:7px}
+.header-menus .header-toggle svg{width:17px;height:17px}
+.header-menus .header-toggle[aria-expanded=true]{background:#bde5d5;border-color:#81ac9e;color:#174b47}
+#optionsToggle{position:relative}
+#header:has(#recordBoard[aria-pressed=true]) #optionsToggle::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#d72e45;box-shadow:0 0 0 1.5px #fff}
+.header-popover{position:absolute;top:calc(100% + 6px);right:8px;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 20px);
+  padding:6px 8px;background:#f6faf8;border:1px solid #bacfc8;border-radius:11px;box-shadow:0 8px 22px #1b2d3330}
+.header-popover[hidden]{display:none}
+#wallClock{font:600 2.05em/1 "Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;color:#123f4c;display:inline-flex;align-items:baseline;padding:0 2px}
+#wallClock .clock-s{font-size:.5em;font-weight:600;color:#5d7b85;margin-left:.12em}
 #classMarkerLabel{font-size:.68rem;color:#566770;margin-inline-end:4px;white-space:nowrap}
 #classMarkerTools .icon-button{width:29px;min-width:29px;min-height:29px;height:29px;padding:1px;font-size:18px;color:var(--marker-color)}
 #classMarkerTools .icon-button[aria-pressed=true]{background:#dfecee;outline:1px solid var(--marker-color)}
@@ -722,11 +732,11 @@ button:is([data-tool="select"],#insertShapes,#insertButton,#lineStyle){position:
  <h1>Visor de classes</h1><p>Obre el fitxer ZIP de la classe per reproduir-la.</p>
  <button type="button" class="primary" id="studentOpen">Obre la classe</button>
 </section>
-<header id="header"><div class="session-bar"><div id="classMarkerTools" role="group" aria-labelledby="classMarkerLabel"><span id="classMarkerLabel">Marcadors</span></div><div id="boardFileTools" role="group" aria-label="Fitxers i gravació">
+<header id="header"><div class="session-bar"><div class="header-menus"><button type="button" id="markersToggle" class="icon-button header-toggle" aria-expanded="false" aria-controls="markersMenu" title="Marcadors" aria-label="Marcadors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button type="button" id="optionsToggle" class="icon-button header-toggle" aria-expanded="false" aria-controls="optionsMenu" title="Opcions: desa, obre, grava, descarrega i canvia de curs" aria-label="Opcions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><div id="markersMenu" class="header-popover" role="group" aria-label="Marcadors" hidden><div id="classMarkerTools" role="group" aria-labelledby="classMarkerLabel"><span id="classMarkerLabel">Marcadors</span></div></div><div id="optionsMenu" class="header-popover" role="group" aria-label="Opcions" hidden><div id="boardFileTools" role="group" aria-label="Fitxers i gravació">
 <button id="exportBoard" class="icon-button" type="button" title="Desa la pissarra" aria-label="Desa la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M7 20v-6h10v6"/></svg></button>
 <button id="openBoardFile" class="icon-button" type="button" title="Obre una pissarra o gravació" aria-label="Obre una pissarra o gravació"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h7l2 2h9v3M3 19l4-8h15l-4 8Z"/></svg></button>
 <button id="recordBoard" class="icon-button" type="button" aria-pressed="false" title="Grava la pissarra" aria-label="Grava la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></button><button id="pauseRecording" class="icon-button" type="button" title="Pausa la gravació" aria-label="Pausa la gravació" aria-pressed="false" hidden>Ⅱ</button>
-<button id="retryClassDownload" class="icon-button" type="button" title="Torna a descarregar la darrera classe" aria-label="Torna a descarregar la darrera classe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2 5m-2-9v5h5M12 8v8m-3-3 3 3 3-3"/></svg></button><input type="file" id="boardImport" accept=".zip,.json,application/zip,application/json" hidden></div><button id="changeSession" class="icon-button" type="button" title="Canvia de sessió" aria-label="Canvia de sessió" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4z M8 12h8m-3-3 3 3-3 3"/></svg></button><span id="sessionBadge" aria-live="polite"></span><span class="spacer"></span><span class="clock-controls"><time id="floatingClock" aria-hidden="true"></time><time id="wallClock" aria-label="Hora actual"></time><button id="timerButton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4m-2 0v3m6 1 2-2m-8 4v5l3 2 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/></svg><span id="timerReadout" hidden>00:00</span></button></span></div><nav id="boardTabs" aria-label="Pissarres"><button type="button" class="icon-button" id="resetBoard" title="Reinicia la pissarra" aria-label="Reinicia la pissarra" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button type="button" id="scrollTabsUp" class="icon-button" title="Pissarra anterior o desplaça amunt" aria-label="Pissarra anterior o desplaça amunt" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button><div id="tabList" role="tablist" aria-label="Finestres de la pissarra"></div><div id="tabActions" role="toolbar" aria-label="Accions de la finestra" hidden><button type="button" class="icon-button" data-tab-action="up" title="Mou amunt" aria-label="Mou la finestra amunt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" class="icon-button" data-tab-action="down" title="Mou avall" aria-label="Mou la finestra avall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" class="icon-button" data-tab-action="duplicate" title="Duplica la finestra" aria-label="Duplica la finestra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8z M4 16V4h12"/></svg></button><button type="button" class="icon-button" data-tab-action="delete" title="Elimina la finestra" aria-label="Elimina la finestra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7"/></svg></button></div><button type="button" id="scrollTabsDown" class="icon-button" title="Pissarra següent o desplaça avall" aria-label="Pissarra següent o desplaça avall" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button><button id="addTab" class="icon-button" type="button" title="Nova finestra" aria-label="Nova finestra" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg></button></nav></header><output id="status" aria-live="polite"></output>
+<button id="retryClassDownload" class="icon-button" type="button" title="Torna a descarregar la darrera classe" aria-label="Torna a descarregar la darrera classe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2 5m-2-9v5h5M12 8v8m-3-3 3 3 3-3"/></svg></button><input type="file" id="boardImport" accept=".zip,.json,application/zip,application/json" hidden></div><button id="changeSession" class="icon-button" type="button" title="Canvia de sessió" aria-label="Canvia de sessió" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4z M8 12h8m-3-3 3 3-3 3"/></svg></button><span id="sessionBadge" aria-live="polite"></span></div><span class="spacer"></span><span class="clock-controls"><time id="wallClock" aria-label="Hora actual"></time><button id="timerButton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4m-2 0v3m6 1 2-2m-8 4v5l3 2 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/></svg><span id="timerReadout" hidden>00:00</span></button></span></div><nav id="boardTabs" aria-label="Pissarres"><button type="button" class="icon-button" id="resetBoard" title="Reinicia la pissarra" aria-label="Reinicia la pissarra" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button type="button" id="scrollTabsUp" class="icon-button" title="Pissarra anterior o desplaça amunt" aria-label="Pissarra anterior o desplaça amunt" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button><div id="tabList" role="tablist" aria-label="Finestres de la pissarra"></div><div id="tabActions" role="toolbar" aria-label="Accions de la finestra" hidden><button type="button" class="icon-button" data-tab-action="up" title="Mou amunt" aria-label="Mou la finestra amunt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" class="icon-button" data-tab-action="down" title="Mou avall" aria-label="Mou la finestra avall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" class="icon-button" data-tab-action="duplicate" title="Duplica la finestra" aria-label="Duplica la finestra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8z M4 16V4h12"/></svg></button><button type="button" class="icon-button" data-tab-action="delete" title="Elimina la finestra" aria-label="Elimina la finestra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7"/></svg></button></div><button type="button" id="scrollTabsDown" class="icon-button" title="Pissarra següent o desplaça avall" aria-label="Pissarra següent o desplaça avall" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button><button id="addTab" class="icon-button" type="button" title="Nova finestra" aria-label="Nova finestra" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg></button></nav></header><output id="status" aria-live="polite"></output>
 <main id="board" tabindex="0" aria-label="Pissarra blanca infinita"><div id="analogTimer" hidden role="button" tabindex="0" aria-label="Temporitzador analògic"><svg viewBox="-60 -60 120 142" aria-hidden="true" focusable="false"><circle class="face" r="56"/><path class="sector" d=""/><g class="ticks"></g><g class="nums"></g><line class="hand" x1="0" y1="0" x2="0" y2="-44"/><circle class="hub" r="4"/><rect class="pill" x="-24" y="63" width="48" height="18" rx="9"/><text class="readout" y="72">00:00</text></svg></div><svg id="timerWatermark" viewBox="-10 -110 160 135" preserveAspectRatio="xMidYMid meet" hidden aria-hidden="true" focusable="false"><text id="timerWatermarkDigits" x="0" y="0">00</text></svg><svg id="recordPauseWatermark" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid meet" hidden aria-hidden="true"><text x="500" y="210" text-anchor="middle">PAUSA</text></svg><svg id="studentWatermark" hidden aria-hidden="true" focusable="false">
 <defs><pattern id="studentNamePattern" patternUnits="userSpaceOnUse" x="8" y="7" width="120" height="48" patternTransform="rotate(-24)">
 <text id="watermarkStudentName" x="0" y="12"></text><text id="watermarkStaggered" x="60" y="36"></text><text id="watermarkWrapped" x="-60" y="36"></text>
@@ -4494,6 +4504,7 @@ window.addEventListener('keydown',event=>{
     if(document.querySelector('dialog[open]'))return;
     if(textDraft)finishTextDraft(false);
     if(pendingShape)armShape(null);
+    setHeaderMenu(null);
     if(dropperActive)setDropper(false);
     if(!$('shapeDialog').hidden)setShapesPopover(false);
     if(insertionRailMode)renderInsertionRail(null);
@@ -4627,6 +4638,20 @@ document.addEventListener('keyup',event=>{
   lineKeyHold=null;
 });
 window.addEventListener('blur',()=>{if(lineKeyHold&&lineKeyHold!=='held')clearTimeout(lineKeyHold);lineKeyHold=null;});
+
+// Capçalera: obre i tanca els menús de marcadors i d'opcions
+function setHeaderMenu(id){
+  for(const [toggle,menu] of [['markersToggle','markersMenu'],['optionsToggle','optionsMenu']]){
+    const open=menu===id;
+    $(menu).hidden=!open;$(toggle).setAttribute('aria-expanded',String(open));
+  }
+}
+$('markersToggle').onclick=()=>setHeaderMenu($('markersMenu').hidden?'markersMenu':null);
+$('optionsToggle').onclick=()=>setHeaderMenu($('optionsMenu').hidden?'optionsMenu':null);
+document.addEventListener('pointerdown',event=>{
+  if(!event.target.closest?.('.header-popover,.header-menus'))setHeaderMenu(null);
+},true);
+for(const id of ['markersMenu','optionsMenu'])$(id).addEventListener('click',event=>{if(event.target.closest('button'))setTimeout(()=>setHeaderMenu(null));});
 
 let spaceHand=null;
 function releaseSpaceHand(){
@@ -4894,8 +4919,11 @@ $('analogTimer').addEventListener('keydown',event=>{if(event.key==='Enter'||even
 
 function updateClock() {
   const now = new Date();
-  $('wallClock').textContent = clockFormat.format(now);
-  $('floatingClock').textContent = $('wallClock').textContent;
+  const [clockHM,clockS]=(()=>{const parts=clockFormat.format(now).split(':');return [parts.slice(0,2).join(':'),parts[2]];})();
+  if($('wallClock').dataset.time!==clockHM+clockS){
+    $('wallClock').dataset.time=clockHM+clockS;
+    $('wallClock').innerHTML=`<span class="clock-hm">${clockHM}</span><span class="clock-s">${clockS}</span>`;
+  }
   if (timerDeadline !== null) {
     timerRemaining = Math.max(0,Math.ceil((timerDeadline - now.getTime()) / 1000));
     if (timerRemaining === 0) {
