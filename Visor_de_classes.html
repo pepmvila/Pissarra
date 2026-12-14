@@ -52,6 +52,7 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 .graph-tools-separator{width:1px;align-self:stretch;margin:3px 4px;background:#bacfc8}
 #graphTools [data-geo-tool][aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
 .card.graph.window{pointer-events:auto}
+.card.graph-anchored{z-index:7}
 .card.graph.window .graph-algebra{font-size:calc(14*var(--px,.15cqw))}
 .card.graph.window .graph-algebra-row{grid-template-columns:calc(14*var(--px,.15cqw)) 1fr;gap:calc(8*var(--px,.15cqw));padding:calc(7*var(--px,.15cqw)) calc(9*var(--px,.15cqw))}
 .card.graph.window .graph-algebra-row.graph-slider{grid-template-columns:calc(20*var(--px,.15cqw)) 1fr calc(40*var(--px,.15cqw)) calc(22*var(--px,.15cqw));font-size:calc(14*var(--px,.15cqw))}
@@ -2384,8 +2385,11 @@ document.fonts?.addEventListener('loadingdone',()=>{
 });
 function renderCards() {
   world.replaceChildren();$('coverLayer').replaceChildren();nodes.clear();
+  const graphs=new Map(current().items.filter(entry=>entry.window).map(entry=>[entry.id,entry]));
   for (const item of current().items) {
     if(item.window&&item.hidden)continue;
+    // una peça enganxada a la gràfica només es veu amb la gràfica oberta i al seu dibuix
+    if(item.graphAnchor){const graph=graphs.get(item.graphAnchor.graph);if(!graph||graph.hidden||(graph.page??0)!==(item.graphAnchor.page??0))continue;}
     const card = document.createElement('div');
     card.className = 'card ' + item.kind + (item.algebra?' algebra':'') + (item.window?' window':'');
     if(item.algebraFrac)card.style.setProperty('--algebra-frac',(item.algebraFrac*100)+'%');
@@ -2449,9 +2453,14 @@ function renderCards() {
 }
 function positionCard(item) {
   const style = nodes.get(item.id).style;
-  if(item.window&&item.pinned?.w)style.setProperty('--px',(100/item.pinned.w)+'cqw');
-  style.left=item.x+'px';style.top=item.y+'px';style.width=item.w+'px';
-  style.height=item.kind==='exercise'?'auto':item.h+'px';
+  const pxWidth=item.pinned?.w??item.pxWidth;
+  if(item.window&&pxWidth)style.setProperty('--px',(100/pxWidth)+'cqw');
+  // peces enganxades a la gràfica: s'escalen amb ella (el text, canviant-ne la mida de la lletra)
+  const zoom=item.graphAnchor&&item.kind!=='textBox'?item.graphAnchor.z||1:1;
+  nodes.get(item.id).classList.toggle('graph-anchored',Boolean(item.graphAnchor));
+  style.zoom=zoom===1?'':String(zoom);
+  style.left=item.x/zoom+'px';style.top=item.y/zoom+'px';style.width=item.w/zoom+'px';
+  style.height=item.kind==='exercise'?'auto':item.h/zoom+'px';
   if(item.kind==='classMarker')style.setProperty('--marker-height',item.h+'px');
   const card=nodes.get(item.id);
   if(item.kind==='lessonMark'&&card?.isConnected)fitLessonMark(card,item);

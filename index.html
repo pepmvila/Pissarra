@@ -510,6 +510,7 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #geoWindowChrome [aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
 #geoWindowGrip{position:fixed;z-index:6;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#7fa69a 50%,#7fa69a 58%,transparent 58%,transparent 70%,#7fa69a 70%,#7fa69a 78%,transparent 78%)}
 .card.graph.window{pointer-events:auto}
+.card.graph-anchored{z-index:7}
 .card.graph.window .card-body{position:relative}
 .card.graph.window .card-body>svg{cursor:default}
 .card.graph.window[data-geo-tool] .card-body>svg{cursor:none}
@@ -1259,10 +1260,14 @@ function scheduleSave(){
 window.addEventListener('pagehide',()=>{if(workspaceTouched)saveWorkspace();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&workspaceTouched)saveWorkspace();});
 
+// Ctrl+Z desfà l'últim canvi, sigui de la pissarra o de la finestra de gràfica: cada pas porta un número d'ordre
+const historyOrder=new WeakMap();
+let historyCounter=0;
+function stampHistory(entry){if(entry&&typeof entry==='object')historyOrder.set(entry,++historyCounter);return entry;}
 function commit(before) {
   if(!Object.hasOwn(before,'drawIndex'))invalidateInk();
   const {undo,redo} = historyFor();
-  undo.push(before);
+  undo.push(stampHistory(before));
   if (undo.length > 35) undo.shift();
   redo.length = 0;
   updateHistory();
@@ -1290,10 +1295,10 @@ function historyStep(reverse) {
   const to=reverse?undo:redo,entry=from.pop();
   if(Object.hasOwn(entry,'drawIndex')){
     const strokes=current().strokes;
-    if(reverse){strokes.splice(entry.drawIndex,0,entry.stroke);to.push({drawIndex:entry.drawIndex});}
-    else{const [stroke]=strokes.splice(entry.drawIndex,1);to.push({drawIndex:entry.drawIndex,stroke});}
+    if(reverse){strokes.splice(entry.drawIndex,0,entry.stroke);to.push(stampHistory({drawIndex:entry.drawIndex}));}
+    else{const [stroke]=strokes.splice(entry.drawIndex,1);to.push(stampHistory({drawIndex:entry.drawIndex,stroke}));}
     invalidateInk();setBoardSelection();
-  }else{to.push(snapshot());restore(entry);}
+  }else{to.push(stampHistory(snapshot()));restore(entry);}
   updateHistory();
   scheduleSave();
 }
@@ -1705,7 +1710,7 @@ function paint() {
   const {camera,clip}=replayLayout(sourceCamera);
   applyBoardBackground(camera);
   board.style.clipPath=clip;
-  if(!boardReplay){syncPinnedItems(camera);positionGraphWindowChrome();}
+  if(!boardReplay){syncPinnedItems(camera);syncGraphAnchors(camera);positionGraphWindowChrome();}
   world.style.transform = 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.zoom + ')';
   world.style.setProperty('--text-scale',text);
   world.style.setProperty('--inverse-board-zoom',1/camera.zoom);
@@ -2697,9 +2702,14 @@ function renderCards() {
 function positionCard(item) {
   const style = nodes.get(item.id).style;
   // a la finestra flotant, 1 px de pantalla en unitats de la peça (les lletres no canvien amb el zoom)
-  if(item.window&&item.pinned?.w)style.setProperty('--px',(100/item.pinned.w)+'cqw');
-  style.left=item.x+'px';style.top=item.y+'px';style.width=item.w+'px';
-  style.height=item.kind==='exercise'?'auto':item.h+'px';
+  const pxWidth=item.pinned?.w??item.pxWidth;
+  if(item.window&&pxWidth)style.setProperty('--px',(100/pxWidth)+'cqw');
+  // peces enganxades a la gràfica: s'escalen amb ella (el text, canviant-ne la mida de la lletra)
+  const zoom=item.graphAnchor&&item.kind!=='textBox'?item.graphAnchor.z||1:1;
+  nodes.get(item.id).classList.toggle('graph-anchored',Boolean(item.graphAnchor));
+  style.zoom=zoom===1?'':String(zoom);
+  style.left=item.x/zoom+'px';style.top=item.y/zoom+'px';style.width=item.w/zoom+'px';
+  style.height=item.kind==='exercise'?'auto':item.h/zoom+'px';
   if(item.kind==='classMarker')style.setProperty('--marker-height',item.h+'px');
   const card=nodes.get(item.id);
   if(item.kind==='lessonMark'&&card?.isConnected)fitLessonMark(card,item);
@@ -3471,7 +3481,7 @@ function navigateGraph(item,from,to,factor,record){
   const next={xMin,xMax:xMin+w*factor,yMin:yMax-h*factor,yMax};
   if(!Object.values(next).every(Number.isFinite)||next.xMin>=next.xMax||next.yMin>=next.yMax)return;
   const before=record?snapshot():null;
-  Object.assign(item,next);refreshGraphPicture(item);
+  Object.assign(item,next);refreshGraphPicture(item);requestPaint();
   if(before){commit(before);return before;}
   scheduleSave();
 }
@@ -5189,7 +5199,7 @@ document.addEventListener('keydown',event=>{
   }
   if(event.key==='Delete' && (selected||brushSelection.length||shapeSelection.length)){event.preventDefault();deleteBoardSelection();}
   if((event.ctrlKey||event.metaKey)&&['z','y'].includes(event.key.toLowerCase())){
-    event.preventDefault();historyStep(event.shiftKey||event.key.toLowerCase()==='y');
+    event.preventDefault();latestHistoryStep(event.shiftKey||event.key.toLowerCase()==='y');
   }
   if(event.key==='ContextMenu' || event.shiftKey && event.key==='F10') {
     event.preventDefault();showContext(innerWidth/2,innerHeight/2);
@@ -5378,12 +5388,19 @@ function endGraphChange(item,before){
   if(before?.graph){
     const history=graphHistory(item);
     if(JSON.stringify(before.graph)===JSON.stringify(graphData(item)))return;
-    history.undo.push(before.graph);if(history.undo.length>150)history.undo.shift();history.redo=[];
+    history.undo.push(stampHistory(before.graph));if(history.undo.length>150)history.undo.shift();history.redo=[];
     scheduleSave();syncGraphFooter();
   }else commit(before);
 }
-function graphUndo(item){const history=graphHistory(item),previous=history.undo.pop();if(!previous)return;history.redo.push(graphData(item));applyGraphData(item,previous);}
-function graphRedo(item){const history=graphHistory(item),next=history.redo.pop();if(!next)return;history.undo.push(graphData(item));applyGraphData(item,next);}
+function graphUndo(item){const history=graphHistory(item),previous=history.undo.pop();if(!previous)return;history.redo.push(stampHistory(graphData(item)));applyGraphData(item,previous);}
+function graphRedo(item){const history=graphHistory(item),next=history.redo.pop();if(!next)return;history.undo.push(stampHistory(graphData(item)));applyGraphData(item,next);}
+// Ctrl+Z / Ctrl+Y: el canvi més recent, sigui on sigui (els botons de cada lloc només desfan el seu)
+function latestHistoryStep(reverse){
+  const board=historyFor()[reverse?'redo':'undo'].at(-1),graph=graphWindowItem(),graphEntry=graph?graphHistory(graph)[reverse?'redo':'undo'].at(-1):null;
+  const order=entry=>entry?historyOrder.get(entry)??0:-1;
+  if(graphEntry&&order(graphEntry)>order(board)){reverse?graphRedo(graph):graphUndo(graph);}
+  else historyStep(reverse);
+}
 // ---- Lliscadors: interacció ----
 function addGraphParam(item,name){
   item.params??=[];
@@ -6097,13 +6114,15 @@ function placeGraphWindow(item){
   if(nodes.has(item.id))positionCard(item);
   positionGraphWindowChrome();
 }
+// S'obre a l'esquerra, on surt la calculadora, i centrada verticalment; si la calculadora és oberta, al seu costat
 function graphWindowFreeSpot(w,h){
   const top=Math.max(80,($('header')?.getBoundingClientRect().bottom??60)+14),bottom=innerHeight-82;
   const calc=$('calcPanel');
-  let x=14;
+  let x=8;
   if(calc&&!calc.hidden){const r=calc.getBoundingClientRect();if(r.right+12+w<=innerWidth-10)x=r.right+12;}
-  const y=Math.max(top+GEO_HEADER,bottom-h);
-  return {x,y,w:Math.min(w,innerWidth-x-14),h:Math.min(h,bottom-top-GEO_HEADER)};
+  h=Math.min(h,bottom-top-GEO_HEADER);
+  const y=Math.max(top+GEO_HEADER,(top+bottom-h+GEO_HEADER)/2);
+  return {x,y,w:Math.min(w,innerWidth-x-14),h};
 }
 function openGraphWindow(){
   let item=graphWindowItem();
@@ -6437,6 +6456,16 @@ const endGraphWindowPointer=event=>{
 board.addEventListener('pointerup',endGraphWindowPointer);
 board.addEventListener('pointercancel',endGraphWindowPointer);
 board.addEventListener('wheel',event=>{
+  const graph=graphWindowItem();
+  if(graph&&!graph.hidden&&graph.boardInk){
+    const frame=graphAnchorFrame(graph),plot=frame?.plot;
+    if(plot&&event.clientX>=plot.left&&event.clientX<=plot.left+plot.width&&event.clientY>=plot.top&&event.clientY<=plot.top+plot.height){
+      event.preventDefault();event.stopPropagation();
+      const point={x:event.clientX,y:event.clientY};
+      navigateGraph(graph,point,point,Math.exp(Math.max(-1,Math.min(1,event.deltaY/(event.deltaMode?8:300)))),false);
+      return;
+    }
+  }
   const card=event.target.closest?.('.card.graph.window');
   if(!card)return;
   event.preventDefault();event.stopPropagation();
@@ -6660,6 +6689,75 @@ document.addEventListener('keydown',event=>{
   event.preventDefault();event.stopImmediatePropagation();deleteGeoSelection(item);
 },true);
 
+
+// ---- Peces de la pissarra enganxades a la gràfica (text, figures, fórmules…) ----
+// Amb el botó del llapis actiu, tot el que es crea o es deixa anar sobre la gràfica en forma part:
+// es mou, s'amplia i es fa petit amb ella, i només es veu al seu dibuix.
+const anchorSeen=new Map();
+let anchorSheet=null;
+function anchorRectKey(item){return [item.x,item.y,item.w,item.h].map(value=>Math.round(value*100)/100).join(',');}
+function graphAnchorFrame(graph){
+  if(!graph||graph.hidden)return null;
+  // es calcula amb la càmera actual (no amb la pantalla, que encara pot no estar actualitzada)
+  const rect=graphWindowRect(graph),side=graph.algebra?rect.w*(graph.algebraFrac??.383):0;
+  const plot={left:rect.x+side,top:rect.y,width:rect.w-side,height:rect.h};
+  if(!(plot.width>0&&plot.height>0))return null;
+  const b=graphBounds(graph);
+  return {plot,b,ux:plot.width/(b.xMax-b.xMin),uy:plot.height/(b.yMax-b.yMin)};
+}
+function anchorCenterInside(item,frame,camera){
+  const cx=(item.x+item.w/2)*camera.zoom+camera.x,cy=(item.y+item.h/2)*camera.zoom+camera.y,{plot}=frame;
+  return cx>=plot.left&&cx<=plot.left+plot.width&&cy>=plot.top&&cy<=plot.top+plot.height;
+}
+function setGraphAnchor(item,graph,frame,camera){
+  const old=item.graphAnchor,z=old?.z||1,{plot,b,ux,uy}=frame;
+  const sx=item.x*camera.zoom+camera.x,sy=item.y*camera.zoom+camera.y;
+  item.graphAnchor={graph:graph.id,page:graph.page??0,mx:b.xMin+(sx-plot.left)/ux,my:b.yMax-(sy-plot.top)/uy,unit:ux,
+    sw:item.w*camera.zoom,sh:item.h*camera.zoom,bw:item.w/z,bh:item.h/z,z};
+  if(item.kind==='textBox'){const size={...defaultTextStyle,...item.textStyle}.size;item.graphAnchor.size=size/z;item.graphAnchor.lastSize=size;}
+  item.graphAnchor.last=anchorRectKey(item);
+}
+function placeGraphAnchor(item,frame,camera){
+  const a=item.graphAnchor,{plot,b,ux,uy}=frame,s=ux/a.unit;
+  const x=(plot.left+(a.mx-b.xMin)*ux-camera.x)/camera.zoom,y=(plot.top+(b.yMax-a.my)*uy-camera.y)/camera.zoom;
+  const w=a.sw*s/camera.zoom,h=a.sh*s/camera.zoom,z=w/a.bw;
+  const sizeChanged=item.kind==='textBox'&&Math.abs((item.textStyle?.size??defaultTextStyle.size)-a.size*z)>.01;
+  if(Math.abs(item.x-x)<1e-6&&Math.abs(item.y-y)<1e-6&&Math.abs(item.w-w)<1e-6&&Math.abs(item.h-h)<1e-6&&!sizeChanged&&Math.abs(a.z-z)<1e-9)return;
+  Object.assign(item,{x,y,w,h});a.z=z;
+  if(item.kind==='textBox'){item.textStyle={...item.textStyle,size:a.size*z};a.lastSize=a.size*z;}
+  a.last=anchorRectKey(item);
+  if(nodes.has(item.id))positionCard(item);
+}
+function syncGraphAnchors(camera){
+  const sheet=current(),graph=graphWindowItem(),frame=graphAnchorFrame(graph);
+  const seed=anchorSheet!==sheet;anchorSheet=sheet;
+  if(seed)anchorSeen.clear();
+  let changed=false;
+  for(const item of sheet.items){
+    if(item.kind==='graph'&&item.window)continue;
+    const key=anchorRectKey(item),seen=anchorSeen.get(item.id),node=nodes.get(item.id);
+    const busy=textDraft?.item===item||(action&&selected===item.id);
+    if(item.graphAnchor){
+      const a=item.graphAnchor,visible=Boolean(frame&&a.graph===graph.id&&(a.page??0)===(graph.page??0));
+      if(node)node.style.visibility=visible?'':'hidden';
+      if(visible&&!busy){
+        // l'han mogut, canviat de mida o de lletra: es torna a enganxar on és, o es desenganxa si surt de la gràfica
+        const sizeEdited=item.kind==='textBox'&&Math.abs((item.textStyle?.size??defaultTextStyle.size)-a.lastSize)>.01;
+        if(a.last!==key||sizeEdited){
+          if(anchorCenterInside(item,frame,camera)){
+            if(sizeEdited&&a.last===key){a.size=(item.textStyle?.size??defaultTextStyle.size)/a.z;a.lastSize=item.textStyle.size;}
+            else setGraphAnchor(item,graph,frame,camera);
+          }else{delete item.graphAnchor;if(node){node.style.visibility='';positionCard(item);}}
+          changed=true;
+        }else placeGraphAnchor(item,frame,camera);
+      }
+    }else if(!seed&&!busy&&seen!==key&&graph?.boardInk&&frame&&anchorCenterInside(item,frame,camera)){
+      setGraphAnchor(item,graph,frame,camera);positionCard(item);changed=true;
+    }
+    anchorSeen.set(item.id,anchorRectKey(item));
+  }
+  if(changed)scheduleSave();
+}
 // ---- Eines de la pissarra sobre la gràfica: el que s'hi dibuixa en forma part ----
 function graphInkTarget(stroke){
   const item=graphWindowItem();
