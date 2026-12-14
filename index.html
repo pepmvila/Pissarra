@@ -201,6 +201,8 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #boardTabs{position:absolute;z-index:4;top:calc(100% + 6px);right:max(8px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;background:#eef4f2;border:1px solid #c5d6d0;border-radius:9px}
 #tabList{display:flex;flex-direction:column;gap:3px;max-height:min(42dvh,147px);overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
 #tabList button,#boardTabs>.icon-button{width:32px;height:32px;min-height:32px;padding:2px}
+#tabList button{touch-action:none}
+#tabList button.tab-dragging{position:relative;z-index:3;box-shadow:0 6px 16px #1b2d3340;transition:none!important}
 #tabList [aria-selected=true]{background:#bde5d5;border-color:#81ac9e;font-weight:700}
 #boardTabs .icon-button svg{width:17px;height:17px}
 #scrollTabsUp[hidden],#scrollTabsDown[hidden]{display:none}
@@ -500,17 +502,19 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 #graphTools [data-geo-tool][aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
 /* Finestra de gràfica (com la calculadora) */
 #geoToggle[aria-pressed="true"]{background:#d6ecf3;border-color:#7fb3c5;color:#0d4a5e}
-#geoWindowChrome{position:fixed;z-index:6;display:flex;align-items:center;gap:3px;height:38px;box-sizing:border-box;padding:3px 5px;background:#e8f0ed;border:1px solid #bacfc8;border-bottom:0;border-radius:12px 12px 0 0;cursor:grab;touch-action:none;box-shadow:0 -4px 14px #1b2d3318}
-#geoWindowChrome[hidden],#geoWindowGrip[hidden]{display:none}
-#geoWindowChrome:active{cursor:grabbing}
-#geoWindowChrome .geo-window-grab{flex:none;width:10px;height:20px;background:radial-gradient(circle,#6c8e84 1.2px,transparent 1.5px) 0 0/5px 5px}
-#geoWindowChrome .geo-window-tools{flex:1 1 auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
-#geoWindowChrome .icon-button{flex:none;width:30px;height:30px;min-height:30px;padding:3px;cursor:pointer}
-#geoWindowChrome .icon-button svg{width:19px;height:19px}
-#geoWindowChrome [aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
-#geoWindowGrip{position:fixed;z-index:6;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#7fa69a 50%,#7fa69a 58%,transparent 58%,transparent 70%,#7fa69a 70%,#7fa69a 78%,transparent 78%)}
+.geo-window-chrome{position:fixed;z-index:6;display:flex;align-items:center;gap:3px;height:38px;box-sizing:border-box;padding:3px 5px;background:#e8f0ed;border:1px solid #bacfc8;border-bottom:0;border-radius:12px 12px 0 0;cursor:grab;touch-action:none;box-shadow:0 -4px 14px #1b2d3318}
+.geo-window-chrome[hidden],.geo-window-grip[hidden]{display:none}
+.geo-window-chrome:active{cursor:grabbing}
+.geo-window-chrome .geo-window-grab{flex:none;width:10px;height:20px;background:radial-gradient(circle,#6c8e84 1.2px,transparent 1.5px) 0 0/5px 5px}
+.geo-window-chrome .geo-window-tools{flex:1 1 auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.geo-window-chrome .icon-button{flex:none;width:30px;height:30px;min-height:30px;padding:3px;cursor:pointer}
+.geo-window-chrome .icon-button svg{width:19px;height:19px}
+.geo-window-chrome [aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
+.geo-window-grip{position:fixed;z-index:6;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#7fa69a 50%,#7fa69a 58%,transparent 58%,transparent 70%,#7fa69a 70%,#7fa69a 78%,transparent 78%)}
 .card.graph.window{pointer-events:auto}
 .card.graph-anchored{z-index:7}
+.geo-window-chrome.drop-target{outline:3px solid #0e7c66;outline-offset:-2px;background:#bde5d5}
+.geo-page-ghost{position:fixed;z-index:80;width:30px;height:30px;border-radius:8px;border:1px solid #81ac9e;background:#bde5d5;font:700 13px system-ui,sans-serif;color:#174b47;pointer-events:none;box-shadow:0 6px 16px #1b2d3340}
 body.graph-expanded #header{visibility:hidden}
 body.graph-expanded .card.graph.window{border-radius:0}
 .card.graph.window .card-body{position:relative}
@@ -526,19 +530,19 @@ body.graph-expanded .card.graph.window{border-radius:0}
 .graph-suggest-row small{color:#5b6b70;font-size:11.5px}
 .graph-suggest-row[aria-selected=true],.graph-suggest-row:hover{background:#e3f2ec}
 .geo-preview{position:absolute;pointer-events:none;overflow:visible}
-#geoWindowFooter{position:fixed;z-index:7;display:flex;align-items:center;gap:4px;height:34px;box-sizing:border-box;padding:0 6px;pointer-events:none}
-#geoWindowFooter[hidden]{display:none}
-#geoWindowFooter>*{pointer-events:auto}
-#geoWindowFooter .geo-footer-gap{flex:1;pointer-events:none}
-#geoWindowFooter .icon-button,#geoWindowFooter .geo-page{width:30px;height:30px;min-height:30px;padding:3px;background:#f6faf8ee;border:1px solid #bacfc8;border-radius:8px;box-shadow:0 2px 6px #1b2d331a}
-#geoWindowFooter .icon-button svg{width:18px;height:18px}
-#geoWindowFooter .icon-button:disabled{opacity:.4}
-#geoWindowFooter .geo-pages{display:flex;gap:3px}
-#geoWindowFooter .geo-page{font:700 13px system-ui,sans-serif;color:#174b47;cursor:pointer}
-#geoWindowFooter .geo-page[aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
-#geoWindowFooter [aria-pressed=true]{background:#bde5d5}
-#geoWindowFooter .geo-hint{flex:0 1 auto;margin-left:6px;padding:5px 10px;background:#fffbea;border:1px solid #e9d28a;border-radius:8px;font:600 12.5px/1.25 system-ui,sans-serif;color:#5b4210;box-shadow:0 2px 6px #1b2d331a;max-width:60%}
-#geoWindowFooter .geo-hint[hidden]{display:none}
+.geo-window-footer{position:fixed;z-index:7;display:flex;align-items:center;gap:4px;height:34px;box-sizing:border-box;padding:0 6px;pointer-events:none}
+.geo-window-footer[hidden]{display:none}
+.geo-window-footer>*{pointer-events:auto}
+.geo-window-footer .geo-footer-gap{flex:1;pointer-events:none}
+.geo-window-footer .icon-button,.geo-window-footer .geo-page{width:30px;height:30px;min-height:30px;padding:3px;background:#f6faf8ee;border:1px solid #bacfc8;border-radius:8px;box-shadow:0 2px 6px #1b2d331a}
+.geo-window-footer .icon-button svg{width:18px;height:18px}
+.geo-window-footer .icon-button:disabled{opacity:.4}
+.geo-window-footer .geo-pages{display:flex;gap:3px}
+.geo-window-footer .geo-page{font:700 13px system-ui,sans-serif;color:#174b47;cursor:pointer}
+.geo-window-footer .geo-page[aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
+.geo-window-footer [aria-pressed=true]{background:#bde5d5}
+.geo-window-footer .geo-hint{flex:0 1 auto;margin-left:6px;padding:5px 10px;background:#fffbea;border:1px solid #e9d28a;border-radius:8px;font:600 12.5px/1.25 system-ui,sans-serif;color:#5b4210;box-shadow:0 2px 6px #1b2d331a;max-width:60%}
+.geo-window-footer .geo-hint[hidden]{display:none}
 .graph-algebra{position:relative}
 .graph-algebra-resize{position:absolute;top:0;right:-5px;width:10px;height:100%;cursor:ew-resize;z-index:2;touch-action:none}
 .graph-algebra-resize:hover{background:linear-gradient(90deg,transparent 4px,#1682a2 4px,#1682a2 6px,transparent 6px)}
@@ -983,9 +987,9 @@ button:is([data-tool="select"],#insertShapes,#insertButton,#lineStyle){position:
 <div><kbd>+</kbd> Augmenta la velocitat</div>
 <div><kbd>−</kbd> Redueix la velocitat</div>
 </aside><button type="button" id="replaySkipQuiet" hidden></button><div id="replayControls"><button type="button" id="replayPlay" aria-label="Reprodueix">▶</button><input id="replaySeek" type="range" min="0" step="1" value="0" aria-label="Punt de la gravació"><audio id="replayAudio" preload="auto" hidden></audio><button type="button" id="replayMute" aria-label="Silencia l’àudio" hidden>🔊</button><select id="replaySpeed" title="Velocitat de reproducció" aria-label="Velocitat de reproducció"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button type="button" id="replayQuietAuto" aria-pressed="true">⏩</button><button type="button" id="replaySnapshot" title="Desa una instantània" aria-label="Desa una instantània">📷</button><select id="replayMarkers" aria-label="Ves a un marcador" hidden></select><output id="replayTime">0:00</output><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
-<div id="geoWindowChrome" hidden><span class="geo-window-grab" aria-hidden="true"></span><div class="geo-window-tools" role="toolbar" aria-label="Eines de la gràfica"></div><button type="button" class="icon-button" data-geo-action="algebra" title="Vista algebraica: entrada de funcions, punts, lliscadors i ordres" aria-label="Vista algebraica" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="15" font-style="italic" font-family="Times New Roman,serif" fill="currentColor" stroke="none">α</text></svg></button><button type="button" class="icon-button" data-geo-action="grid" title="Mostra o amaga la graella" aria-label="Graella" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16" stroke-width="1.3"/></svg></button><button type="button" class="icon-button" data-geo-action="home" title="Vista inicial (de −5 a 5)" aria-label="Vista inicial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h12V10"/></svg></button><button type="button" class="icon-button" data-geo-action="boardInk" title="Eines de la pissarra sobre la gràfica: el que hi dibuixis en formarà part" aria-label="Eines de la pissarra sobre la gràfica" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z M14 7l3 3"/></svg></button><button type="button" class="icon-button" data-geo-action="dock" title="Aferra la gràfica a la pissarra" aria-label="Aferra la gràfica a la pissarra" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3zM12 12v8"/></svg></button><button type="button" class="icon-button" data-geo-action="close" title="Tanca la gràfica" aria-label="Tanca la gràfica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div id="geoWindowFooter" hidden><div class="geo-pages" role="group" aria-label="Dibuixos"></div><span class="geo-hint" hidden></span><span class="geo-footer-gap"></span><button type="button" class="icon-button" data-geo-action="expand" title="Amplia la gràfica a tota la pissarra" aria-label="Amplia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="icon-button" data-geo-action="clear" title="Esborra-ho tot (es pot desfer)" aria-label="Esborra-ho tot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button type="button" class="icon-button" data-geo-action="undo" title="Desfés (només la gràfica)" aria-label="Desfés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="icon-button" data-geo-action="redo" title="Refés (només la gràfica)" aria-label="Refés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
-<div id="geoWindowGrip" hidden title="Canvia la mida" aria-hidden="true"></div>
+<div id="geoWindowChrome" class="geo-window-chrome" hidden><span class="geo-window-grab" aria-hidden="true"></span><div class="geo-window-tools" role="toolbar" aria-label="Eines de la gràfica"></div><button type="button" class="icon-button" data-geo-action="algebra" title="Vista algebraica: entrada de funcions, punts, lliscadors i ordres" aria-label="Vista algebraica" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="15" font-style="italic" font-family="Times New Roman,serif" fill="currentColor" stroke="none">α</text></svg></button><button type="button" class="icon-button" data-geo-action="grid" title="Mostra o amaga la graella" aria-label="Graella" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16" stroke-width="1.3"/></svg></button><button type="button" class="icon-button" data-geo-action="home" title="Vista inicial (de −5 a 5)" aria-label="Vista inicial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h12V10"/></svg></button><button type="button" class="icon-button" data-geo-action="boardInk" title="Eines de la pissarra sobre la gràfica: el que hi dibuixis en formarà part" aria-label="Eines de la pissarra sobre la gràfica" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z M14 7l3 3"/></svg></button><button type="button" class="icon-button" data-geo-action="dock" title="Aferra la gràfica a la pissarra" aria-label="Aferra la gràfica a la pissarra" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3zM12 12v8"/></svg></button><button type="button" class="icon-button" data-geo-action="close" title="Tanca la gràfica" aria-label="Tanca la gràfica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="geoWindowFooter" class="geo-window-footer" hidden><div class="geo-pages" role="group" aria-label="Dibuixos"></div><span class="geo-hint" hidden></span><span class="geo-footer-gap"></span><button type="button" class="icon-button" data-geo-action="expand" title="Amplia la gràfica a tota la pissarra" aria-label="Amplia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="icon-button" data-geo-action="clear" title="Esborra-ho tot (es pot desfer)" aria-label="Esborra-ho tot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button type="button" class="icon-button" data-geo-action="undo" title="Desfés (només la gràfica)" aria-label="Desfés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="icon-button" data-geo-action="redo" title="Refés (només la gràfica)" aria-label="Refés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+<div id="geoWindowGrip" class="geo-window-grip" hidden title="Canvia la mida" aria-hidden="true"></div>
 <div id="graphElementTools" role="group" aria-label="Opcions de l’element" hidden></div>
 <div id="graphSliderTools" role="group" aria-label="Opcions del lliscador" hidden></div>
 <dialog id="backgroundDialog" aria-labelledby="backgroundTitle">
@@ -1350,6 +1354,69 @@ function moveTab(offset){
   if(!windows[target])return;
   [windows[active],windows[target]]=[windows[target],windows[active]];
   active=target;renderTabs();scheduleSave();
+}
+// Arrossegar una pestanya (1, 2…) amunt o avall la canvia de lloc, amb una petita animació
+function animateTabOrder(beforeTops){
+  const buttons=[...$('tabList').children];
+  buttons.forEach((button,index)=>{
+    const old=beforeTops.get(windows[index]);
+    if(old===undefined)return;
+    const delta=old-button.getBoundingClientRect().top;
+    if(Math.abs(delta)<.5)return;
+    button.style.transition='none';button.style.transform=`translateY(${delta}px)`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{button.style.transition='transform .22s cubic-bezier(.2,.8,.3,1)';button.style.transform='';}));
+    button.addEventListener('transitionend',()=>{button.style.transition='';},{once:true});
+  });
+}
+function reorderTab(from,to){
+  if(from===to||!windows[from]||!windows[to])return;
+  const current=windows[active];
+  const [moved]=windows.splice(from,1);windows.splice(to,0,moved);
+  active=windows.indexOf(current);
+  renderTabs();scheduleSave();
+}
+{
+  let tabDrag=null,suppressTabClick=false;
+  const list=$('tabList');
+  list.addEventListener('pointerdown',event=>{
+    const button=event.target.closest('button');
+    if(!button||event.button!==0)return;
+    const buttons=[...list.children];
+    tabDrag={button,from:buttons.indexOf(button),y:event.clientY,id:event.pointerId,dragging:false,
+      step:buttons.length>1?buttons[1].getBoundingClientRect().top-buttons[0].getBoundingClientRect().top:button.offsetHeight+3,to:null};
+  });
+  window.addEventListener('pointermove',event=>{
+    if(!tabDrag||event.pointerId!==tabDrag.id)return;
+    const dy=event.clientY-tabDrag.y;
+    if(!tabDrag.dragging){
+      if(Math.abs(dy)<6)return;
+      tabDrag.dragging=true;tabDrag.button.setPointerCapture?.(event.pointerId);
+      tabDrag.button.classList.add('tab-dragging');$('tabActions').hidden=true;
+    }
+    const buttons=[...list.children],from=tabDrag.from;
+    const to=Math.max(0,Math.min(buttons.length-1,from+Math.round(dy/tabDrag.step)));
+    tabDrag.to=to;
+    tabDrag.button.style.transform=`translateY(${dy}px)`;
+    buttons.forEach((button,index)=>{
+      if(button===tabDrag.button)return;
+      const shift=from<to&&index>from&&index<=to?-tabDrag.step:from>to&&index<from&&index>=to?tabDrag.step:0;
+      button.style.transition='transform .15s';button.style.transform=shift?`translateY(${shift}px)`:'';
+    });
+  });
+  const end=event=>{
+    if(!tabDrag||event.pointerId!==tabDrag.id)return;
+    const drag=tabDrag;tabDrag=null;
+    if(!drag.dragging)return;
+    suppressTabClick=true;setTimeout(()=>{suppressTabClick=false;},60);
+    const tops=new Map([...list.children].map((button,index)=>[windows[index],button.getBoundingClientRect().top]));
+    for(const button of list.children){button.style.transition='';button.style.transform='';}
+    drag.button.classList.remove('tab-dragging');
+    if(drag.to===null||drag.to===drag.from){animateTabOrder(tops);return;}
+    reorderTab(drag.from,drag.to);animateTabOrder(tops);
+    $('status').textContent='Finestra moguda a la posició '+(drag.to+1)+'.';
+  };
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+  list.addEventListener('click',event=>{if(suppressTabClick){event.stopPropagation();event.preventDefault();}},true);
 }
 function duplicateTab(){
   windows.splice(active+1,0,{...structuredClone(current()),name:current().name.slice(0,34)+' (còpia)'});
@@ -5398,8 +5465,10 @@ function graphUndo(item){const history=graphHistory(item),previous=history.undo.
 function graphRedo(item){const history=graphHistory(item),next=history.redo.pop();if(!next)return;history.undo.push(stampHistory(graphData(item)));applyGraphData(item,next);}
 // Ctrl+Z / Ctrl+Y: el canvi més recent, sigui on sigui (els botons de cada lloc només desfan el seu)
 function latestHistoryStep(reverse){
-  const board=historyFor()[reverse?'redo':'undo'].at(-1),graph=graphWindowItem(),graphEntry=graph?graphHistory(graph)[reverse?'redo':'undo'].at(-1):null;
   const order=entry=>entry?historyOrder.get(entry)??0:-1;
+  const board=historyFor()[reverse?'redo':'undo'].at(-1);
+  let graph=null,graphEntry=null;
+  for(const item of graphWindows()){const entry=graphHistory(item)[reverse?'redo':'undo'].at(-1);if(entry&&order(entry)>order(graphEntry)){graph=item;graphEntry=entry;}}
   if(graphEntry&&order(graphEntry)>order(board)){reverse?graphRedo(graph):graphUndo(graph);}
   else historyStep(reverse);
 }
@@ -5901,8 +5970,8 @@ const geoToolInfo={
 function startGeoTool(item,type,picks=[]){
   geoTool={item,type,picks:[...picks],at:[]};geoSelected=new Set();
   for(const b of document.querySelectorAll('[data-geo-tool]'))b.setAttribute('aria-pressed',String(b.dataset.geoTool===type));
-  for(const b of document.querySelectorAll('[data-geo-move]'))b.setAttribute('aria-pressed','false');
-  if(item.window){graphWindowHint(geoStepHint());drawGeoPreview(item);}
+  syncGeoToolButtons();
+  if(item.window){graphWindowHint(geoStepHint(),item);drawGeoPreview(item);}
   $('status').textContent=type==='tangent'&&picks.length?'Clica el punt de la corba on vols la tangent.':type==='area'&&picks.length?'Clica on comença i on acaba l’àrea.':geoToolInfo[type].hint;
 }
 function stopGeoTool(){
@@ -5910,8 +5979,8 @@ function stopGeoTool(){
   const was=geoTool?.item;
   geoTool=null;geoHover=null;geoSelected=new Set();
   for(const b of document.querySelectorAll('[data-geo-tool]'))b.setAttribute('aria-pressed','false');
-  for(const b of document.querySelectorAll('[data-geo-move]'))b.setAttribute('aria-pressed','true');
-  graphWindowHint('');
+  syncGeoToolButtons();
+  if(was?.window)graphWindowHint('',was);
   if(was&&nodes.has(was.id)){nodes.get(was.id).removeAttribute('data-geo-tool');nodes.get(was.id).querySelector('.geo-preview')?.replaceChildren();}
 }
 function graphMathPoint(item,clientX,clientY){
@@ -6112,7 +6181,27 @@ board.addEventListener('click',event=>{
 // És una gràfica (item.window) que pot estar fixada a la pantalla (item.pinned) o aferrada a la pissarra.
 // Tot el que hi ha es desa a la peça, així queda a les gravacions i al Visor.
 const GEO_HEADER=38,GEO_FOOTER=34;
-function graphWindowItem(){return current().items.find(item=>item.kind==='graph'&&item.window);}
+// Hi pot haver diverses finestres de gràfica; la «actual» és l'última que s'ha tocat
+let focusedGraphId=null;
+function graphWindows(){return current().items.filter(item=>item.kind==='graph'&&item.window);}
+function graphWindowItem(){
+  const list=graphWindows();
+  return list.find(item=>item.id===focusedGraphId&&!item.hidden)??list.findLast(item=>!item.hidden)??list[0];
+}
+// la finestra que es toca passa al davant (de les altres finestres)
+function bringGraphWindowToFront(item){
+  focusedGraphId=item.id;
+  const items=current().items,windows=graphWindows();
+  if(windows.at(-1)===item)return;
+  items.splice(items.indexOf(item),1);items.push(item);
+  const node=nodes.get(item.id);node?.parentElement?.append(node);
+  requestPaint();
+}
+function graphWindowAt(x,y,except){
+  return graphWindows().filter(item=>!item.hidden&&item!==except).findLast(item=>{
+    const r=graphWindowRect(item);return x>=r.x&&x<=r.x+r.w&&y>=r.y-GEO_HEADER&&y<=r.y+r.h;
+  });
+}
 // Rectangle de la finestra a la pantalla (flotant o aferrada)
 function graphWindowRect(item){
   if(item.pinned)return item.pinned;
@@ -6138,61 +6227,107 @@ function placeGraphWindow(item){
   if(nodes.has(item.id))positionCard(item);
   positionGraphWindowChrome();
 }
-// S'obre a l'esquerra, on surt la calculadora, i centrada verticalment; si la calculadora és oberta, al seu costat
-function graphWindowFreeSpot(w,h){
-  const top=Math.max(80,($('header')?.getBoundingClientRect().bottom??60)+14),bottom=innerHeight-82;
+// S'obre just a l'esquerra d'on surt la calculadora (a la dreta, al costat de les pestanyes) i centrada verticalment
+function calculatorLeftEdge(){
   const calc=$('calcPanel');
-  let x=8;
-  if(calc&&!calc.hidden){const r=calc.getBoundingClientRect();if(r.right+12+w<=innerWidth-10)x=r.right+12;}
-  h=Math.min(h,bottom-top-GEO_HEADER);
-  const y=Math.max(top+GEO_HEADER,(top+bottom-h+GEO_HEADER)/2);
-  return {x,y,w:Math.min(w,innerWidth-x-14),h};
+  if(calc&&!calc.hidden){const r=calc.getBoundingClientRect();if(r.width)return r.left;}
+  const width=parseFloat(getComputedStyle(calc??document.body).getPropertyValue('--calc-w'))||300;
+  const tabs=$('boardTabs')?.getBoundingClientRect();
+  const right=tabs&&tabs.width&&tabs.left>innerWidth/2?innerWidth-tabs.left+10:12;
+  return innerWidth-right-width;
 }
+function graphWindowFreeSpot(w,h){
+  const top=12,bottom=innerHeight-(document.querySelector('.projection-dock')?.getBoundingClientRect().height??70)-12;
+  h=Math.min(h,bottom-top-GEO_HEADER);
+  let x=calculatorLeftEdge()-25-w;
+  if(x<8){x=8;w=Math.min(w,innerWidth-24);}
+  const y=Math.max(top+GEO_HEADER,(top+bottom-h+GEO_HEADER)/2);
+  return {x,y,w,h};
+}
+function newGraphWindow(spot){
+  const item={kind:'graph',window:true,id:makeId(),columns:10,rows:10,points:[],functions:[],params:[],geo:[],grid:false,
+    pinned:spot,x:0,y:0,w:1,h:1,xMin:-5,xMax:5,yMin:-5,yMax:5};
+  const unit=10/spot.h;item.xMin=-unit*spot.w/2;item.xMax=unit*spot.w/2;item.aspect=spot.w/spot.h;
+  return item;
+}
+// El botó amaga totes les finestres flotants; si no n'hi ha cap de visible, les torna a mostrar (o en crea una)
 function openGraphWindow(){
-  let item=graphWindowItem();
-  if(item){item.hidden=!item.hidden;if(item.hidden&&item.expanded)toggleGraphWindowExpand(item);}
-  else{
-    const spot=graphWindowFreeSpot(Math.min(640,innerWidth*.48),Math.min(460,innerHeight*.56));
-    item={kind:'graph',window:true,id:makeId(),columns:10,rows:10,points:[],functions:[],params:[],geo:[],grid:false,
-      pinned:spot,x:0,y:0,w:1,h:1,xMin:-5,xMax:5,yMin:-5,yMax:5};
-    const unit=10/spot.h;item.xMin=-unit*spot.w/2;item.xMax=unit*spot.w/2;item.aspect=spot.w/spot.h;
-    current().items.push(item);
-  }
-  if(!item.hidden&&item.pinned){
-    // si la calculadora és oberta, la finestra no s'hi posa a sobre
-    const calc=$('calcPanel');
-    if(calc&&!calc.hidden){
-      const r=calc.getBoundingClientRect(),pin=item.pinned;
-      if(pin.x<r.right&&pin.x+pin.w>r.left&&pin.y-GEO_HEADER<r.bottom&&pin.y+pin.h>r.top){
-        const spot=graphWindowFreeSpot(pin.w,pin.h);pin.x=spot.x;pin.y=spot.y;
+  const windows=graphWindows(),visible=windows.filter(item=>item.pinned&&!item.hidden);
+  if(visible.length){
+    for(const item of visible){if(item.expanded)toggleGraphWindowExpand(item);item.hidden=true;}
+    stopGeoTool();
+  }else if(windows.some(item=>item.hidden)){
+    for(const item of windows.filter(entry=>entry.hidden)){
+      item.hidden=false;
+      if(item.pinned){
+        const calc=$('calcPanel'),pin=item.pinned;
+        if(calc&&!calc.hidden){
+          const r=calc.getBoundingClientRect();
+          if(pin.x<r.right&&pin.x+pin.w>r.left&&pin.y-GEO_HEADER<r.bottom&&pin.y+pin.h>r.top){const spot=graphWindowFreeSpot(pin.w,pin.h);pin.x=spot.x;pin.y=spot.y;}
+        }
+        placeGraphWindow(item);
       }
+      focusedGraphId=item.id;
     }
-    placeGraphWindow(item);
+  }else if(!windows.length){
+    const item=newGraphWindow(graphWindowFreeSpot(Math.min(640,innerWidth*.48),Math.min(460,innerHeight*.56)));
+    current().items.push(item);focusedGraphId=item.id;placeGraphWindow(item);
   }
-  if(item.hidden)stopGeoTool();
   renderCards();scheduleSave();requestPaint();syncGraphWindowButton();
 }
 function syncGraphWindowButton(){positionGraphWindowChrome();}
+const graphChromeSets=new Map();
+function graphChromeFor(item){
+  let set=graphChromeSets.get(item.id);
+  if(set)return set;
+  const [chrome,footer,grip]=['geoWindowChrome','geoWindowFooter','geoWindowGrip'].map(id=>{
+    const copy=$(id).cloneNode(true);copy.removeAttribute('id');copy.dataset.window=item.id;copy.hidden=true;$('geoWindowGrip').after(copy);return copy;
+  });
+  set={id:item.id,chrome,footer,grip};graphChromeSets.set(item.id,set);
+  wireGraphWindowChrome(set);
+  return set;
+}
+function syncGeoToolButtons(){
+  for(const set of graphChromeSets.values()){
+    const mine=geoTool?.item?.id===set.id&&geoTool.type;
+    for(const b of set.chrome.querySelectorAll('[data-geo-tool]'))b.setAttribute('aria-pressed',String(mine===b.dataset.geoTool));
+    set.chrome.querySelector('[data-geo-move]')?.setAttribute('aria-pressed',String(!mine));
+  }
+}
 function positionGraphWindowChrome(){
-  const chrome=$('geoWindowChrome'),footer=$('geoWindowFooter'),item=graphWindowItem();
-  const show=Boolean(item&&!item.hidden&&!boardReplay);
-  document.body.classList.toggle('graph-expanded',Boolean(show&&item.expanded));
-  $('geoToggle')?.setAttribute('aria-pressed',String(show));
-  chrome.hidden=footer.hidden=$('geoWindowGrip').hidden=!show;
-  if(!show)return;
-  const rect=graphWindowRect(item);
-  Object.assign(chrome.style,{left:rect.x+'px',top:(rect.y-GEO_HEADER)+'px',width:rect.w+'px'});
-  const plotLeft=rect.x+(item.algebra?rect.w*(item.algebraFrac??.383):0);
-  // ampliada, els botons de baix queden just per sobre de la barra d'eines de la pissarra
-  const dockTop=item.expanded?document.querySelector('.projection-dock')?.getBoundingClientRect().top??innerHeight:innerHeight;
-  Object.assign(footer.style,{left:plotLeft+'px',top:(Math.min(rect.y+rect.h,dockTop)-GEO_FOOTER-6)+'px',width:(rect.x+rect.w-plotLeft-(item.expanded?52:0))+'px'});
-  Object.assign($('geoWindowGrip').style,{left:(rect.x+rect.w-18)+'px',top:(rect.y+rect.h-18)+'px'});
-  $('geoWindowGrip').hidden=Boolean(item.expanded);
-  const pressed=(action,value)=>chrome.querySelector(`[data-geo-action="${action}"]`)?.setAttribute('aria-pressed',String(Boolean(value)));
-  pressed('grid',item.grid);pressed('algebra',item.algebra);pressed('dock',!item.pinned);pressed('boardInk',item.boardInk);
-  const dock=chrome.querySelector('[data-geo-action="dock"]');
-  if(dock)dock.title=item.pinned?'Aferra la gràfica a la pissarra (es mourà amb la pissarra)':'Torna-la flotant (fixa a la pantalla)';
-  syncGraphFooter();
+  const windows=boardReplay?[]:graphWindows().filter(item=>!item.hidden);
+  document.body.classList.toggle('graph-expanded',windows.some(item=>item.expanded));
+  $('geoToggle')?.setAttribute('aria-pressed',String(windows.some(item=>item.pinned)));
+  const shown=new Set(windows.map(item=>item.id));
+  for(const [id,set] of graphChromeSets)if(!shown.has(id))set.chrome.hidden=set.footer.hidden=set.grip.hidden=true;
+  for(const item of windows){
+    const {chrome,footer,grip}=graphChromeFor(item);
+    chrome.hidden=footer.hidden=false;
+    chrome.classList.toggle('focused',item===graphWindowItem());
+    const rect=graphWindowRect(item);
+    Object.assign(chrome.style,{left:rect.x+'px',top:(rect.y-GEO_HEADER)+'px',width:rect.w+'px'});
+    const plotLeft=rect.x+(item.algebra?rect.w*(item.algebraFrac??.383):0);
+    // ampliada, els botons de baix queden just per sobre de la barra d'eines de la pissarra
+    const dockTop=item.expanded?document.querySelector('.projection-dock')?.getBoundingClientRect().top??innerHeight:innerHeight;
+    Object.assign(footer.style,{left:plotLeft+'px',top:(Math.min(rect.y+rect.h,dockTop)-GEO_FOOTER-6)+'px',width:(rect.x+rect.w-plotLeft-(item.expanded?52:0))+'px'});
+    Object.assign(grip.style,{left:(rect.x+rect.w-18)+'px',top:(rect.y+rect.h-18)+'px'});
+    grip.hidden=Boolean(item.expanded);
+    const pressed=(action,value)=>chrome.querySelector(`[data-geo-action="${action}"]`)?.setAttribute('aria-pressed',String(Boolean(value)));
+    pressed('grid',item.grid);pressed('algebra',item.algebra);pressed('dock',!item.pinned);pressed('boardInk',item.boardInk);
+    const dock=chrome.querySelector('[data-geo-action="dock"]');
+    if(dock)dock.title=item.pinned?'Aferra la gràfica a la pissarra (es mourà amb la pissarra)':'Torna-la flotant (fixa a la pantalla)';
+    syncGraphFooter(item);
+  }
+  // les barres d'una finestra que queda darrere no es veuen per sobre de les finestres del davant
+  windows.forEach((item,index)=>{
+    const front=windows.slice(index+1).map(entry=>{const r=graphWindowRect(entry);return {x:r.x,y:r.y-GEO_HEADER,w:r.w,h:r.h+GEO_HEADER};});
+    for(const element of Object.values(graphChromeSets.get(item.id)).filter(value=>value instanceof Element)){
+      if(element.hidden)continue;
+      const box=element.getBoundingClientRect();
+      const holes=front.filter(r=>r.x<box.right&&r.x+r.w>box.left&&r.y<box.bottom&&r.y+r.h>box.top);
+      element.style.clipPath=holes.length?`path(evenodd,'M0 0H${box.width}V${box.height}H0Z${holes.map(r=>`M${r.x-box.left} ${r.y-box.top}h${r.w}v${r.h}h${-r.w}Z`).join('')}')`:'';
+    }
+  });
 }
 // Pàgines («finestres») dins la gràfica: cada una és un dibuix diferent
 const GRAPH_PAGE_KEYS=['functions','params','geo','points','grid','ink','xMin','xMax','yMin','yMax'];
@@ -6239,9 +6374,10 @@ function clearGraphWindow(item){
   if(!item.algebra)item.h=item.h;
   renderCards();endGraphChange(item,before);requestPaint();
 }
-function syncGraphFooter(){
-  const footer=$('geoWindowFooter'),item=graphWindowItem();
-  if(!item||footer.hidden)return;
+function syncGraphFooter(item){
+  if(!item){for(const entry of graphWindows())if(!entry.hidden)syncGraphFooter(entry);return;}
+  const footer=graphChromeSets.get(item.id)?.footer;
+  if(!footer||footer.hidden)return;
   const pages=graphPages(item),tabs=footer.querySelector('.geo-pages');
   const signature=pages.length+':'+item.page;
   if(tabs.dataset.signature!==signature){
@@ -6261,8 +6397,10 @@ function syncGraphFooter(){
   footer.querySelector('[data-geo-action="expand"]').setAttribute('aria-pressed',String(Boolean(item.expanded)));
   footer.querySelector('[data-geo-action="expand"]').title=item.expanded?'Torna a la mida normal':'Amplia la gràfica a tota la pissarra';
 }
-function graphWindowHint(text){
-  const hint=$('geoWindowFooter').querySelector('.geo-hint');
+function graphWindowHint(text,item){
+  item??=geoTool?.item?.window?geoTool.item:graphWindowItem();
+  const hint=item&&graphChromeSets.get(item.id)?.footer.querySelector('.geo-hint');
+  if(!hint)return;
   hint.textContent=text??'';hint.hidden=!text;
 }
 // Ampliar a tota la pissarra: la vista conserva el tros visible (tot es veu més gran) i en tornar es fa petit
@@ -6285,9 +6423,12 @@ function toggleGraphDock(item){
   pinnedCameraKey='';renderCards();scheduleSave();requestPaint();
   $('status').textContent=item.pinned?'La gràfica torna a ser flotant.':'La gràfica queda aferrada a la pissarra: es mou amb ella.';
 }
-// Barra de dalt: eines i botons; barra de baix: dibuixos, ampliar, esborrar tot, desfer i refer
-{
-  const chrome=$('geoWindowChrome'),tools=chrome.querySelector('.geo-window-tools');
+// Barra de dalt: eines i botons; barra de baix: dibuixos, ampliar, esborrar tot, desfer i refer (una per finestra)
+function wireGraphWindowChrome(set){
+  const chrome=set.chrome,tools=chrome.querySelector('.geo-window-tools');
+  const windowItem=()=>current().items.find(entry=>entry.id===set.id);
+  const graphWindowItem=()=>{const item=windowItem();if(item)focusedGraphId=item.id;return item;};
+  for(const element of [set.chrome,set.footer,set.grip])element.addEventListener('pointerdown',()=>{const item=windowItem();if(item)bringGraphWindowToFront(item);},true);
   const icons={move:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
     select:'<path d="M5 3l12 7-5.5 1.5L9 17z" fill="currentColor" stroke-linejoin="round"/><path d="M14 14l5 5" />',
     point:'<circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
@@ -6318,7 +6459,7 @@ function toggleGraphDock(item){
   chrome.addEventListener('click',event=>{
     const action=event.target.closest('[data-geo-action]')?.dataset.geoAction,item=graphWindowItem();
     if(!action||!item)return;
-    if(action==='close'){openGraphWindow();return;}
+    if(action==='close'){if(item.expanded)toggleGraphWindowExpand(item);item.hidden=true;if(geoTool?.item===item)stopGeoTool();renderCards();scheduleSave();requestPaint();return;}
     if(action==='dock'){toggleGraphDock(item);return;}
     if(action==='boardInk'){
       item.boardInk=!item.boardInk;stopGeoTool();renderCards();scheduleSave();requestPaint();
@@ -6335,11 +6476,12 @@ function toggleGraphDock(item){
     if(action==='home'){const {w,h}=graphWindowPlotSize(item),unit=10/h;Object.assign(item,{xMin:-unit*w/2,xMax:unit*w/2,yMin:-5,yMax:5});renderCards();scheduleSave();}
     requestPaint();positionGraphWindowChrome();
   });
-  const footer=$('geoWindowFooter');
+  const footer=set.footer;
   footer.addEventListener('pointerdown',event=>event.stopPropagation());
   footer.addEventListener('click',event=>{
     const item=graphWindowItem();
     if(!item)return;
+    if(pageDragJustEnded){pageDragJustEnded=false;return;}
     const page=event.target.closest('.geo-page')?.dataset.page;
     if(page==='new'){addGraphPage(item);return;}
     if(page!==undefined){switchGraphPage(item,Number(page));return;}
@@ -6379,7 +6521,39 @@ function toggleGraphDock(item){
     event.target.setPointerCapture?.(event.pointerId);
   };
   chrome.addEventListener('pointerdown',event=>{if(!event.target.closest('button'))start(event,'move');});
-  $('geoWindowGrip').addEventListener('pointerdown',event=>start(event,'size'));
+  set.grip.addEventListener('pointerdown',event=>start(event,'size'));
+  // arrossegar un dibuix (1, 2…) fora de la finestra el separa en una finestra nova; dins d'una altra, s'hi uneix
+  let pageDrag=null;
+  footer.addEventListener('pointerdown',event=>{
+    const tab=event.target.closest('.geo-page');
+    if(!tab||tab.dataset.page==='new')return;
+    pageDrag={index:Number(tab.dataset.page),x:event.clientX,y:event.clientY,id:event.pointerId,tab,ghost:null};
+  });
+  window.addEventListener('pointermove',event=>{
+    if(!pageDrag||event.pointerId!==pageDrag.id)return;
+    if(!pageDrag.ghost&&Math.hypot(event.clientX-pageDrag.x,event.clientY-pageDrag.y)<10)return;
+    if(!pageDrag.ghost){
+      clearTimeout(pageHold);
+      pageDrag.ghost=pageDrag.tab.cloneNode(true);pageDrag.ghost.className='geo-page geo-page-ghost';document.body.append(pageDrag.ghost);
+    }
+    Object.assign(pageDrag.ghost.style,{left:(event.clientX-15)+'px',top:(event.clientY-15)+'px'});
+    const item=windowItem(),target=item&&graphWindowAt(event.clientX,event.clientY,item);
+    for(const other of graphChromeSets.values())other.chrome.classList.toggle('drop-target',other.id===target?.id);
+  });
+  window.addEventListener('pointerup',event=>{
+    if(!pageDrag||event.pointerId!==pageDrag.id)return;
+    const drag=pageDrag;pageDrag=null;
+    for(const other of graphChromeSets.values())other.chrome.classList.remove('drop-target');
+    if(!drag.ghost)return;
+    drag.ghost.remove();pageDragJustEnded=true;setTimeout(()=>{pageDragJustEnded=false;},50);
+    const item=windowItem();
+    if(!item)return;
+    const target=graphWindowAt(event.clientX,event.clientY,item);
+    if(target){moveGraphPage(item,drag.index,target);return;}
+    const r=graphWindowRect(item);
+    if(event.clientX>=r.x&&event.clientX<=r.x+r.w&&event.clientY>=r.y-GEO_HEADER&&event.clientY<=r.y+r.h)return;
+    splitGraphPage(item,drag.index,event.clientX,event.clientY);
+  });
   window.addEventListener('pointermove',event=>{
     if(!drag||event.pointerId!==drag.id)return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y,item=drag.item,zoom=current().camera.zoom;
@@ -6398,10 +6572,96 @@ function toggleGraphDock(item){
   });
   window.addEventListener('pointerup',event=>{
     if(!drag||event.pointerId!==drag.id)return;
-    drag=null;scheduleSave();requestPaint();
+    const finished=drag;drag=null;
+    for(const other of graphChromeSets.values())other.chrome.classList.remove('drop-target');
+    // deixar anar una finestra a sobre d'una altra les uneix
+    if(finished.mode==='move'){const target=graphWindowAt(event.clientX,event.clientY,finished.item);if(target){mergeGraphWindows(finished.item,target);return;}}
+    scheduleSave();requestPaint();
   });
 }
-let confirmClearArmed=null;
+let confirmClearArmed=null,pageDragJustEnded=false;
+// ---- Separar i unir finestres de gràfica ----
+function stopGraphWindowAnimations(item){for(const key of [...graphAnimations.keys()])if(key.startsWith(item.id+':'))stopGraphAnimation(key);}
+function takeGraphPage(item,index){
+  const pages=graphPages(item);
+  if(geoTool?.item===item)stopGeoTool();
+  stopGraphWindowAnimations(item);
+  pages[item.page]=graphPageData(item);
+  const [data]=pages.splice(index,1);
+  let next=item.page;
+  if(index<next)next--;else if(index===next)next=Math.min(index,pages.length-1);
+  const live=pages[next];pages[next]=null;
+  for(const key of GRAPH_PAGE_KEYS)delete item[key];
+  Object.assign(item,live??{functions:[],params:[],geo:[],points:[]});item.functions??=[];item.points??=[];item.page=next;
+  graphHistories.delete(item.id);
+  return data;
+}
+function putGraphPage(item,data){
+  const pages=graphPages(item);
+  stopGraphWindowAnimations(item);
+  pages[item.page]=graphPageData(item);pages.push(null);
+  for(const key of GRAPH_PAGE_KEYS)delete item[key];
+  Object.assign(item,structuredClone(data??{}));item.functions??=[];item.points??=[];
+  item.page=pages.length-1;graphHistories.delete(item.id);
+  if(item.xMin===undefined){const {w,h}=graphWindowPlotSize(item),unit=10/h;Object.assign(item,{xMin:-unit*w/2,xMax:unit*w/2,yMin:-5,yMax:5});}
+  else syncGraphWindowAspect(item);
+  return item.page;
+}
+// les peces enganxades (text, figures) segueixen el seu dibuix
+function moveGraphAnchors(fromId,fromPage,toId,toPage){
+  for(const entry of current().items){
+    const a=entry.graphAnchor;
+    if(!a||a.graph!==fromId)continue;
+    if(fromPage===null||(a.page??0)===fromPage){a.graph=toId;a.page=fromPage===null?a.page:toPage;}
+    else if(fromPage!==null&&(a.page??0)>fromPage)a.page--;
+  }
+}
+function splitGraphPage(item,index,clientX,clientY){
+  if(graphPages(item).length<2){$('status').textContent='Aquesta finestra només té un dibuix: arrossega la finestra sencera per moure-la.';return;}
+  const before=snapshot(),rect=graphWindowRect(item);
+  const data=takeGraphPage(item,index);
+  const w=Math.min(rect.w,innerWidth-16),h=rect.h;
+  const spot={x:Math.min(Math.max(8,clientX-w/2),innerWidth-w-8),y:Math.min(Math.max(GEO_HEADER+8,clientY),innerHeight-h-8),w,h};
+  const fresh=newGraphWindow(spot);
+  for(const key of GRAPH_PAGE_KEYS)delete fresh[key];
+  Object.assign(fresh,data);fresh.functions??=[];fresh.points??=[];fresh.pages=[null];fresh.page=0;fresh.grid??=false;
+  syncGraphWindowAspect(fresh);
+  // les peces del dibuix que se'n va: primer al nou id, després es renumeren les de la finestra d'origen
+  for(const entry of current().items){
+    const a=entry.graphAnchor;
+    if(!a||a.graph!==item.id)continue;
+    if((a.page??0)===index){a.graph=fresh.id;a.page=0;}else if((a.page??0)>index)a.page--;
+  }
+  current().items.push(fresh);focusedGraphId=fresh.id;placeGraphWindow(fresh);
+  renderCards();commit(before);requestPaint();
+  $('status').textContent='El dibuix ara és una finestra a part. Deixa’l anar dins una altra finestra per tornar-los a unir.';
+}
+function moveGraphPage(item,index,target){
+  if(graphPages(item).length<2){mergeGraphWindows(item,target);return;}
+  const before=snapshot();
+  const data=takeGraphPage(item,index),page=putGraphPage(target,data);
+  for(const entry of current().items){
+    const a=entry.graphAnchor;
+    if(!a||a.graph!==item.id)continue;
+    if((a.page??0)===index){a.graph=target.id;a.page=page;}else if((a.page??0)>index)a.page--;
+  }
+  focusedGraphId=target.id;renderCards();commit(before);requestPaint();
+}
+function mergeGraphWindows(item,target){
+  const before=snapshot(),pages=graphPages(item);
+  if(geoTool?.item===item)stopGeoTool();
+  stopGraphWindowAnimations(item);
+  pages[item.page]=graphPageData(item);
+  const map=pages.map(data=>putGraphPage(target,data));
+  for(const entry of current().items){
+    const a=entry.graphAnchor;
+    if(a?.graph===item.id){a.graph=target.id;a.page=map[a.page??0]??0;}
+  }
+  current().items.splice(current().items.indexOf(item),1);
+  graphHistories.delete(item.id);focusedGraphId=target.id;
+  renderCards();commit(before);requestPaint();
+  $('status').textContent='Les finestres s’han unit: cada dibuix és una pestanya.';
+}
 // Separador entre la vista algebraica i la gràfica: se'n canvia l'amplada
 let algebraResize=null;
 board.addEventListener('pointerdown',event=>{
@@ -6445,6 +6705,7 @@ board.addEventListener('pointerdown',event=>{
   event.stopPropagation();
   if(event.target.closest('.graph-algebra'))return;
   const item=current().items.find(entry=>entry.id===card.dataset.id);
+  if(item)bringGraphWindowToFront(item);
   if(!item||!event.target.closest('.card-body > svg, .geo-preview'))return;
   event.preventDefault();
   graphWindowPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
@@ -6483,8 +6744,7 @@ const endGraphWindowPointer=event=>{
 board.addEventListener('pointerup',endGraphWindowPointer);
 board.addEventListener('pointercancel',endGraphWindowPointer);
 board.addEventListener('wheel',event=>{
-  const graph=graphWindowItem();
-  if(graph&&!graph.hidden&&graph.boardInk){
+  for(const graph of graphWindows().filter(entry=>!entry.hidden&&entry.boardInk).reverse()){
     const frame=graphAnchorFrame(graph),plot=frame?.plot;
     if(plot&&event.clientX>=plot.left&&event.clientX<=plot.left+plot.width&&event.clientY>=plot.top&&event.clientY<=plot.top+plot.height){
       event.preventDefault();event.stopPropagation();
@@ -6762,7 +7022,7 @@ function placeGraphAnchor(item,frame,camera){
   if(nodes.has(item.id))positionCard(item);
 }
 function syncGraphAnchors(camera){
-  const sheet=current(),graph=graphWindowItem(),frame=graphAnchorFrame(graph);
+  const sheet=current(),windows=graphWindows(),frames=new Map(windows.map(entry=>[entry.id,graphAnchorFrame(entry)]));
   const seed=anchorSheet!==sheet;anchorSheet=sheet;
   if(seed)anchorSeen.clear();
   let changed=false;
@@ -6771,7 +7031,8 @@ function syncGraphAnchors(camera){
     const key=anchorRectKey(item),seen=anchorSeen.get(item.id),node=nodes.get(item.id);
     const busy=textDraft?.item===item||(action&&selected===item.id);
     if(item.graphAnchor){
-      const a=item.graphAnchor,visible=Boolean(frame&&a.graph===graph.id&&(a.page??0)===(graph.page??0));
+      const a=item.graphAnchor,graph=windows.find(entry=>entry.id===a.graph),frame=frames.get(a.graph);
+      const visible=Boolean(graph&&frame&&(a.page??0)===(graph.page??0));
       if(node)node.style.visibility=visible?'':'hidden';
       if(visible&&!busy){
         // l'han mogut, canviat de mida o de lletra: es torna a enganxar on és, o es desenganxa si surt de la gràfica
@@ -6784,8 +7045,9 @@ function syncGraphAnchors(camera){
           changed=true;
         }else placeGraphAnchor(item,frame,camera);
       }
-    }else if(!seed&&!busy&&seen!==key&&graph?.boardInk&&frame&&anchorCenterInside(item,frame,camera)){
-      setGraphAnchor(item,graph,frame,camera);positionCard(item);changed=true;
+    }else if(!seed&&!busy&&seen!==key){
+      const graph=windows.filter(entry=>entry.boardInk&&frames.get(entry.id)&&anchorCenterInside(item,frames.get(entry.id),camera)).at(-1);
+      if(graph){setGraphAnchor(item,graph,frames.get(graph.id),camera);positionCard(item);changed=true;}
     }
     anchorSeen.set(item.id,anchorRectKey(item));
   }
@@ -6793,14 +7055,16 @@ function syncGraphAnchors(camera){
 }
 // ---- Eines de la pissarra sobre la gràfica: el que s'hi dibuixa en forma part ----
 function graphInkTarget(stroke){
-  const item=graphWindowItem();
-  if(!item||item.hidden||!item.boardInk||!stroke?.points?.length)return null;
-  const plot=graphPlotRect(item);
-  if(!plot)return null;
+  if(!stroke?.points?.length)return null;
   const camera=current().camera;
   const screen=stroke.points.map(point=>({x:point.x*camera.zoom+camera.x,y:point.y*camera.zoom+camera.y}));
-  const inside=screen.filter(point=>point.x>=plot.left&&point.x<=plot.left+plot.width&&point.y>=plot.top&&point.y<=plot.top+plot.height).length;
-  return inside>=screen.length*.6?{item,plot,screen}:null;
+  for(const item of graphWindows().filter(entry=>!entry.hidden&&entry.boardInk).reverse()){
+    const plot=graphPlotRect(item);
+    if(!plot)continue;
+    const inside=screen.filter(point=>point.x>=plot.left&&point.x<=plot.left+plot.width&&point.y>=plot.top&&point.y<=plot.top+plot.height).length;
+    if(inside>=screen.length*.6)return {item,plot,screen};
+  }
+  return null;
 }
 function attachStrokeToGraphWindow(stroke){
   const target=graphInkTarget(stroke);
