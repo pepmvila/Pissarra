@@ -37,7 +37,7 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 .graph-algebra button:disabled,.graph-sliders button:disabled{opacity:1;color:inherit;cursor:default}
 .card.graph.algebra .card-body{flex-direction:row}
 .card.graph.algebra .card-body>svg{flex:1 1 0;min-width:0;height:100%}
-.graph-algebra{flex:0 0 38.3%;display:flex;flex-direction:column;min-width:0;border-right:1px solid #dbe6ea;background:#fbfdfc;font:500 2.1cqw/1.25 system-ui,sans-serif;color:#1d3340}
+.graph-algebra{flex:0 0 var(--algebra-frac,38.3%);display:flex;flex-direction:column;min-width:0;border-right:1px solid #dbe6ea;background:#fbfdfc;font:500 2.1cqw/1.25 system-ui,sans-serif;color:#1d3340}
 .graph-algebra-list{flex:1 1 auto;overflow:auto;min-height:0}
 .graph-algebra-row{display:grid;grid-template-columns:3.2cqw 1fr;align-items:center;gap:1.2cqw;padding:1cqw 1.4cqw;border-bottom:1px solid #e6eef1}
 .graph-algebra-row.graph-slider{grid-template-columns:4cqw 1fr 6cqw 4cqw;font:600 2.1cqw/1 system-ui,sans-serif}
@@ -51,6 +51,19 @@ header{position:fixed;inset:0 0 auto;z-index:4;background:var(--wash);border-bot
 .graph-algebra-message:empty{display:none}
 .graph-tools-separator{width:1px;align-self:stretch;margin:3px 4px;background:#bacfc8}
 #graphTools [data-geo-tool][aria-pressed=true]{background:#bde5d5;border-color:#81ac9e}
+.card.graph.window{pointer-events:auto}
+.card.graph.window .graph-algebra{font-size:calc(14*var(--px,.15cqw))}
+.card.graph.window .graph-algebra-row{grid-template-columns:calc(14*var(--px,.15cqw)) 1fr;gap:calc(8*var(--px,.15cqw));padding:calc(7*var(--px,.15cqw)) calc(9*var(--px,.15cqw))}
+.card.graph.window .graph-algebra-row.graph-slider{grid-template-columns:calc(20*var(--px,.15cqw)) 1fr calc(40*var(--px,.15cqw)) calc(22*var(--px,.15cqw));font-size:calc(14*var(--px,.15cqw))}
+.card.graph.window .graph-algebra .graph-slider-name{font-size:calc(18*var(--px,.15cqw))!important}
+.card.graph.window .graph-algebra-dot{width:calc(13*var(--px,.15cqw));height:calc(13*var(--px,.15cqw));border-width:calc(2*var(--px,.15cqw))}
+.card.graph.window .graph-algebra-text{font-size:calc(16*var(--px,.15cqw))}
+.card.graph.window .graph-algebra-input{margin:calc(7*var(--px,.15cqw));padding:calc(6*var(--px,.15cqw)) calc(8*var(--px,.15cqw));font-size:calc(15*var(--px,.15cqw));border-radius:calc(7*var(--px,.15cqw))}
+.card.graph.window .graph-algebra-message{font-size:calc(12*var(--px,.15cqw));padding:0 calc(9*var(--px,.15cqw)) calc(6*var(--px,.15cqw))}
+.card.graph.window .graph-slider input[type=range]{height:calc(16*var(--px,.15cqw))}
+
+.card.graph.window{box-shadow:0 12px 30px #1b2d3338;border:1px solid #bacfc8;border-radius:0 0 12px 12px;overflow:hidden;z-index:6}
+.card.graph.window .card-body{border-radius:0 0 12px 12px}
 /* Lliscadors de la gràfica */
 .card.graph{container-type:inline-size}
 .card.graph .card-body{display:flex;flex-direction:column}
@@ -1400,10 +1413,16 @@ function graphBounds(item) {
   };
 }
 function graphMetrics(item) {
-  const width=400,height=400,margin=35,side=330;
   const {xMin,xMax,yMin,yMax}=graphBounds(item);
   const xSpan=xMax-xMin,ySpan=yMax-yMin;
-  return {width,height,margin,side,xMin,xMax,yMin,yMax,xSpan,ySpan,
+  if(item.window){
+    // Finestra a l'estil GeoGebra: rectangular, sense marges (els eixos travessen tota la vista)
+    const height=400,width=Math.round(400*(item.aspect||1.4)*100)/100,margin=0;
+    return {width,height,margin,side:height,sideX:width,sideY:height,xMin,xMax,yMin,yMax,xSpan,ySpan,
+      x:value=>width*(value-xMin)/xSpan,y:value=>height*(1-(value-yMin)/ySpan)};
+  }
+  const width=400,height=400,margin=35,side=330;
+  return {width,height,margin,side,sideX:side,sideY:side,xMin,xMax,yMin,yMax,xSpan,ySpan,
     x:value=>margin+side*(value-xMin)/xSpan,
     y:value=>margin+side*(1-(value-yMin)/ySpan)};
 }
@@ -1704,7 +1723,7 @@ function drawGraphGeometry(item,metrics,plot){
       if(ends)stroke(`M${x(ends[0].x)} ${y(ends[0].y)}L${x(ends[1].x)} ${y(ends[1].y)}`);
       if(value.touch)pointMark({x:value.touch.x,y:value.touch.y},{...object,color},false);
     }else if(value.type==='circle'){
-      const cx=x(value.c.x),cy=y(value.c.y),rx=value.r*side/xSpan,ry=value.r*side/ySpan;
+      const cx=x(value.c.x),cy=y(value.c.y),rx=value.r*(metrics.sideX??side)/xSpan,ry=value.r*(metrics.sideY??side)/ySpan;
       stroke(`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0`);
     }else if(value.type==='polygon'){
       const d='M'+value.points.map(point=>x(point.x)+' '+y(point.y)).join('L')+'Z';
@@ -1785,10 +1804,50 @@ function graphAlgebraPanel(item,interactive){
 function graphSVG(item){return withGraphParams(item,()=>graphPicture(item));}
 function graphPicture(item) {
   const metrics=graphMetrics(item);
-  const {width,height,margin,side,x,y,xMin,xMax,yMin,yMax}=metrics;
+  const {width,height,margin,side,sideX,sideY,x,y,xMin,xMax,yMin,yMax}=metrics;
   const picture=svg('svg',{viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',role:'img',
     'aria-label':'Gràfica de X '+xMin+' a '+xMax+' i Y '+yMin+' a '+yMax});
   picture.append(svg('rect',{width,height,fill:'#fff'}));
+  if(item.window)graphWindowFrame(item,metrics,picture);
+  else graphSquareFrame(item,metrics,picture);
+  const plot=svg('svg',{x:margin,y:margin,width:sideX,height:sideY,viewBox:[margin,margin,sideX,sideY].join(' '),overflow:'hidden'});
+  return graphPlotContent(item,metrics,picture,plot);
+}
+function graphWindowFrame(item,metrics,picture){
+  const {width,height,x,y,xMin,xMax,yMin,yMax}=metrics;
+  // només valors «rodons» (sense els extrems de la vista)
+  const xs=graphTicks(xMin,xMax).slice(1,-1),ys=graphTicks(yMin,yMax).slice(1,-1);
+  if(item.grid){
+    const minor=(values,count=4)=>{const step=values.length>1?values[1]-values[0]:1,out=[];
+      for(let v=Math.ceil(values[0]/step*count-count)*step/count;v<=values.at(-1)+step;v+=step/count)out.push(v);return out;};
+    for(const value of minor(xs))picture.append(line(x(value),0,x(value),height,'#eef3f6'));
+    for(const value of minor(ys))picture.append(line(0,y(value),width,y(value),'#eef3f6'));
+    for(const value of xs)picture.append(line(x(value),0,x(value),height,'#d3e0e6'));
+    for(const value of ys)picture.append(line(0,y(value),width,y(value),'#d3e0e6'));
+  }
+  const text=(value,px,py,anchor)=>{
+    const label=svg('text',{x:px,y:py,fill:'#2c4654','font-size':11,'text-anchor':anchor,stroke:'white','stroke-width':3,'paint-order':'stroke'});
+    label.textContent=Number(value.toPrecision(6)).toString().replace('.',',');return label;
+  };
+  const axisY=y(Math.min(yMax,Math.max(yMin,0))),axisX=x(Math.min(xMax,Math.max(xMin,0)));
+  const xAxisVisible=yMin<=0&&yMax>=0,yAxisVisible=xMin<=0&&xMax>=0;
+  if(xAxisVisible)picture.append(line(0,axisY,width,axisY,'#1f3542',1.4));
+  if(yAxisVisible)picture.append(line(axisX,0,axisX,height,'#1f3542',1.4));
+  const labelY=Math.min(height-4,Math.max(14,axisY+15)),labelX=axisX<width-40?axisX-5:axisX+5;
+  for(const value of xs){
+    if(Math.abs(value)<1e-12)continue;
+    if(xAxisVisible)picture.append(line(x(value),axisY-3,x(value),axisY+3,'#1f3542'));
+    picture.append(text(value,x(value),labelY,'middle'));
+  }
+  for(const value of ys){
+    if(Math.abs(value)<1e-12)continue;
+    if(yAxisVisible)picture.append(line(axisX-3,y(value),axisX+3,y(value),'#1f3542'));
+    picture.append(text(value,Math.max(4,Math.min(width-4,labelX)),y(value)+4,axisX<width-40?'end':'start'));
+  }
+  if(xAxisVisible&&yAxisVisible)picture.append(text(0,axisX-5,axisY+14,'end'));
+}
+function graphSquareFrame(item,metrics,picture){
+  const {margin,side,x,y,xMin,xMax,yMin,yMax}=metrics;
   const edge=margin+side;
   for(let i=0;i<=item.columns;i++){
     const position=margin+side*i/item.columns;
@@ -1821,7 +1880,9 @@ function graphPicture(item) {
   if(yVisible)picture.append(line(axisY,edge+8,axisY,margin-9,'#244457',1.7),
     svg('path',{d:`M${axisY-4} ${margin-5}l4-7 4 7`,fill:'none',stroke:'#244457'}),label('y',axisY+7,margin-13));
   if(xVisible&&yVisible)picture.append(label('0',axisY+5,axisX+13));
-  const plot=svg('svg',{x:margin,y:margin,width:side,height:side,viewBox:[margin,margin,side,side].join(' '),overflow:'hidden'});
+}
+function graphPlotContent(item,metrics,picture,plot){
+  const {width,height,margin,side,x,y,xMin,xMax,yMin,yMax}=metrics;
   const curveLabels=[];
   for(const [index,curve] of item.functions.entries()){
     const {expression,color,interpolation,domain,strokeWidth=2.3,strokeMode=0,hidden}=curveDetails(curve,index);
@@ -1838,7 +1899,7 @@ function graphPicture(item) {
         const clip=svg('clipPath',{id});
         for(const {lo,hi} of intervals){
           const left=Math.max(xMin,lo),right=Math.min(xMax,hi);
-          if(left<right)clip.append(svg('rect',{x:x(left),y:margin,width:x(right)-x(left),height:side}));
+          if(left<right)clip.append(svg('rect',{x:x(left),y:margin,width:x(right)-x(left),height:metrics.sideY??side}));
         }
         plot.append(clip);group.setAttribute('clip-path','url(#'+id+')');
       }
@@ -2032,16 +2093,16 @@ function functionPath(calculate,{xMin,xSpan,ySpan,side,x,y},{lo,hi}){
   }
   return path;
 }
-function relationPath(calculate,{margin,side,xMin,xSpan,yMax,ySpan}){
-  const grid=128,step=side/grid;
-  const valueAt=(x,y)=>calculate(xMin+xSpan*x/grid,yMax-ySpan*y/grid);
+function relationPath(calculate,{margin,side,sideX=side,sideY=side,xMin,xSpan,yMax,ySpan}){
+  const grid=128,gridX=Math.max(16,Math.round(grid*sideX/sideY)),stepX=sideX/gridX,stepY=sideY/grid;
+  const valueAt=(x,y)=>calculate(xMin+xSpan*x/gridX,yMax-ySpan*y/grid);
   const corners=[[0,0],[1,0],[1,1],[0,1]];
-  const format=([x,y])=>(margin+x*step).toFixed(2)+' '+(margin+y*step).toFixed(2);
-  const sampleRow=y=>Array.from({length:grid+1},(_,x)=>valueAt(x,y));
+  const format=([x,y])=>(margin+x*stepX).toFixed(2)+' '+(margin+y*stepY).toFixed(2);
+  const sampleRow=y=>Array.from({length:gridX+1},(_,x)=>valueAt(x,y));
   let path='',top=sampleRow(0);
   for(let row=0;row<grid;row++){
     const bottom=sampleRow(row+1);
-    for(let col=0;col<grid;col++){
+    for(let col=0;col<gridX;col++){
       const values=[top[col],top[col+1],bottom[col+1],bottom[col]];
       if(!values.every(Number.isFinite)||values.every(v=>v>=0)||values.every(v=>v<0))continue;
       const crossings=[];
@@ -2287,8 +2348,10 @@ document.fonts?.addEventListener('loadingdone',()=>{
 function renderCards() {
   world.replaceChildren();$('coverLayer').replaceChildren();nodes.clear();
   for (const item of current().items) {
+    if(item.window&&item.hidden)continue;
     const card = document.createElement('div');
-    card.className = 'card ' + item.kind + (item.algebra?' algebra':'');
+    card.className = 'card ' + item.kind + (item.algebra?' algebra':'') + (item.window?' window':'');
+    if(item.algebraFrac)card.style.setProperty('--algebra-frac',(item.algebraFrac*100)+'%');
     card.dataset.id = item.id;
     const body = document.createElement('div');
     body.className = 'card-body';
@@ -2349,6 +2412,7 @@ function renderCards() {
 }
 function positionCard(item) {
   const style = nodes.get(item.id).style;
+  if(item.window&&item.pinned?.w)style.setProperty('--px',(100/item.pinned.w)+'cqw');
   style.left=item.x+'px';style.top=item.y+'px';style.width=item.w+'px';
   style.height=item.kind==='exercise'?'auto':item.h+'px';
   if(item.kind==='classMarker')style.setProperty('--marker-height',item.h+'px');
