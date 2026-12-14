@@ -2326,7 +2326,9 @@ function expressionToLatex(source,params){
       default:return node;
     }
   }
-  const rank=node=>node.t==='add'?1:node.t==='neg'||(node.t==='num'&&node.v<0)?2:node.t==='mul'||node.t==='div'?2.5:node.t==='pow'?3:4;
+  // un producte que comença amb un nombre negatiu s'escriu com −0,2x² (sense parèntesis), però compta com un signe menys
+  const leadsNegative=node=>node.t==='neg'||(node.t==='num'&&node.v<0)||(node.t==='mul'&&leadsNegative(node.l));
+  const rank=node=>node.t==='add'?1:leadsNegative(node)?2:node.t==='mul'||node.t==='div'?2.5:node.t==='pow'?3:4;
   const wrap=(node,min)=>rank(node)<min?'\\left('+latex(node)+'\\right)':latex(node);
   function latex(node){
     switch(node.t){
@@ -2337,7 +2339,7 @@ function expressionToLatex(source,params){
       case 'div':return '\\frac{'+latex(node.l)+'}{'+latex(node.r)+'}';
       case 'pow':return (node.b.t==='fn'&&node.b.f!=='sqrt'&&node.b.f!=='abs'?'\\left('+latex(node.b)+'\\right)':wrap(node.b,4))+'^{'+latex(node.e)+'}';
       case 'mul':{
-        const left=wrap(node.l,2.5),right=wrap(node.r,2.6);
+        const left=leadsNegative(node.l)?latex(node.l):wrap(node.l,2.5),right=wrap(node.r,2.6);
         const firstRight=node.r.t==='pow'?node.r.b:node.r;
         const needsDot=firstRight.t==='num'||(node.l.t==='num'&&firstRight.t==='num')||/^[\d-]/.test(right);
         return left+(needsDot?' \\cdot ':' ')+right;
