@@ -522,6 +522,10 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 
 .card.graph.window{box-shadow:0 12px 30px #1b2d3338;border:1px solid #bacfc8;border-radius:0 0 12px 12px;overflow:hidden;z-index:6}
 .card.graph.window .card-body{border-radius:0 0 12px 12px}
+#chooseClassAudio .audio-quality{border:1px solid #bacfc8;border-radius:10px;padding:6px 10px 8px;margin:0 0 10px;display:flex;gap:16px;flex-wrap:wrap}
+#chooseClassAudio .audio-quality legend{font-weight:700;padding:0 4px}
+#chooseClassAudio .audio-quality label{display:flex;align-items:center;gap:5px}
+#chooseClassAudio .audio-quality small{color:#5d7b85}
 #graphElementTools{position:fixed;z-index:60;display:flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:min(560px,94vw);padding:5px 8px;background:#f6faf8;border:1px solid #bacfc8;border-radius:11px;box-shadow:0 8px 22px #1b2d3330}
 #graphElementTools[hidden]{display:none}
 #graphElementTools .icon-button{width:32px;height:32px;min-height:32px;padding:2px;font-weight:700}
@@ -932,7 +936,7 @@ button:is([data-tool="select"],#insertShapes,#insertButton,#lineStyle){position:
  <div id="textKeyboard" aria-label="Teclat català"></div>
  <div id="textEditorGrip" tabindex="0" role="separator" aria-label="Mida del teclat" aria-orientation="vertical" title="Arrossega per canviar la mida del teclat"></div>
 </section>
-<dialog id="chooseClassAudio" aria-label="Grava la classe"><div class="actions">
+<dialog id="chooseClassAudio" aria-label="Grava la classe"><fieldset class="audio-quality"><legend>Qualitat de l'àudio</legend><label><input type="radio" name="audioQuality" value="32000"> 32 kbps <small>(fitxers més petits)</small></label><label><input type="radio" name="audioQuality" value="64000" checked> 64 kbps <small>(més qualitat)</small></label></fieldset><div class="actions">
 <button type="button" id="recordWithAudio">Grava amb micròfon</button><button type="button" id="recordWithoutAudio">Grava sense micròfon</button><button type="button" data-close aria-label="Cancel·la">×</button>
 </div></dialog><dialog id="recordingOptions" aria-label="Gravació de pissarra"><div class="actions"><button type="button" id="viewBoardRecording">Reprodueix la classe</button><button type="button" id="restoreBoardRecording">Obre la pissarra final</button><button type="button" data-close aria-label="Tanca">×</button></div></dialog>
 <dialog id="replayBoard" aria-label="Reproducció de classe"><aside id="replayShortcuts" aria-label="Dreceres de teclat">
@@ -9154,7 +9158,7 @@ async function startClassCapture(withAudio){
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true});
     const mimeType=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type));
-    const recorder=new MediaRecorder(stream,{...(mimeType?{mimeType}:{}),audioBitsPerSecond:64000});
+    const recorder=new MediaRecorder(stream,{...(mimeType?{mimeType}:{}),audioBitsPerSecond:classAudioBitrate()});
     const chunks=[];
     const partialAudio=()=>chunks.length?new Blob(chunks,{type:recorder.mimeType||chunks[0].type||'audio/webm'}):null;
     let audioBytes=0;
@@ -9177,6 +9181,13 @@ async function startClassCapture(withAudio){
     alert('No s’ha pogut activar el micròfon. Revisa’n el permís o grava sense micròfon.');
   }finally{microphonePending=false;}
 }
+// Qualitat de l'àudio triada al quadre de gravar (es recorda per a la propera vegada)
+function classAudioBitrate(){
+  const value=Number(document.querySelector('input[name=audioQuality]:checked')?.value);
+  return value===32000?32000:64000;
+}
+try{const saved=localStorage.getItem('pissarra-audio-bitrate');if(saved)for(const input of document.querySelectorAll('input[name=audioQuality]'))input.checked=input.value===saved;}catch{}
+document.querySelectorAll('input[name=audioQuality]').forEach(input=>input.addEventListener('change',()=>{try{localStorage.setItem('pissarra-audio-bitrate',input.value);}catch{}}));
 $('recordWithAudio').onclick=()=>startClassCapture(true);
 $('recordWithoutAudio').onclick=()=>startClassCapture(false);
 function releaseReplayAudio(){
