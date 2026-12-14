@@ -292,6 +292,14 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
   gap:4px;padding:6px;width:max-content;max-width:min(464px,calc(100vw - 16px));z-index:3;background:#f6faf8;border:1px solid #bacfc8;border-radius:10px;
   box-shadow:0 5px 15px #173c2524;pointer-events:auto}
 #shapeDialog{max-width:min(300px,calc(100vw - 16px))}
+#shapeSubmenu{position:absolute;left:0;bottom:calc(100% + 6px);display:flex;flex-wrap:wrap;gap:4px;width:max-content;max-width:min(560px,calc(100vw - 16px));
+  padding:5px;background:#e8f0ed;border:1px solid #bacfc8;border-radius:10px;box-shadow:0 6px 18px #1b2d3326}
+#shapeSubmenu[hidden]{display:none}
+#shapeSubmenu button{display:flex;align-items:center;gap:5px;min-height:34px;padding:3px 9px 3px 5px;font-size:.82em;font-weight:650;white-space:nowrap}
+#shapeSubmenu button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#shapeSubmenu button[aria-pressed=true]{background:#bde5d5;border-color:#81ac9e;color:#174b47}
+#shapeSubmenu .inscribed-toggle{margin-left:6px}
+#shapeDialog [data-shape-group][aria-expanded=true]{outline:2px solid #1682a2;outline-offset:-2px}
 #inkOptions .icon-button,#shapeDialog .icon-button{width:31px;height:31px;min-height:31px;padding:4px}
 .palette-group{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:2px;border-radius:7px;background:#eaf3ee}
 .swatch{width:16px;height:16px;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #1b302c48}
@@ -367,6 +375,21 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .options-rail .palette-group,.options-rail #strokeStyleControls{flex:none;flex-wrap:nowrap}
 .options-rail .palette-group>*{flex:none}
 .options-rail:has(#shapeDialog:not([hidden])) #selectionTools{display:none}
+/* Barra d'opcions sempre flotant: només ocupa l'amplada dels seus botons */
+.projection-dock .options-rail{align-self:flex-start;width:max-content;max-width:calc(100% - 2*max(8px,env(safe-area-inset-left)));
+  margin:0 0 6px max(8px,env(safe-area-inset-left));padding:4px 8px;border:1px solid #bacfc8;border-radius:12px;box-shadow:0 6px 18px #1b2d3326}
+/* Desfés i refés al centre de la barra inferior (si hi caben) */
+.projection-controls{position:relative}
+@media(min-width:1000px){
+  .projection-controls .tool-section[data-section="historial"]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .projection-controls .tool-section[data-section="historial"]>.icon-button{width:44px;height:44px;min-height:44px}
+  .projection-controls .tool-section[data-section="historial"] svg{width:25px;height:25px}
+}
+/* Rellotge gran a l'esquerra */
+#floatingClock{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:4;pointer-events:none;
+  padding:3px 12px;border:1px solid #bacfc8;border-radius:11px;background:#f6faf8e8;box-shadow:0 4px 12px #1b2d331f;
+  font:700 1.75em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#10272e}
+html[data-student] #floatingClock{display:none}
 .projection-dock .wheel-row{bottom:calc(100% + 7px)}
 #graphTools{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px;
   border-top:1px solid #c8d9d1;background:#eef5f2;pointer-events:auto}
@@ -652,12 +675,12 @@ html[data-student]:has(#replayBoard[open]) #studentStart{display:none}
 .card.classMarker .card-body{display:flex;align-items:center;gap:.4em;padding:.2em .45em;border-left:.28em solid var(--marker-color);border-radius:.2em;background:#fff;color:var(--marker-color);font-size:calc(var(--marker-height,53px) * .34);overflow:hidden;line-height:1.1}
 .card.classMarker span{font-size:1.6em;flex:none}
 #replayMarkers{max-width:min(210px,48vw)}
-button:is([data-tool="select"],button[data-tool="eraser"],#insertShapes,#insertButton,#lineStyle)::after{
+button:is([data-tool="select"],#insertShapes,#insertButton,#lineStyle)::after{
   content:"";position:absolute;right:4px;bottom:4px;width:5px;height:5px;
   border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
   transform:rotate(45deg);pointer-events:none;
 }
-buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertButton,#lineStyle){position:relative}
+button:is([data-tool="select"],#insertShapes,#insertButton,#lineStyle){position:relative}
 </style>
 <style id="calc-tool-style">
 .projection-controls{grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -701,7 +724,7 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
 <button id="exportBoard" class="icon-button" type="button" title="Desa la pissarra" aria-label="Desa la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M7 20v-6h10v6"/></svg></button>
 <button id="openBoardFile" class="icon-button" type="button" title="Obre una pissarra o gravació" aria-label="Obre una pissarra o gravació"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h7l2 2h9v3M3 19l4-8h15l-4 8Z"/></svg></button>
 <button id="recordBoard" class="icon-button" type="button" aria-pressed="false" title="Grava la pissarra" aria-label="Grava la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></button><button id="pauseRecording" class="icon-button" type="button" title="Pausa la gravació" aria-label="Pausa la gravació" aria-pressed="false" hidden>Ⅱ</button>
-<button id="retryClassDownload" class="icon-button" type="button" title="Torna a descarregar la darrera classe" aria-label="Torna a descarregar la darrera classe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2 5m-2-9v5h5M12 8v8m-3-3 3 3 3-3"/></svg></button><input type="file" id="boardImport" accept=".zip,.json,application/zip,application/json" hidden></div><button id="changeSession" class="icon-button" type="button" title="Canvia de sessió" aria-label="Canvia de sessió" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4z M8 12h8m-3-3 3 3-3 3"/></svg></button><span id="sessionBadge" aria-live="polite"></span><span class="spacer"></span><span class="clock-controls"><time id="wallClock" aria-label="Hora actual"></time><button id="timerButton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4m-2 0v3m6 1 2-2m-8 4v5l3 2 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/></svg><span id="timerReadout" hidden>00:00</span></button></span></div><nav id="boardTabs" aria-label="Pissarres"><button type="button" class="icon-button" id="resetBoard" title="Reinicia la pissarra" aria-label="Reinicia la pissarra" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button type="button" id="scrollTabsUp" class="icon-button" title="Pissarra anterior o desplaça amunt" aria-label="Pissarra anterior o desplaça amunt" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button><div id="tabList" role="tablist" aria-label="Finestres de la pissarra"></div><div id="tabActions" role="toolbar" aria-label="Accions de la finestra" hidden><button type="button" class="icon-button" data-tab-action="up" title="Mou amunt" aria-label="Mou la finestra amunt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" class="icon-button" data-tab-action="down" title="Mou avall" aria-label="Mou la finestra avall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" class="icon-button" data-tab-action="duplicate" title="Duplica la finestra" aria-label="Duplica la finestra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8z M4 16V4h12"/></svg></button><button type="button" class="icon-button" data-tab-action="delete" title="Elimina la finestra" aria-label="Elimina la finestra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7"/></svg></button></div><button type="button" id="scrollTabsDown" class="icon-button" title="Pissarra següent o desplaça avall" aria-label="Pissarra següent o desplaça avall" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button><button id="addTab" class="icon-button" type="button" title="Nova finestra" aria-label="Nova finestra" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg></button></nav></header><output id="status" aria-live="polite"></output>
+<button id="retryClassDownload" class="icon-button" type="button" title="Torna a descarregar la darrera classe" aria-label="Torna a descarregar la darrera classe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2 5m-2-9v5h5M12 8v8m-3-3 3 3 3-3"/></svg></button><input type="file" id="boardImport" accept=".zip,.json,application/zip,application/json" hidden></div><button id="changeSession" class="icon-button" type="button" title="Canvia de sessió" aria-label="Canvia de sessió" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4z M8 12h8m-3-3 3 3-3 3"/></svg></button><span id="sessionBadge" aria-live="polite"></span><span class="spacer"></span><span class="clock-controls"><time id="floatingClock" aria-hidden="true"></time><time id="wallClock" aria-label="Hora actual"></time><button id="timerButton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4m-2 0v3m6 1 2-2m-8 4v5l3 2 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/></svg><span id="timerReadout" hidden>00:00</span></button></span></div><nav id="boardTabs" aria-label="Pissarres"><button type="button" class="icon-button" id="resetBoard" title="Reinicia la pissarra" aria-label="Reinicia la pissarra" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button type="button" id="scrollTabsUp" class="icon-button" title="Pissarra anterior o desplaça amunt" aria-label="Pissarra anterior o desplaça amunt" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button><div id="tabList" role="tablist" aria-label="Finestres de la pissarra"></div><div id="tabActions" role="toolbar" aria-label="Accions de la finestra" hidden><button type="button" class="icon-button" data-tab-action="up" title="Mou amunt" aria-label="Mou la finestra amunt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" class="icon-button" data-tab-action="down" title="Mou avall" aria-label="Mou la finestra avall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" class="icon-button" data-tab-action="duplicate" title="Duplica la finestra" aria-label="Duplica la finestra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8z M4 16V4h12"/></svg></button><button type="button" class="icon-button" data-tab-action="delete" title="Elimina la finestra" aria-label="Elimina la finestra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7m4-7v7"/></svg></button></div><button type="button" id="scrollTabsDown" class="icon-button" title="Pissarra següent o desplaça avall" aria-label="Pissarra següent o desplaça avall" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button><button id="addTab" class="icon-button" type="button" title="Nova finestra" aria-label="Nova finestra" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg></button></nav></header><output id="status" aria-live="polite"></output>
 <main id="board" tabindex="0" aria-label="Pissarra blanca infinita"><div id="analogTimer" hidden role="button" tabindex="0" aria-label="Temporitzador analògic"><svg viewBox="-60 -60 120 142" aria-hidden="true" focusable="false"><circle class="face" r="56"/><path class="sector" d=""/><g class="ticks"></g><g class="nums"></g><line class="hand" x1="0" y1="0" x2="0" y2="-44"/><circle class="hub" r="4"/><rect class="pill" x="-24" y="63" width="48" height="18" rx="9"/><text class="readout" y="72">00:00</text></svg></div><svg id="timerWatermark" viewBox="-10 -110 160 135" preserveAspectRatio="xMidYMid meet" hidden aria-hidden="true" focusable="false"><text id="timerWatermarkDigits" x="0" y="0">00</text></svg><svg id="recordPauseWatermark" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid meet" hidden aria-hidden="true"><text x="500" y="210" text-anchor="middle">PAUSA</text></svg><svg id="studentWatermark" hidden aria-hidden="true" focusable="false">
 <defs><pattern id="studentNamePattern" patternUnits="userSpaceOnUse" x="8" y="7" width="120" height="48" patternTransform="rotate(-24)">
 <text id="watermarkStudentName" x="0" y="12"></text><text id="watermarkStaggered" x="60" y="36"></text><text id="watermarkWrapped" x="-60" y="36"></text>
@@ -738,7 +761,7 @@ buttonbutton:is([data-tool="select"],[data-tool="eraser"],#insertShapes,#insertB
 </div>
 <div class="wheel-overlay" id="wheelOverlay" hidden><div class="wheel-disc"><canvas id="wheelCanvas" width="720" height="720"></canvas><span id="wheelWinner" hidden></span></div></div>
 <div class="projection-dock"><div class="wheel-row"><div id="wheelDock" hidden><output id="wheelStudent" aria-live="polite"></output><button id="spin" class="icon-button primary" type="button" title="Gira la ruleta" aria-label="Gira la ruleta" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 4 12 8-12 8z"/></svg></button><button type="button" class="icon-button" data-feedback="good" title="Resposta correcta" aria-label="Resposta correcta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></button><button type="button" class="icon-button" data-feedback="bad" title="Resposta incorrecta" aria-label="Resposta incorrecta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button type="button" id="spinAgain" class="icon-button" title="Torna a tirar" aria-label="Torna a tirar" data-feedback="pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button><button type="button" id="removeWinner" class="icon-button" title="Retira de la ronda" aria-label="Retira de la ronda" data-feedback="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/></svg></button><button id="wheelOptions" class="icon-button" type="button" title="Opcions de la ruleta" aria-label="Opcions de la ruleta" ><svg viewBox="0 0 24 25" aria-hidden="true" focusable="false"><path d="M10 2h4l.7 2.7 1.4.6 2.4-1.4 2.8 2.8-1.4 2.4.6 1.4 2.5.7v3.4l-2.5.7-.6 1.4 1.4 2.4-2.8 2.8-2.4-1.4-1.4.6-.7 2.1h-4l-.7-2.1-1.4-.6-2.4 1.4-2.8-2.8 1.4-2.4-.6-1.4-2.5-.7v-3.4l2.5-.7.6-1.4-1.4-2.4L5.5 3.9l2.4 1.4 1.4-.6Z M15.5 12.9a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z"/></svg></button></div><button id="wheelToggle" class="icon-button" type="button" title="Mostra o amaga la ruleta" aria-label="Mostra o amaga la ruleta" aria-pressed="false" aria-controls="wheelDock" aria-expanded="false"><svg class="wheel-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="#151c25" stroke-width="1.05"><path d="M9 18h6l1 3h2v2H6v-2h2Z" fill="#708096"/><path d="M12 10.9L8.56 2.59A9 9 0 0 1 15.44 2.59Z" fill="#ffe46c"/><path d="M12 10.9L15.44 2.59A9 9 0 0 1 20.31 7.46Z" fill="#2dd4c5"/><path d="M12 10.9L20.31 7.46A9 9 0 0 1 20.31 14.34Z" fill="#ff496e"/><path d="M12 10.9L20.31 14.34A9 9 0 0 1 15.44 19.21Z" fill="#ffe46c"/><path d="M12 10.9L15.44 19.21A9 9 0 0 1 8.56 19.21Z" fill="#2dd4c5"/><path d="M12 10.9L8.56 19.21A9 9 0 0 1 3.69 14.34Z" fill="#ff496e"/><path d="M12 10.9L3.69 14.34A9 9 0 0 1 3.69 7.46Z" fill="#ffe46c"/><path d="M12 10.9L3.69 7.46A9 9 0 0 1 8.56 2.59Z" fill="#2dd4c5"/><circle cx="12" cy="10.9" r="2" fill="#d4d8df"/><path d="M10.8 1h2.4v4.2L12 6.4l-1.2-1.2Z" fill="#708096"/></g></svg></button></div><div id="graphTools" role="group" aria-label="Eines de la gràfica" hidden></div>
-<div class="projection-controls" aria-label="Eines de la pissarra"><div class="tool-section" data-section="navegació" role="group" aria-label="Navegació"><button type="button" class="icon-button" data-tool="pan" title="Desplaça la pissarra" aria-label="Desplaça la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.3a1.6 1.6 0 0 1 2.5-2Z"/></svg></button><button type="button" class="icon-button" data-tool="select" title="Selecciona i mou objectes" aria-label="Selecciona i mou objectes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v16l4-4 3 6 3-1.5-3-6h5L4 3Z" fill="currentColor" stroke="none"/><rect class="select-rectangle" x="14" y="2.5" width="8" height="7" rx="1" stroke-width="1.5" stroke-dasharray="2 1.4"/><path class="select-lasso" d="M16 8c-3-1-2-5 2-5 4 0 5 3 2 4.5-2 1-4 .5-4 .5-2 1-2 3 0 3 1 0 2-1 0-3Z" stroke-width="1.5"/></svg></button></div><div class="tool-section" data-section="traç" role="group" aria-label="Traç"><button type="button" class="icon-button" data-tool="pen" title="Llapis" aria-label="Llapis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4"/></svg></button><button type="button" class="icon-button" data-tool="highlighter" title="Subratllador" aria-label="Subratllador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 13 10-10 4 4-10 10H7zm0 0-3 4v3h4l3-3M3 22h12"/></svg></button><button type="button" id="paintTool" class="icon-button" title="Pot de pintura" aria-label="Pot de pintura" data-tool="paint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 7-7 9 9-7 7a2 2 0 0 1-3 0L4 12a2 2 0 0 1 0-3Zm-1 3h15m2 2s-2 3-2 4a2 2 0 1 0 4 0c0-1-2-4-2-4Z M8 2l4 4"/></svg></button><button type="button" class="icon-button" data-tool="eraser" title="Goma" aria-label="Goma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 14 9-10a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-8 9H8l-4-4a1.5 1.5 0 0 1 0-2Zm4-5 8 8m-5 3h10"/></svg></button><div id="inkOptions" hidden role="group" aria-label="Opcions del traç"><input id="inkWidth" type="hidden" value="4"><input id="fillStyle" type="hidden" value="solid"><input id="fillOpacity" type="hidden" value="36"><div class="palette-group" role="group" aria-label="Gruix" data-ink-tools="pen highlighter eraser"><button type="button" class="icon-button" id="widthSlot0" title="Gruix" aria-label="Gruix" data-width-slot="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot1" title="Gruix" aria-label="Gruix" data-width-slot="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot2" title="Gruix" aria-label="Gruix" data-width-slot="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button></div><div class="palette-group" role="group" aria-label="Estil de traç" data-ink-tools="pen highlighter"><button type="button" class="icon-button" id="lineStyle" title="Canvia el patró del traç" aria-label="Canvia el patró del traç" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4 0 3-8 8-8s4 8 10 3" stroke-linecap="round"/></svg></button></div><div class="palette-group" role="group" aria-label="Farciment" data-ink-tools="paint"><button class="icon-button" type="button"  title="Farciment opac" aria-label="Farciment opac" data-fill-mode="solid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg></button><button class="icon-button" type="button"  title="Farciment transparent" aria-label="Farciment transparent" data-fill-mode="transparent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".28"/><path d="M8 8h8v8H8z"/></svg></button><button class="icon-button" type="button"  title="Ombrejat de llapis" aria-label="Ombrejat de llapis" data-fill-mode="pencil" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 11l7-7m-7 13L17 4m-9 16L20 8m-6 12 6-6"/></svg></button><button class="icon-button" type="button"  title="Gra de llapis de color" aria-label="Gra de llapis de color" data-fill-mode="grain" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M7 8h.1m4 3h.1m3-4h.1m3 6h.1m-7 4h.1m5 1h.1M7 14h.1"/></svg></button></div><div class="palette-group" id="fillAlpha" role="group" aria-label="Opacitat" data-ink-tools="paint"><button class="icon-button" type="button"  title="Opacitat 20 %" aria-label="Opacitat 20 %" data-fill-alpha="20" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.2"/></svg></button><button class="icon-button" type="button"  title="Opacitat 36 %" aria-label="Opacitat 36 %" data-fill-alpha="36" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.36"/></svg></button><button class="icon-button" type="button"  title="Opacitat 65 %" aria-label="Opacitat 65 %" data-fill-alpha="65" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.65"/></svg></button></div><div class="palette-group" role="group" aria-label="Color" data-ink-tools="pen highlighter paint"><button class="icon-button" type="button"  title="Negre" aria-label="Negre" data-color-slot="0" aria-pressed="false"><span class="swatch" style="--swatch:#111827"></span></button><button class="icon-button" type="button"  title="Blau" aria-label="Blau" data-color-slot="1" aria-pressed="false"><span class="swatch" style="--swatch:#2563eb"></span></button><button class="icon-button" type="button"  title="Verd" aria-label="Verd" data-color-slot="2" aria-pressed="false"><span class="swatch" style="--swatch:#16885b"></span></button><button class="icon-button" type="button"  title="Vermell" aria-label="Vermell" data-color-slot="3" aria-pressed="false"><span class="swatch" style="--swatch:#d72e45"></span></button><button class="icon-button" type="button"  title="Taronja" aria-label="Taronja" data-color-slot="4" aria-pressed="false"><span class="swatch" style="--swatch:#f97316"></span></button><button class="icon-button" type="button"  title="Lila" aria-label="Lila" data-color-slot="5" aria-pressed="false"><span class="swatch" style="--swatch:#7c3aed"></span></button><button class="icon-button" type="button"  title="Turquesa" aria-label="Turquesa" data-color-slot="6" aria-pressed="false"><span class="swatch" style="--swatch:#0891b2"></span></button><button class="icon-button" type="button"  title="Magenta" aria-label="Magenta" data-color-slot="7" aria-pressed="false"><span class="swatch" style="--swatch:#c02673"></span></button><button class="icon-button" type="button"  title="Mostassa" aria-label="Mostassa" data-color-slot="8" aria-pressed="false"><span class="swatch" style="--swatch:#ca8a04"></span></button><button class="icon-button" type="button"  title="Gris blavós" aria-label="Gris blavós" data-color-slot="9" aria-pressed="false"><span class="swatch" style="--swatch:#64748b"></span></button><button class="icon-button" type="button" id="rainbowColor" title="Multicolor gradual" aria-label="Multicolor gradual" aria-pressed="false"><span class="swatch swatch-rainbow"></span></button><button type="button" class="icon-button" id="inkRgb" title="Selector de color RGB" aria-label="Selector de color RGB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><input type="hidden" id="inkColor" value="#111827"></div></div></div><div class="tool-section" data-section="inserció" role="group" aria-label="Inserció"><button type="button" aria-expanded="false" aria-controls="shapeDialog" id="insertShapes" class="icon-button" title="Insereix formes" aria-label="Insereix formes" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9v9H3z M16 12l6 8H10z"/></svg></button><div id="shapeDialog" role="group" aria-label="Figures" hidden><button type="button" class="icon-button" id="figureRgb" title="Color RGB de la figura" aria-label="Color RGB de la figura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button id="newFigureRainbow" type="button" class="icon-button" title="Vora multicolor" aria-label="Vora multicolor" aria-pressed="false">◉</button><button id="newFigureBorder" type="button" class="icon-button"></button><button id="newFigureWidth" type="button" class="icon-button"></button><button type="button" class="icon-button" data-shape="line" title="Segment" aria-label="Segment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4"/></svg></button><button type="button" class="icon-button" data-shape="arrow" title="Fletxa" aria-label="Fletxa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4 M12 4h8v8"/></svg></button><button type="button" class="icon-button" data-shape="rectangle" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v12H3z"/></svg></button><button type="button" class="icon-button" data-shape="square" title="Quadrat" aria-label="Quadrat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v14H5z"/></svg></button><button type="button" class="icon-button" data-shape="ellipse" title="El·lipse" aria-label="El·lipse"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button><button type="button" class="icon-button" data-shape="circle" title="Cercle" aria-label="Cercle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/></svg></button><button type="button" class="icon-button" data-shape="triangle" title="Triangle" aria-label="Triangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 21 20H3z"/></svg></button></div><button type="button" id="insertButton" class="icon-button" title="Insereix gràfiques i taules" aria-label="Alterna entre gràfica i taula" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 12h16m-8-8v16M5 17l4-3m5-5 5-4"/></svg></button><button type="button" class="icon-button" id="insertFormula" title="Insereix una fórmula" aria-label="Insereix una fórmula" >ƒx</button><button type="button" class="icon-button" id="insertTextBox" title="Insereix text arrossegant un requadre" aria-label="Insereix text arrossegant un requadre" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14m-4 0h8"/></svg></button></div><div class="tool-section" data-section="eines" role="group" aria-label="Eines"><button type="button" id="calcToggle" class="icon-button" title="Calculadora" aria-label="Mostra o amaga la calculadora" aria-pressed="false" aria-expanded="false" aria-controls="calcPanel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8v3H8z M8.5 14h.01 M12 14h.01 M15.5 14h.01 M8.5 17.5h.01 M12 17.5h.01 M15.5 17.5h.01"/></svg></button></div><div class="tool-section" data-section="mida" role="group" aria-label="Mida de la lletra i del traç"><button id="textLarger" aria-label="Augmenta la lletra i els traços">A+</button><button id="textSmaller" aria-label="Disminueix la lletra i els traços">A−</button></div><div class="tool-section" data-section="historial" role="group" aria-label="Historial"><button id="undo" class="icon-button" type="button" title="Desfés" aria-label="Desfés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6 3 11l5 5 M3 11h12a4 4 0 0 1 0 8h-2"/></svg></button><button id="redo" class="icon-button" type="button" title="Refés" aria-label="Refés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 6 5 5-5 5 m5-5H9a4 4 0 0 0 0 8h2"/></svg></button></div><div class="tool-section" data-section="vista" role="group" aria-label="Vista"><button type="button" id="boardBackgroundButton" class="icon-button" title="Fons de la pissarra (Ctrl+B: blanc o negre)" aria-label="Fons de la pissarra" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke-width="1"/></svg></button><button type="button" id="centerBoard" class="icon-button" title="Centra la pissarra" aria-label="Centra la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button><button type="button" id="zoomValue" class="icon-button" title="Canvia el zoom" aria-label="Canvia el zoom" aria-haspopup="dialog">100 %</button><button id="fullscreen" class="icon-button" type="button" title="Pantalla completa" aria-label="Pantalla completa" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div></div></div>
+<div class="projection-controls" aria-label="Eines de la pissarra"><div class="tool-section" data-section="navegació" role="group" aria-label="Navegació"><button type="button" class="icon-button" data-tool="pan" title="Desplaça la pissarra" aria-label="Desplaça la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3-4.3a1.6 1.6 0 0 1 2.5-2Z"/></svg></button><button type="button" class="icon-button" data-tool="select" title="Selecciona i mou objectes" aria-label="Selecciona i mou objectes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v16l4-4 3 6 3-1.5-3-6h5L4 3Z" fill="currentColor" stroke="none"/><rect class="select-rectangle" x="14" y="2.5" width="8" height="7" rx="1" stroke-width="1.5" stroke-dasharray="2 1.4"/><path class="select-lasso" d="M16 8c-3-1-2-5 2-5 4 0 5 3 2 4.5-2 1-4 .5-4 .5-2 1-2 3 0 3 1 0 2-1 0-3Z" stroke-width="1.5"/></svg></button></div><div class="tool-section" data-section="traç" role="group" aria-label="Traç"><button type="button" class="icon-button" data-tool="pen" title="Llapis" aria-label="Llapis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4"/></svg></button><button type="button" class="icon-button" data-tool="highlighter" title="Subratllador" aria-label="Subratllador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 13 10-10 4 4-10 10H7zm0 0-3 4v3h4l3-3M3 22h12"/></svg></button><button type="button" id="paintTool" class="icon-button" title="Pot de pintura" aria-label="Pot de pintura" data-tool="paint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 9 7-7 9 9-7 7a2 2 0 0 1-3 0L4 12a2 2 0 0 1 0-3Zm-1 3h15m2 2s-2 3-2 4a2 2 0 1 0 4 0c0-1-2-4-2-4Z M8 2l4 4"/></svg></button><button type="button" class="icon-button" data-tool="eraser" title="Goma" aria-label="Goma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 14 9-10a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-8 9H8l-4-4a1.5 1.5 0 0 1 0-2Zm4-5 8 8m-5 3h10"/></svg></button><div id="inkOptions" hidden role="group" aria-label="Opcions del traç"><input id="inkWidth" type="hidden" value="4"><input id="fillStyle" type="hidden" value="solid"><input id="fillOpacity" type="hidden" value="36"><div class="palette-group" role="group" aria-label="Gruix" data-ink-tools="pen highlighter eraser"><button type="button" class="icon-button" id="widthSlot0" title="Gruix" aria-label="Gruix" data-width-slot="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot1" title="Gruix" aria-label="Gruix" data-width-slot="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></button><button type="button" class="icon-button" id="widthSlot2" title="Gruix" aria-label="Gruix" data-width-slot="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg></button></div><div class="palette-group" role="group" aria-label="Estil de traç" data-ink-tools="pen highlighter"><button type="button" class="icon-button" id="lineStyle" title="Canvia el patró del traç" aria-label="Canvia el patró del traç" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4 0 3-8 8-8s4 8 10 3" stroke-linecap="round"/></svg></button></div><div class="palette-group" role="group" aria-label="Farciment" data-ink-tools="paint"><button class="icon-button" type="button"  title="Farciment opac" aria-label="Farciment opac" data-fill-mode="solid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg></button><button class="icon-button" type="button"  title="Farciment transparent" aria-label="Farciment transparent" data-fill-mode="transparent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".28"/><path d="M8 8h8v8H8z"/></svg></button><button class="icon-button" type="button"  title="Ombrejat de llapis" aria-label="Ombrejat de llapis" data-fill-mode="pencil" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 11l7-7m-7 13L17 4m-9 16L20 8m-6 12 6-6"/></svg></button><button class="icon-button" type="button"  title="Gra de llapis de color" aria-label="Gra de llapis de color" data-fill-mode="grain" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M7 8h.1m4 3h.1m3-4h.1m3 6h.1m-7 4h.1m5 1h.1M7 14h.1"/></svg></button></div><div class="palette-group" id="fillAlpha" role="group" aria-label="Opacitat" data-ink-tools="paint"><button class="icon-button" type="button"  title="Opacitat 20 %" aria-label="Opacitat 20 %" data-fill-alpha="20" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.2"/></svg></button><button class="icon-button" type="button"  title="Opacitat 36 %" aria-label="Opacitat 36 %" data-fill-alpha="36" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.36"/></svg></button><button class="icon-button" type="button"  title="Opacitat 65 %" aria-label="Opacitat 65 %" data-fill-alpha="65" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.65"/></svg></button></div><div class="palette-group" role="group" aria-label="Color" data-ink-tools="pen highlighter paint"><button class="icon-button" type="button"  title="Negre" aria-label="Negre" data-color-slot="0" aria-pressed="false"><span class="swatch" style="--swatch:#111827"></span></button><button class="icon-button" type="button"  title="Blau" aria-label="Blau" data-color-slot="1" aria-pressed="false"><span class="swatch" style="--swatch:#2563eb"></span></button><button class="icon-button" type="button"  title="Verd" aria-label="Verd" data-color-slot="2" aria-pressed="false"><span class="swatch" style="--swatch:#16885b"></span></button><button class="icon-button" type="button"  title="Vermell" aria-label="Vermell" data-color-slot="3" aria-pressed="false"><span class="swatch" style="--swatch:#d72e45"></span></button><button class="icon-button" type="button"  title="Taronja" aria-label="Taronja" data-color-slot="4" aria-pressed="false"><span class="swatch" style="--swatch:#f97316"></span></button><button class="icon-button" type="button"  title="Lila" aria-label="Lila" data-color-slot="5" aria-pressed="false"><span class="swatch" style="--swatch:#7c3aed"></span></button><button class="icon-button" type="button"  title="Turquesa" aria-label="Turquesa" data-color-slot="6" aria-pressed="false"><span class="swatch" style="--swatch:#0891b2"></span></button><button class="icon-button" type="button"  title="Magenta" aria-label="Magenta" data-color-slot="7" aria-pressed="false"><span class="swatch" style="--swatch:#c02673"></span></button><button class="icon-button" type="button"  title="Mostassa" aria-label="Mostassa" data-color-slot="8" aria-pressed="false"><span class="swatch" style="--swatch:#ca8a04"></span></button><button class="icon-button" type="button"  title="Gris blavós" aria-label="Gris blavós" data-color-slot="9" aria-pressed="false"><span class="swatch" style="--swatch:#64748b"></span></button><button class="icon-button" type="button" id="rainbowColor" title="Multicolor gradual" aria-label="Multicolor gradual" aria-pressed="false"><span class="swatch swatch-rainbow"></span></button><button type="button" class="icon-button" id="inkRgb" title="Selector de color RGB" aria-label="Selector de color RGB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><input type="hidden" id="inkColor" value="#111827"></div></div></div><div class="tool-section" data-section="inserció" role="group" aria-label="Inserció"><button type="button" aria-expanded="false" aria-controls="shapeDialog" id="insertShapes" class="icon-button" title="Insereix formes" aria-label="Insereix formes" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9v9H3z M16 12l6 8H10z"/></svg></button><div id="shapeDialog" role="group" aria-label="Figures" hidden><div id="shapeSubmenu" role="group" hidden></div><button type="button" class="icon-button" id="figureRgb" title="Color RGB de la figura" aria-label="Color RGB de la figura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 1 0 0 17h2a2 2 0 0 0 1-4 1.4 1.4 0 0 1 1-2h2a3 3 0 0 0 3-3c0-4-4-8-9-8Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="7" r=".7"/><circle cx="15.5" cy="8" r=".7"/></svg></button><button id="newFigureRainbow" type="button" class="icon-button" title="Vora multicolor" aria-label="Vora multicolor" aria-pressed="false">◉</button><button id="newFigureBorder" type="button" class="icon-button"></button><button id="newFigureWidth" type="button" class="icon-button"></button><button type="button" class="icon-button" data-shape="rectangle" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v12H3z"/></svg></button><button type="button" class="icon-button" data-shape="line" title="Segment" aria-label="Segment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4"/></svg></button><button type="button" class="icon-button" data-shape="arrow" title="Fletxa" aria-label="Fletxa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20 20 4 M12 4h8v8"/></svg></button><button type="button" class="icon-button" data-shape-group="triangles" title="Triangles" aria-label="Triangles" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 21 20H3z"/></svg></button><button type="button" class="icon-button" data-shape-group="quads" title="Quadrilàters" aria-label="Quadrilàters" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h13l-3 14H4z"/></svg></button><button type="button" class="icon-button" data-shape-group="regular" title="Polígons regulars" aria-label="Polígons regulars" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8.6 6.2-3.3 10.1H6.7L3.4 9.2z"/></svg></button><button type="button" class="icon-button" data-shape="polyPoints" title="Polígon per punts" aria-label="Polígon per punts"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16 9 4l11 5-3 11z"/><circle cx="4" cy="16" r="1.6" fill="currentColor"/><circle cx="9" cy="4" r="1.6" fill="currentColor"/><circle cx="20" cy="9" r="1.6" fill="currentColor"/><circle cx="17" cy="20" r="1.6" fill="currentColor"/></svg></button><button type="button" class="icon-button" data-shape="ellipse" title="El·lipse" aria-label="El·lipse"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button><button type="button" class="icon-button" data-shape="circle" title="Cercle" aria-label="Cercle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/></svg></button></div><button type="button" id="insertButton" class="icon-button" title="Insereix gràfiques i taules" aria-label="Alterna entre gràfica i taula" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 12h16m-8-8v16M5 17l4-3m5-5 5-4"/></svg></button><button type="button" class="icon-button" id="insertFormula" title="Insereix una fórmula" aria-label="Insereix una fórmula" >ƒx</button><button type="button" class="icon-button" id="insertTextBox" title="Insereix text arrossegant un requadre" aria-label="Insereix text arrossegant un requadre" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14m-4 0h8"/></svg></button></div><div class="tool-section" data-section="eines" role="group" aria-label="Eines"><button type="button" id="calcToggle" class="icon-button" title="Calculadora" aria-label="Mostra o amaga la calculadora" aria-pressed="false" aria-expanded="false" aria-controls="calcPanel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8v3H8z M8.5 14h.01 M12 14h.01 M15.5 14h.01 M8.5 17.5h.01 M12 17.5h.01 M15.5 17.5h.01"/></svg></button></div><div class="tool-section" data-section="mida" role="group" aria-label="Mida de la lletra i del traç"><button id="textLarger" aria-label="Augmenta la lletra i els traços">A+</button><button id="textSmaller" aria-label="Disminueix la lletra i els traços">A−</button></div><div class="tool-section" data-section="historial" role="group" aria-label="Historial"><button id="undo" class="icon-button" type="button" title="Desfés" aria-label="Desfés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6 3 11l5 5 M3 11h12a4 4 0 0 1 0 8h-2"/></svg></button><button id="redo" class="icon-button" type="button" title="Refés" aria-label="Refés" ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 6 5 5-5 5 m5-5H9a4 4 0 0 0 0 8h2"/></svg></button></div><div class="tool-section" data-section="vista" role="group" aria-label="Vista"><button type="button" id="boardBackgroundButton" class="icon-button" title="Fons de la pissarra (Ctrl+B: blanc o negre)" aria-label="Fons de la pissarra" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke-width="1"/></svg></button><button type="button" id="centerBoard" class="icon-button" title="Centra la pissarra" aria-label="Centra la pissarra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button><button type="button" id="zoomValue" class="icon-button" title="Canvia el zoom" aria-label="Canvia el zoom" aria-haspopup="dialog">100 %</button><button id="fullscreen" class="icon-button" type="button" title="Pantalla completa" aria-label="Pantalla completa" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div></div></div>
 <dialog id="widthDialog"><h2>Gruix del botó</h2><div class="width-editor"><div class="width-editor-controls">
 <input id="widthSlider" type="range" min=".1" max="48" step=".05" aria-label="Gruix del traç"><div class="width-ticks" aria-hidden="true"><i style="left:3.0100%"></i><i style="left:6.3545%"></i><i style="left:9.6990%"></i><i style="left:13.0435%"></i><i style="left:16.3880%"></i><i style="left:19.7324%"></i><i style="left:23.0769%"></i><i style="left:26.4214%"></i><i style="left:29.7659%"></i><i style="left:33.1104%"></i><i style="left:36.4548%"></i><i style="left:39.7993%"></i><i style="left:43.1438%"></i><i style="left:46.4883%"></i><i style="left:49.8328%"></i><i style="left:53.1773%"></i><i style="left:56.5217%"></i><i style="left:59.8662%"></i><i style="left:63.2107%"></i><i style="left:66.5552%"></i><i style="left:69.8997%"></i><i style="left:73.2441%"></i><i style="left:76.5886%"></i><i style="left:79.9331%"></i><i style="left:83.2776%"></i><i style="left:86.6221%"></i><i style="left:89.9666%"></i><i style="left:93.3110%"></i><i style="left:96.6555%"></i><i style="left:100.0000%"></i></div></div><svg id="widthPreview" viewBox="0 0 110 68" role="img" aria-label="Mostra corba del gruix">
 <defs><linearGradient id="widthPreviewRainbow">
@@ -1803,11 +1826,14 @@ function shapeOutline(item){
   const world=(a,b)=>({x:x+a*w,y:y+b*h});
   if(shape==='ellipse'||shape==='circle')return Array.from({length:49},(_,index)=>{
     const angle=index/48*Math.PI*2;
-    return world(.5+.47*Math.cos(angle),.5+(64/140)*Math.sin(angle));
+    return world(.5+.5*Math.cos(angle),.5+.5*Math.sin(angle));
   });
-  if(shape==='triangle')return [world(.5,.05),world(.97,.95),world(.03,.95),world(.5,.05)];
-  const px=.025,py=5/140;
-  return [world(px,py),world(1-px,py),world(1-px,1-py),world(px,1-py),world(px,py)];
+  if(shape==='polygon'){
+    const points=(item.vertices??[]).map(vertex=>world(vertex.x,vertex.y));
+    return item.open||!points.length?points:[...points,points[0]];
+  }
+  if(shape==='triangle')return [world(.5,0),world(1,1),world(0,1),world(.5,0)];
+  return [world(0,0),world(1,0),world(1,1),world(0,1),world(0,0)];
 }
 function pointSegmentDistance(p,a,b){
   const dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy;
@@ -1842,15 +1868,28 @@ function outlineIntersects(points,polygon){
   return false;
 }
 
+function polygonSVG(item){
+  const picture=svg('svg',{viewBox:'0 0 1000 1000',preserveAspectRatio:'none','aria-hidden':'true'});
+  const styles=figureStroke(picture,item);
+  // Circumferència circumscrita (en gris), quan la figura es dona pel radi
+  if(item.circle)picture.append(svg('ellipse',{cx:500,cy:500,rx:500,ry:500,fill:'none',stroke:'#9ca3af','stroke-width':1.6,'vector-effect':'non-scaling-stroke'}));
+  const points=(item.vertices??[]).map(vertex=>`${+(vertex.x*1000).toFixed(2)},${+(vertex.y*1000).toFixed(2)}`).join(' ');
+  const geometry=svg(item.open?'polyline':'polygon',{points});
+  if(item.open)geometry.setAttribute('fill','none');else setShapeFill(picture,geometry,item);
+  picture.append(geometry);
+  appendFigureOutline(picture,geometry,item,styles);
+  return picture;
+}
 function shapeSVG(item) {
   if(lineItem(item))return shapeLineSVG(item);
+  if(item.shape==='polygon')return polygonSVG(item);
   const picture = svg('svg',{viewBox:'0 0 200 140',preserveAspectRatio:'none','aria-hidden':'true'});
   const styles=figureStroke(picture,item);
   const shapes = {
-    line:['path',{d:'M7 128 193 12'}],arrow:['path',{d:'M7 128 193 12 M172 17 193 12 183 31'}],
-    rectangle:['rect',{x:5,y:5,width:190,height:130}], square:['rect',{x:5,y:5,width:190,height:130}],
-    ellipse:['ellipse',{cx:100,cy:70,rx:94,ry:64}],circle:['ellipse',{cx:100,cy:70,rx:94,ry:64}],
-    triangle:['polygon',{points:'100,7 194,133 6,133'}]
+    line:['path',{d:'M0 140 200 0'}],arrow:['path',{d:'M0 140 200 0 M179 5 200 0 190 19'}],
+    rectangle:['rect',{x:0,y:0,width:200,height:140}], square:['rect',{x:0,y:0,width:200,height:140}],
+    ellipse:['ellipse',{cx:100,cy:70,rx:100,ry:70}],circle:['ellipse',{cx:100,cy:70,rx:100,ry:70}],
+    triangle:['polygon',{points:'100,0 200,140 0,140'}]
   };
   const [tag,attributes] = shapes[item.shape] ?? shapes.rectangle;
   const geometry=svg(tag,attributes);
@@ -1991,29 +2030,133 @@ $('insertButton').onclick = () => {insertion=null;openInsertDialog();};
 $('insertShapes').onclick=()=>{insertion=null;if(insertionRailMode)renderInsertionRail(null);setShapesPopover($('shapeDialog').hidden);};
 // Figures: el botó només tria la forma; es dibuixa arrossegant de l'inici al final,
 // i la figura es veu amb la mida real mentre s'arrossega.
-let pendingShape=null;
+// Tipus de dibuix: 'box' (arrossegar un requadre), 'radius' (des del centre: la distància és el radi
+// i el punter marca un vèrtex) i 'points' (clicar els vèrtexs).
+const shapeVariants={
+  triEquilateral:{group:'triangles',label:'Equilàter',mode:'box',ratio:Math.sqrt(3)/2,vertices:[[.5,0],[1,1],[0,1]]},
+  triIsosceles:{group:'triangles',label:'Isòsceles',mode:'box',vertices:[[.5,0],[1,1],[0,1]]},
+  triRight:{group:'triangles',label:'Rectangle',mode:'box',vertices:[[0,0],[0,1],[1,1]]},
+  tri3:{group:'triangles',label:'Per 3 vèrtexs',mode:'points',count:3},
+  triCircum:{group:'triangles',label:'Donat el radi (inscrit)',mode:'radius',sides:3,circle:true},
+  square:{group:'quads',label:'Quadrat',mode:'box',square:true,legacy:true},
+  rectangle:{group:'quads',label:'Rectangle',mode:'box',legacy:true},
+  rhombus:{group:'quads',label:'Rombe',mode:'box',vertices:[[.5,0],[1,.5],[.5,1],[0,.5]]},
+  parallelogram:{group:'quads',label:'Paral·lelogram',mode:'box',vertices:[[.28,0],[1,0],[.72,1],[0,1]]},
+  trapRight:{group:'quads',label:'Trapezi rectangle',mode:'box',vertices:[[0,0],[.6,0],[1,1],[0,1]]},
+  trapIsosceles:{group:'quads',label:'Trapezi isòsceles',mode:'box',vertices:[[.25,0],[.75,0],[1,1],[0,1]]},
+  quad4:{group:'quads',label:'Per 4 vèrtexs',mode:'points',count:4},
+  squareCircum:{group:'quads',label:'Quadrat donat el radi (inscrit)',mode:'radius',sides:4,circle:true},
+  polyPoints:{label:'Polígon per punts',mode:'points',count:Infinity}
+};
+for(const sides of [5,6,7,8,9,10,12])shapeVariants['regular'+sides]={group:'regular',label:sides+' costats',mode:'radius',sides,regular:true};
+const regularNames={5:'Pentàgon',6:'Hexàgon',7:'Heptàgon',8:'Octàgon',9:'Enneàgon',10:'Decàgon',12:'Dodecàgon'};
+let regularInscribed=false;
+let pendingShape=null,polyDraft=null;
+const shapeHints={box:'Arrossega a la pissarra per dibuixar la figura.',radius:'Arrossega des del centre: la distància és el radi i el punter marca un vèrtex.'};
+function variantIcon(key){
+  const spec=shapeVariants[key];
+  let points=spec.vertices?.map(([x,y])=>[3+x*18,4+y*16]);
+  if(spec.ratio)points=[[12,4.4],[21,20],[3,20]];
+  if(key==='square')points=[[4,4],[20,4],[20,20],[4,20]];
+  if(key==='rectangle')points=[[3,6],[21,6],[21,18],[3,18]];
+  let extra='';
+  if(spec.mode==='radius'){
+    points=Array.from({length:spec.sides},(_,k)=>{const angle=-Math.PI/2+2*Math.PI*k/spec.sides;return [12+8.5*Math.cos(angle),12+8.5*Math.sin(angle)];});
+    if(spec.circle||regularInscribed)extra='<circle cx="12" cy="12" r="8.5" stroke="#9ca3af"/>';
+  }
+  if(spec.mode==='points'){
+    points=spec.count===3?[[4,18],[10,4],[20,15]]:[[4,17],[7,5],[20,7],[16,19]];
+    extra=points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="currentColor"/>`).join('');
+  }
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${extra}<path d="M${points.map(point=>point.map(value=>+value.toFixed(2)).join(' ')).join('L')}Z"/></svg>`;
+}
+function renderShapeSubmenu(group){
+  const menu=$('shapeSubmenu');
+  for(const button of document.querySelectorAll('[data-shape-group]'))button.setAttribute('aria-expanded',String(button.dataset.shapeGroup===group));
+  if(!group){menu.hidden=true;menu.dataset.group='';return;}
+  menu.dataset.group=group;
+  menu.setAttribute('aria-label',{triangles:'Triangles',quads:'Quadrilàters',regular:'Polígons regulars'}[group]);
+  const buttons=Object.entries(shapeVariants).filter(([,spec])=>spec.group===group).map(([key,spec])=>{
+    const button=document.createElement('button');
+    button.type='button';button.dataset.variant=key;
+    const name=spec.regular?regularNames[spec.sides]:spec.label;
+    button.title=name;button.setAttribute('aria-pressed',String(pendingShape===key));
+    button.innerHTML=variantIcon(key)+`<span>${spec.regular?spec.sides:name}</span>`;
+    button.onclick=()=>armShape(pendingShape===key?null:key);
+    return button;
+  });
+  if(group==='regular'){
+    const toggle=document.createElement('button');
+    toggle.type='button';toggle.className='inscribed-toggle';toggle.setAttribute('aria-pressed',String(regularInscribed));
+    toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#9ca3af"/><path d="M12 3.5l8 5.8-3 9.4H7l-3-9.4z"/></svg><span>Inscrit</span>';
+    toggle.title='Dibuixa la circumferència circumscrita';
+    toggle.onclick=()=>{regularInscribed=!regularInscribed;renderShapeSubmenu('regular');};
+    buttons.push(toggle);
+  }
+  menu.replaceChildren(...buttons);menu.hidden=false;
+}
 function armShape(shape){
+  if(polyDraft&&shape!==polyDraft.key)cancelPolyDraft();
+  // Amb el selector actiu, el clic a la pissarra el gestiona la selecció: es passa a la mà
+  if(shape&&tool==='select')changeTool('pan');
   pendingShape=shape;
+  const spec=shapeVariants[shape];
   for(const button of document.querySelectorAll('[data-shape]'))
     button.setAttribute('aria-pressed',String(button.dataset.shape===shape));
+  for(const button of document.querySelectorAll('[data-shape-group]'))
+    button.setAttribute('aria-pressed',String(!!spec?.group&&spec.group===button.dataset.shapeGroup&&!(['square','rectangle'].includes(shape)&&button.dataset.shapeGroup!=='quads')));
+  for(const button of $('shapeSubmenu').querySelectorAll('[data-variant]'))button.setAttribute('aria-pressed',String(button.dataset.variant===shape));
   board.dataset.shapeDraw=shape?'on':'';
-  const hint='Arrossega a la pissarra per dibuixar la figura.';
+  const hints=[...Object.values(shapeHints),'Clica els 3 vèrtexs.','Clica els 4 vèrtexs.',polyHint];
+  const hint=spec?.mode==='points'?(spec.count===Infinity?polyHint:`Clica els ${spec.count} vèrtexs.`):spec?shapeHints[spec.mode]:'';
   if(shape)$('status').textContent=hint;
-  else if($('status').textContent===hint)$('status').textContent='';
+  else if(hints.includes($('status').textContent))$('status').textContent='';
 }
+const polyHint='Clica els vèrtexs; per acabar, clica el primer, fes doble clic o prem Intro.';
 function newShapeItem(shape,x,y,w=.0001,h=.0001){
-  const item={kind:'shape',shape,...newFigureStyle,color:newFigureStyle.color??$('inkColor').value,id:makeId(),x,y,w,h};
+  const spec=shapeVariants[shape];
+  const kind=spec&&!spec.legacy?'polygon':shape;
+  const item={kind:'shape',shape:kind,...newFigureStyle,color:newFigureStyle.color??$('inkColor').value,id:makeId(),x,y,w,h};
+  if(kind==='polygon'){item.variant=shape;item.vertices=(spec.vertices??[[0,0]]).map(([vx,vy])=>({x:vx,y:vy}));if(spec.circle||(spec.regular&&regularInscribed))item.circle=true;}
   if(lineItem(item))item.endpoints=[{x:0,y:h},{x:w,y:0}];
   return item;
 }
+function refreshShapeCard(item){
+  const body=board.querySelector(`.card[data-id="${CSS.escape(item.id)}"] .card-body`);
+  if(body)body.replaceChildren(shapeSVG(item));
+  positionCard(item);
+}
+// Posa els vèrtexs (coordenades de la pissarra) a la figura: el requadre és la superfície real
+// del polígon, o la de la circumferència si n'hi ha.
+function setPolygonWorld(item,points,circle){
+  const xs=points.map(point=>point.x),ys=points.map(point=>point.y);
+  let left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys);
+  if(circle){left=circle.x-circle.r;top=circle.y-circle.r;right=circle.x+circle.r;bottom=circle.y+circle.r;}
+  const w=Math.max(.0001,right-left),h=Math.max(.0001,bottom-top);
+  item.x=left;item.y=top;item.w=w;item.h=h;
+  item.vertices=points.map(point=>({x:right-left>1e-6?(point.x-left)/w:.5,y:bottom-top>1e-6?(point.y-top)/h:.5}));
+}
+function regularPoints(center,point,sides){
+  let angle=Math.atan2(point.y-center.y,point.x-center.x);
+  const radius=Math.hypot(point.x-center.x,point.y-center.y);
+  // Prop de la vertical s'ajusta a «vèrtex amunt»
+  if(Math.abs(angle+Math.PI/2)<.14)angle=-Math.PI/2;
+  return {radius,points:Array.from({length:sides},(_,k)=>({x:center.x+radius*Math.cos(angle+2*Math.PI*k/sides),y:center.y+radius*Math.sin(angle+2*Math.PI*k/sides)}))};
+}
 function updateShapeDraw(active,point,proportional){
-  const {item,start}=active;
+  const {item,start}=active,spec=shapeVariants[active.shape];
   if(lineItem(item)){
     setLinePoints({item},[start,snapStraight(active,start,point,current().camera.zoom)]);
     return;
   }
+  if(spec?.mode==='radius'){
+    const {radius,points}=regularPoints(start,point,spec.sides);
+    setPolygonWorld(item,points,item.circle?{x:start.x,y:start.y,r:radius}:null);
+    refreshShapeCard(item);return;
+  }
   let dx=point.x-start.x,dy=point.y-start.y;
-  if(['square','circle'].includes(item.shape)||proportional){
+  if(spec?.ratio){dy=(dy<0?-1:1)*Math.abs(dx)*spec.ratio;}
+  else if(spec?.square||item.shape==='circle'||proportional){
     const side=Math.max(Math.abs(dx),Math.abs(dy));
     dx=(dx<0?-1:1)*side;dy=(dy<0?-1:1)*side;
   }
@@ -2021,24 +2164,102 @@ function updateShapeDraw(active,point,proportional){
   item.w=Math.max(.0001,Math.abs(dx));item.h=Math.max(.0001,Math.abs(dy));
   positionCard(item);
 }
+function closeShapeMenus(){armShape(null);renderShapeSubmenu(null);setShapesPopover(false);}
+function selectNewShape(item,before){
+  changeTool('select');selected=item.id;graphPointTarget=null;renderCards();syncSelectionSettings();commit(before);requestPaint();
+}
 function finishShapeDraw(active,cancel){
-  const {item,before,start}=active,zoom=current().camera.zoom;
+  const {item,before,start}=active,zoom=current().camera.zoom,spec=shapeVariants[active.shape];
   const items=current().items,index=items.indexOf(item);
   const size=lineItem(item)?Math.hypot(item.w,item.h)*zoom:Math.max(item.w,item.h)*zoom;
   if(index!==-1&&(cancel||size<6))items.splice(index,1);
-  armShape(null);setShapesPopover(false);$('status').textContent='';
+  closeShapeMenus();
   if(cancel){renderCards();requestPaint();return;}
   if(size<6){
     // Un clic sense arrossegar: figura de mida estàndard a partir del punt clicat.
-    const w=Math.min(235,innerWidth*.53)/zoom,equal=['square','circle'].includes(item.shape);
-    placeItem(newShapeItem(item.shape,start.x,start.y,w,equal?w:w*.7),before);
+    const w=Math.min(235,innerWidth*.53)/zoom;
+    if(spec?.mode==='radius'){
+      const fresh=newShapeItem(active.shape,start.x,start.y),radius=w/2;
+      const {points}=regularPoints(start,{x:start.x,y:start.y-radius},spec.sides);
+      setPolygonWorld(fresh,points,fresh.circle?{x:start.x,y:start.y,r:radius}:null);
+      placeItem(fresh,before);return;
+    }
+    const equal=spec?.square||['circle'].includes(item.shape);
+    placeItem(newShapeItem(active.shape,start.x,start.y,w,spec?.ratio?w*spec.ratio:equal?w:w*.7),before);
     return;
   }
-  changeTool('select');selected=item.id;graphPointTarget=null;renderCards();syncSelectionSettings();commit(before);requestPaint();
+  selectNewShape(item,before);
 }
+// --- Polígons per punts ---
+function polyDraftPoints(){return polyDraft.floating?[...polyDraft.points,polyDraft.floating]:polyDraft.points;}
+function renderPolyDraft(){
+  const points=polyDraftPoints();
+  setPolygonWorld(polyDraft.item,points,null);
+  polyDraft.item.open=true;
+  refreshShapeCard(polyDraft.item);
+}
+function startPolyPoint(point){
+  const spec=shapeVariants[pendingShape],zoom=current().camera.zoom;
+  if(!polyDraft){
+    const before=snapshot(),item=newShapeItem(pendingShape,point.x,point.y);
+    item.open=true;current().items.push(item);renderCards();
+    polyDraft={key:pendingShape,count:spec.count,points:[],floating:{...point},item,before};
+  }else{
+    const {points}=polyDraft,first=points[0],last=points.at(-1);
+    const closing=points.length>=3&&Math.hypot(point.x-first.x,point.y-first.y)*zoom<14;
+    const repeated=points.length>=3&&last&&Math.hypot(point.x-last.x,point.y-last.y)*zoom<4;
+    if(polyDraft.count===Infinity&&(closing||repeated)){finishPolyDraft();return null;}
+    polyDraft.floating={...point};
+  }
+  renderPolyDraft();
+  return {type:'polyPoint'};
+}
+function movePolyPoint(point){if(polyDraft){polyDraft.floating={...point};renderPolyDraft();}}
+function endPolyPoint(cancel){
+  if(!polyDraft)return;
+  if(cancel){cancelPolyDraft();return;}
+  polyDraft.points.push({...polyDraft.floating});
+  if(polyDraft.points.length>=polyDraft.count)finishPolyDraft();
+  else{
+    const left=polyDraft.count===Infinity?null:polyDraft.count-polyDraft.points.length;
+    $('status').textContent=left?`Falten ${left} vèrtexs.`.replace('Falten 1 vèrtexs','Falta 1 vèrtex'):polyHint;
+    renderPolyDraft();
+  }
+}
+function finishPolyDraft(){
+  const draft=polyDraft;polyDraft=null;
+  if(!draft)return;
+  const item=draft.item;
+  if(draft.points.length<3){current().items.splice(current().items.indexOf(item),1);closeShapeMenus();renderCards();requestPaint();return;}
+  delete item.open;setPolygonWorld(item,draft.points,null);
+  closeShapeMenus();$('status').textContent='';
+  selectNewShape(item,draft.before);
+}
+function cancelPolyDraft(){
+  const draft=polyDraft;polyDraft=null;
+  if(!draft)return;
+  const index=current().items.indexOf(draft.item);
+  if(index!==-1)current().items.splice(index,1);
+  renderCards();requestPaint();
+}
+board.addEventListener('pointermove',event=>{
+  if(!polyDraft||action)return;
+  movePolyPoint(toWorld(event.clientX,event.clientY));
+});
+document.addEventListener('keydown',event=>{
+  if(!polyDraft||event.key!=='Enter')return;
+  event.preventDefault();event.stopPropagation();
+  polyDraft.floating=null;finishPolyDraft();
+},true);
 document.querySelectorAll('[data-shape]').forEach(button => {button.onclick = () => {
+  renderShapeSubmenu(null);
   armShape(pendingShape===button.dataset.shape?null:button.dataset.shape);
 };});
+document.querySelectorAll('[data-shape-group]').forEach(button=>{button.onclick=()=>{
+  const group=button.dataset.shapeGroup;
+  renderShapeSubmenu($('shapeSubmenu').dataset.group===group?null:group);
+};});
+
 function insertSizedItem(kind,rectangle){
   const zoom=current().camera.zoom;
   if(kind==='graph'){
@@ -3861,9 +4082,14 @@ board.addEventListener('pointerdown',event=>{
     action={id,type:'graphProbe',item:localGraph};
   }else if(pendingShape&&!insertionRailMode){
     event.preventDefault();cancelHold();
-    const before=snapshot(),item=newShapeItem(pendingShape,start.x,start.y);
-    current().items.push(item);renderCards();
-    action={id,type:'shapeDraw',item,start,before};
+    if(shapeVariants[pendingShape]?.mode==='points'){
+      const next=startPolyPoint(start);
+      if(next)action={id,...next};
+    }else{
+      const before=snapshot(),item=newShapeItem(pendingShape,start.x,start.y);
+      current().items.push(item);renderCards();
+      action={id,type:'shapeDraw',shape:pendingShape,item,start,before};
+    }
   }else if(insertionRailMode){
     event.preventDefault();
     action={id,type:'insertSized',kind:insertionRailMode,mode:'rectangle',start,end:start};
@@ -3967,6 +4193,8 @@ window.addEventListener('pointermove',event=>{
     if(action.mode==='lasso'&&Math.hypot(canvasPoint.x-action.path.at(-1).x,canvasPoint.y-action.path.at(-1).y)*current().camera.zoom>=2)action.path.push(canvasPoint);
   }else if(action.type==='shapeDraw'){
     updateShapeDraw(action,canvasPoint,event.shiftKey);
+  }else if(action.type==='polyPoint'){
+    movePolyPoint(canvasPoint);
   }else if(action.type==='lineEdit'){
     adjustLine(action,canvasPoint);
   }else if(action.type==='selectionResize'){
@@ -4018,6 +4246,7 @@ function finishAction(cancel=false) {
     requestPaint();return;
   }
   if(type==='shapeDraw'){finishShapeDraw(previous,cancel);return;}
+  if(type==='polyPoint'){endPolyPoint(cancel);requestPaint();return;}
   if(type==='textBox'){
     if(!cancel)openDrawnTextBox(previous.start,previous.end);
     requestPaint();return;
@@ -4138,8 +4367,8 @@ const boardToolShortcuts={
 const insertionShortcuts={
   6:'insertShapes',7:'insertButton',8:'insertFormula',9:'insertTextBox'
 };
-const shapeShortcuts=[...$('shapeDialog').querySelectorAll('[data-shape]')];
-const shapeKeys='qwertyu';
+const shapeShortcuts=[...$('shapeDialog').querySelectorAll(':scope>[data-shape],:scope>[data-shape-group]')];
+const shapeKeys='qwertyuio';
 
 // ---- Diàleg del fons ----
 const backgroundColorChoices=[['#ffffff','Blanc'],['#fbf7ec','Crema'],['#eef2f5','Gris clar'],['#1f3a32','Verd pissarra'],['#13233a','Blau fosc'],['#111111','Negre']];
@@ -4196,8 +4425,10 @@ const shortcutGroups=[
     [kb('Q'),'Traç continu o discontinus (alterna); mantinguda, torna a continu'],[kb('T'),'Multicolor'],[kb('G'),'Gruix següent'],[kb('Intro'),'Selector de color RGB'],
     [kb('Maj')+' + clic','Recta des del principi']]],
   ['Goma',[[either(kb('W')+' '+kb('S'),kb('↑')+' '+kb('↓')),'Gruix superior / inferior'],[kb('W')+' '+kb('S')+' mantingudes','Tots els gruixos +1 / −1']]],
-  ['Figures (amb el menú obert)',[[kb('Q'),'Segment'],[kb('W'),'Fletxa'],[kb('E'),'Rectangle'],[kb('R'),'Quadrat'],[kb('T'),'El·lipse'],
-    [kb('Y'),'Cercle'],[kb('U'),'Triangle'],['Arrossegar','Dibuixa la figura de l\'inici al final'],[kb('Maj')+' en arrossegar','Rectangle i el·lipse proporcionats']]],
+  ['Figures (amb el menú obert)',[[kb('Q'),'Rectangle'],[kb('W'),'Segment'],[kb('E'),'Fletxa'],[kb('R'),'Triangles…'],[kb('T'),'Quadrilàters…'],
+    [kb('Y'),'Polígons regulars…'],[kb('U'),'Polígon per punts'],[kb('I'),'El·lipse'],[kb('O'),'Cercle'],
+    ['Arrossegar','Dibuixa la figura de l\'inici al final'],[kb('Maj')+' en arrossegar','Rectangle i el·lipse proporcionats'],
+    ['Per punts',kb('Intro')+', doble clic o clic al primer vèrtex per acabar']]],
   ['Selecció',[[kb('Supr'),'Esborra la selecció'],[kb('Ctrl','D'),'Duplica la selecció'],['Fletxes','Mou la selecció ('+kb('Maj')+': més ràpid)'],
     [either(kb('Menú'),kb('Maj','F10')),'Menú contextual']]],
   ['Vista i finestres',[[kb('Ctrl','0'),'Zoom al 100 % i centra'],[kb('Ctrl')+' + roda','Zoom'],[kb('Maj')+' + roda','Desplaçament horitzontal'],
@@ -4521,6 +4752,7 @@ $('analogTimer').addEventListener('keydown',event=>{if(event.key==='Enter'||even
 function updateClock() {
   const now = new Date();
   $('wallClock').textContent = clockFormat.format(now);
+  $('floatingClock').textContent = $('wallClock').textContent;
   if (timerDeadline !== null) {
     timerRemaining = Math.max(0,Math.ceil((timerDeadline - now.getTime()) / 1000));
     if (timerRemaining === 0) {
@@ -5208,7 +5440,8 @@ function sampleBoardColor(event){
   setDropper(false);$('status').textContent='';
 }
 function setShapesPopover(open){
-  if(!open&&pendingShape&&action?.type!=='shapeDraw')armShape(null);
+  if(!open&&pendingShape&&!['shapeDraw','polyPoint'].includes(action?.type))armShape(null);
+  if(!open)renderShapeSubmenu(null);
   $('shapeDialog').hidden=!open;
   $('insertShapes').setAttribute('aria-expanded',String(open));
   refreshInkOptions();

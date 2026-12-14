@@ -1506,15 +1506,28 @@ function outlineIntersects(points,polygon){
   return false;
 }
 
+function polygonSVG(item){
+  const picture=svg('svg',{viewBox:'0 0 1000 1000',preserveAspectRatio:'none','aria-hidden':'true'});
+  const styles=figureStroke(picture,item);
+  // Circumferència circumscrita (en gris), quan la figura es dona pel radi
+  if(item.circle)picture.append(svg('ellipse',{cx:500,cy:500,rx:500,ry:500,fill:'none',stroke:'#9ca3af','stroke-width':1.6,'vector-effect':'non-scaling-stroke'}));
+  const points=(item.vertices??[]).map(vertex=>`${+(vertex.x*1000).toFixed(2)},${+(vertex.y*1000).toFixed(2)}`).join(' ');
+  const geometry=svg(item.open?'polyline':'polygon',{points});
+  if(item.open)geometry.setAttribute('fill','none');else setShapeFill(picture,geometry,item);
+  picture.append(geometry);
+  appendFigureOutline(picture,geometry,item,styles);
+  return picture;
+}
 function shapeSVG(item) {
   if(lineItem(item))return shapeLineSVG(item);
+  if(item.shape==='polygon')return polygonSVG(item);
   const picture = svg('svg',{viewBox:'0 0 200 140',preserveAspectRatio:'none','aria-hidden':'true'});
   const styles=figureStroke(picture,item);
   const shapes = {
-    line:['path',{d:'M7 128 193 12'}],arrow:['path',{d:'M7 128 193 12 M172 17 193 12 183 31'}],
-    rectangle:['rect',{x:5,y:5,width:190,height:130}], square:['rect',{x:5,y:5,width:190,height:130}],
-    ellipse:['ellipse',{cx:100,cy:70,rx:94,ry:64}],circle:['ellipse',{cx:100,cy:70,rx:94,ry:64}],
-    triangle:['polygon',{points:'100,7 194,133 6,133'}]
+    line:['path',{d:'M0 140 200 0'}],arrow:['path',{d:'M0 140 200 0 M179 5 200 0 190 19'}],
+    rectangle:['rect',{x:0,y:0,width:200,height:140}], square:['rect',{x:0,y:0,width:200,height:140}],
+    ellipse:['ellipse',{cx:100,cy:70,rx:100,ry:70}],circle:['ellipse',{cx:100,cy:70,rx:100,ry:70}],
+    triangle:['polygon',{points:'100,0 200,140 0,140'}]
   };
   const [tag,attributes] = shapes[item.shape] ?? shapes.rectangle;
   const geometry=svg(tag,attributes);
