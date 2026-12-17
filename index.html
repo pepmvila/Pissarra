@@ -349,6 +349,8 @@ button[data-selection-mode=rectangle] .select-lasso,button[data-selection-mode=l
 .timer-mode{display:inline-flex;margin:0 auto 12px;padding:3px;gap:3px;background:#fff0f2;border:1px solid #f0bec9;border-radius:999px}
 .timer-mode button{min-height:0;padding:.45em 1.1em;border:0;border-radius:999px;background:transparent;color:#a71935;font:600 .95rem system-ui,sans-serif;cursor:pointer}
 .timer-mode button[aria-pressed=true]{background:#b52143;color:#fff}
+.hold-moving{cursor:grabbing!important;opacity:.92;box-shadow:0 10px 28px #1b2d3340!important;transition:none!important}
+#header,#analogTimer{-webkit-touch-callout:none}
 #analogTimer{position:absolute;z-index:3;top:62px;right:58px;width:min(190px,30vw);aspect-ratio:120/142;pointer-events:auto;cursor:pointer;user-select:none;touch-action:manipulation;filter:drop-shadow(0 3px 8px #0002)}
 #analogTimer[hidden]{display:none}
 #analogTimer svg{display:block;width:100%;height:100%;overflow:visible}
@@ -11629,6 +11631,57 @@ DEALINGS IN THE FONT SOFTWARE.
   const rend=e=>{if(rs&&e.pointerId===rs.id){rs=null;try{localStorage.setItem('calc-size',String(frac));}catch(err){}}};
   grip.addEventListener('pointerup',rend);grip.addEventListener('pointercancel',rend);
   grip.addEventListener('dblclick',e=>{e.stopPropagation();frac=.5;try{localStorage.setItem('calc-size','0.5');}catch(err){}moved=false;fit();place();});
+})();
+
+// Mantenir premut el rellotge (capçalera) o el compte enrere i arrossegar-los els canvia de lloc; la posició es recorda.
+// Doble clic en una zona buida de la capçalera la torna al lloc de sempre.
+(()=>{
+  function holdToMove(element,key,{fixed}){
+    let hold=null,drag=null,suppressClick=false;
+    const clamp=()=>{
+      if(!element.style.left)return;
+      const r=element.getBoundingClientRect();
+      element.style.left=Math.max(0,Math.min(innerWidth-r.width,parseFloat(element.style.left)))+'px';
+      element.style.top=Math.max(0,Math.min(innerHeight-r.height,parseFloat(element.style.top)))+'px';
+    };
+    const apply=pos=>{if(!pos)return;element.style.left=pos.x+'px';element.style.top=pos.y+'px';element.style.right='auto';element.style.bottom='auto';clamp();};
+    try{apply(JSON.parse(localStorage.getItem(key)||'null'));}catch{}
+    addEventListener('resize',clamp);
+    element.addEventListener('pointerdown',event=>{
+      if(event.button>0||event.target.closest('input,select,textarea,.header-popover'))return;
+      clearTimeout(hold);
+      const start={x:event.clientX,y:event.clientY,id:event.pointerId};
+      hold=setTimeout(()=>{
+        const r=element.getBoundingClientRect(),parent=fixed?{left:0,top:0}:element.offsetParent.getBoundingClientRect();
+        drag={id:start.id,dx:start.x-r.left,dy:start.y-r.top,parent};
+        element.classList.add('hold-moving');
+        try{element.setPointerCapture(start.id);}catch{}
+        navigator.vibrate?.(15);
+      },380);
+      const cancel=move=>{if(!drag&&Math.hypot(move.clientX-start.x,move.clientY-start.y)>8)clearTimeout(hold);};
+      element.addEventListener('pointermove',cancel);
+      element.addEventListener('pointerup',()=>{clearTimeout(hold);element.removeEventListener('pointermove',cancel);},{once:true});
+    },true);
+    element.addEventListener('pointermove',event=>{
+      if(!drag||event.pointerId!==drag.id)return;
+      event.preventDefault();event.stopPropagation();
+      const r=element.getBoundingClientRect();
+      const x=Math.max(0,Math.min(innerWidth-r.width,event.clientX-drag.dx)),y=Math.max(0,Math.min(innerHeight-r.height,event.clientY-drag.dy));
+      element.style.left=(x-drag.parent.left)+'px';element.style.top=(y-drag.parent.top)+'px';element.style.right='auto';element.style.bottom='auto';
+    },true);
+    const end=event=>{
+      if(!drag||event.pointerId!==drag.id)return;
+      drag=null;element.classList.remove('hold-moving');suppressClick=true;setTimeout(()=>{suppressClick=false;},80);
+      try{localStorage.setItem(key,JSON.stringify({x:parseFloat(element.style.left),y:parseFloat(element.style.top)}));}catch{}
+    };
+    element.addEventListener('pointerup',end,true);element.addEventListener('pointercancel',end,true);
+    element.addEventListener('click',event=>{if(suppressClick){event.preventDefault();event.stopImmediatePropagation();}},true);
+    element.addEventListener('contextmenu',event=>{if(drag||element.classList.contains('hold-moving'))event.preventDefault();});
+    return ()=>{for(const prop of ['left','top','right','bottom'])element.style[prop]='';try{localStorage.removeItem(key);}catch{}};
+  }
+  const resetHeader=holdToMove($('header'),'pissarra-pos-header',{fixed:true});
+  holdToMove($('analogTimer'),'pissarra-pos-timer',{fixed:false});
+  $('header').addEventListener('dblclick',event=>{if(!event.target.closest('button,input,select,.header-popover'))resetHeader();});
 })();
 </script>
 </body>
