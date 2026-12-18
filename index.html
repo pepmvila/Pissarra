@@ -202,6 +202,13 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #header.clock-big .clock-controls{align-items:center;gap:calc(8px * var(--clock-scale,1) / 1.6)}
 #header.clock-big .header-menus{align-self:center}
 #header.clock-big #timerButton{order:-1}
+/* variant: icones en una barra a dalt, damunt el rellotge */
+#header.clock-top .session-bar{display:grid;grid-template-columns:auto auto 1fr;grid-template-areas:"menus timer ." "clock clock clock";align-items:center;row-gap:2px;column-gap:5px;padding-top:6px}
+#header.clock-top .clock-controls{display:contents}
+#header.clock-top .header-menus{grid-area:menus;grid-template-rows:none;grid-auto-flow:column}
+#header.clock-top #timerButton{grid-area:timer;width:42px;height:32px;min-height:32px;border-radius:9px}
+#header.clock-top #timerButton svg{width:22px;height:22px}
+#header.clock-top #wallClock{grid-area:clock;justify-self:center}
 #header.clock-editing{outline:2px dashed #0e7c66;outline-offset:3px}
 .clock-resize{position:absolute;right:-9px;bottom:-9px;width:22px;height:22px;border-radius:50%;background:#0e7c66;border:3px solid #fff;box-shadow:0 2px 8px #1b2d3366;cursor:nwse-resize;touch-action:none;z-index:7}
 .clock-resize[hidden]{display:none}
@@ -11693,11 +11700,23 @@ DEALINGS IN THE FONT SOFTWARE.
   // Mida del rellotge: en mantenir-lo premut surt una nansa al cantó; arrossegant-la, només el rellotge es fa més gran o més petit
   const header=$('header'),grip=document.createElement('div');
   grip.className='clock-resize';grip.title='Arrossega per fer el rellotge més gran o més petit';grip.hidden=true;header.append(grip);
+  // amb el rellotge gran, les icones van a l'esquerra o en una barra a dalt: la que deixi el requadre més petit (i que hi càpiga)
+  const chooseLayout=()=>{
+    if(!header.classList.contains('clock-big')){header.classList.remove('clock-top');return;}
+    const measure=top=>{header.classList.toggle('clock-top',top);const r=header.getBoundingClientRect();return {area:r.width*r.height,fits:r.width<=innerWidth-16&&r.height<=innerHeight-16};};
+    const side=measure(false),above=measure(true);
+    const useTop=(above.fits&&!side.fits)||(above.fits===side.fits&&above.area<side.area);
+    header.classList.toggle('clock-top',useTop);
+    const r=header.getBoundingClientRect();
+    if(r.left<0||r.right>innerWidth){header.style.left=Math.max(0,Math.min(innerWidth-r.width,r.left))+'px';header.style.top=r.top+'px';header.style.right='auto';}
+  };
   const setScale=value=>{
     const scale=Math.min(4,Math.max(.6,value));
     header.style.setProperty('--clock-scale',scale);header.classList.toggle('clock-big',scale>=1.6);
+    chooseLayout();
     return scale;
   };
+  addEventListener('resize',chooseLayout);
   let clockScale=1;
   try{clockScale=setScale(Number(localStorage.getItem('pissarra-clock-scale'))||1);}catch{}
   const keepInside=()=>{
