@@ -8969,6 +8969,7 @@ $('resetBoard').onclick=()=>{
   windows.splice(0,windows.length,makeWindow('Pissarra 1'));nextWindow=2;
   changeTool('pen');switchTab(0);setSelectionMode('rectangle');
   $('status').textContent='';syncPalette();saveWorkspace();
+  window.resetClockLayout?.();
 };
 
 hydrateWorkspace();
@@ -11754,9 +11755,11 @@ DEALINGS IN THE FONT SOFTWARE.
   },{passive:false});
   const resetHeader=holdToMove(header,'pissarra-pos-header',{fixed:true,onHold:showGrip});
   holdToMove($('analogTimer'),'pissarra-pos-timer',{fixed:false});
+  // el rellotge torna al lloc i a la mida de sempre (doble clic o el botó de reiniciar la pissarra)
+  window.resetClockLayout=()=>{resetHeader();clockScale=setScale(1);saveScale();hideGrip();};
   header.addEventListener('dblclick',event=>{
     if(event.target.closest('button,input,select,.header-popover,.clock-resize'))return;
-    resetHeader();clockScale=setScale(1);saveScale();hideGrip();
+    window.resetClockLayout();
   });
 })();
 </script>
