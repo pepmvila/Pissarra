@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pissarra blanca</title>
 <style>
+@font-face{font-family:'P Script';src:url(fonts/lletra-pep-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Lletra Pep';src:url(fonts/lletra-pep-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'P Script';src:url(fonts/lletra-pep-700.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Lletra Pep';src:url(fonts/lletra-pep-700.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Patrick Hand';src:url(fonts/patrick-hand-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Caveat;src:url(fonts/caveat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -193,7 +195,13 @@ input[type=text],input[type=search],textarea,input[type=number]{border:1px solid
 #header .header-menus{gap:5px}
 #header .header-menus .header-toggle{width:42px;height:32px;min-height:32px;border-radius:9px}
 #header .header-menus .header-toggle svg{width:22px;height:22px}
-#header #wallClock{font-size:2.9em}
+#header #wallClock{font-size:calc(2.9em * var(--clock-scale,1))}
+#header.clock-big .session-bar{flex-wrap:wrap;justify-content:center}
+#header.clock-big .clock-controls{align-items:flex-start}
+#header.clock-big .header-menus{align-self:flex-start}
+#header.clock-editing{outline:2px dashed #0e7c66;outline-offset:3px}
+.clock-resize{position:absolute;right:-9px;bottom:-9px;width:22px;height:22px;border-radius:50%;background:#0e7c66;border:3px solid #fff;box-shadow:0 2px 8px #1b2d3366;cursor:nwse-resize;touch-action:none;z-index:7}
+.clock-resize[hidden]{display:none}
 #header #timerButton{width:50px;height:50px;min-height:50px;border-radius:12px}
 #header #timerButton svg{width:28px;height:28px}
 #header .session-bar{border-bottom:0}
@@ -970,7 +978,7 @@ button:is([data-tool="select"],#insertShapes,#insertButton,#lineStyle){position:
   
   <button id="textAlign" type="button" title="Alineació" aria-label="Alineació"></button>
   <button id="textRegular" type="button" title="Text normal" aria-label="Text normal">N</button><button data-text-format="bold" type="button" title="Negreta" aria-label="Negreta"><b>B</b></button><button data-text-format="italic" type="button" title="Cursiva" aria-label="Cursiva"><i>I</i></button><button data-text-format="underline" type="button" title="Subratllat" aria-label="Subratllat"><u>U</u></button>
-  <select id="textFont" aria-label="Tipus de lletra"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Trebuchet MS</option><option>Courier New</option><option style="font-family:'Comic Sans MS','Comic Neue',cursive">Comic Sans MS</option><option style="font-family:'Patrick Hand',cursive">Patrick Hand</option><option style="font-family:Caveat,cursive;font-size:1.2em">Caveat</option><option style="font-family:'Lletra Pep',cursive;font-size:1.1em">Lletra Pep</option></select>
+  <select id="textFont" aria-label="Tipus de lletra"><option>Verdana</option><option>Arial</option><option>Georgia</option><option>Trebuchet MS</option><option>Courier New</option><option style="font-family:'Comic Sans MS','Comic Neue',cursive">Comic Sans MS</option><option style="font-family:'Patrick Hand',cursive">Patrick Hand</option><option style="font-family:Caveat,cursive;font-size:1.2em">Caveat</option><option style="font-family:'P Script',cursive;font-size:1.1em">P Script</option></select>
   <button id="textColors" type="button" title="Color del text" aria-label="Color del text" aria-expanded="false"><span></span></button>
  <div id="textPalette" hidden></div>
   <button id="textBorder" type="button"></button><button id="textBorderWidth" type="button"></button>
@@ -4035,9 +4043,9 @@ for(const [keys,kind,label] of [
 }
 
 // Format parcial del text: només es conserven aquests estils, desats a data-fmt.
-const richFonts=['Verdana','Arial','Georgia','Trebuchet MS','Courier New','Comic Sans MS','Patrick Hand','Caveat','Lletra Pep'];
+const richFonts=['Verdana','Arial','Georgia','Trebuchet MS','Courier New','Comic Sans MS','Patrick Hand','Caveat','P Script'];
 // Lletres amb alternativa: Comic Sans no és a totes les pissarres (Android, Linux).
-const fontStacks={'Comic Sans MS':"'Comic Sans MS','Comic Neue',cursive",'Patrick Hand':"'Patrick Hand',cursive",'Caveat':'Caveat,cursive','Lletra Pep':"'Lletra Pep',cursive"};
+const fontStacks={'Comic Sans MS':"'Comic Sans MS','Comic Neue',cursive",'Patrick Hand':"'Patrick Hand',cursive",'Caveat':'Caveat,cursive','P Script':"'P Script',cursive",'Lletra Pep':"'P Script',cursive"};
 const fontStack=font=>fontStacks[font]??font;
 function richStyleText(style){
   const parts=[];
@@ -10087,7 +10095,7 @@ function renderTextFormat(){
   for(const control of document.querySelectorAll('#textFont,#textAlign,#textRegular,[data-text-format]'))control.hidden=item.kind!=='textBox'&&!textDraft?.exercise;
   $('textBorder').hidden=$('textBorderWidth').hidden=Boolean(textDraft?.exercise);
   if(textDraft&&!textDraft.exercise){textAppearance(textDraft.input,style);fitTextBox(textDraft.input,style);}
-  $('textFont').value=style.font;
+  $('textFont').value=style.font==='Lletra Pep'?'P Script':style.font;
   $('textAlign').textContent={left:'☰',center:'≡',justify:'▤'}[style.align];
   $('textAlign').title={left:'Alineat a l’esquerra',center:'Centrat',justify:'Justificat'}[style.align];
   $('textAlign').setAttribute('aria-label',$('textAlign').title);
@@ -11636,7 +11644,7 @@ DEALINGS IN THE FONT SOFTWARE.
 // Mantenir premut el rellotge (capçalera) o el compte enrere i arrossegar-los els canvia de lloc; la posició es recorda.
 // Doble clic en una zona buida de la capçalera la torna al lloc de sempre.
 (()=>{
-  function holdToMove(element,key,{fixed}){
+  function holdToMove(element,key,{fixed,onHold}){
     let hold=null,drag=null,suppressClick=false;
     const clamp=()=>{
       if(!element.style.left)return;
@@ -11654,7 +11662,7 @@ DEALINGS IN THE FONT SOFTWARE.
       hold=setTimeout(()=>{
         const r=element.getBoundingClientRect(),parent=fixed?{left:0,top:0}:element.offsetParent.getBoundingClientRect();
         drag={id:start.id,dx:start.x-r.left,dy:start.y-r.top,parent};
-        element.classList.add('hold-moving');
+        element.classList.add('hold-moving');onHold?.();
         try{element.setPointerCapture(start.id);}catch{}
         navigator.vibrate?.(15);
       },380);
@@ -11679,9 +11687,55 @@ DEALINGS IN THE FONT SOFTWARE.
     element.addEventListener('contextmenu',event=>{if(drag||element.classList.contains('hold-moving'))event.preventDefault();});
     return ()=>{for(const prop of ['left','top','right','bottom'])element.style[prop]='';try{localStorage.removeItem(key);}catch{}};
   }
-  const resetHeader=holdToMove($('header'),'pissarra-pos-header',{fixed:true});
+  // Mida del rellotge: en mantenir-lo premut surt una nansa al cantó; arrossegant-la, només el rellotge es fa més gran o més petit
+  const header=$('header'),grip=document.createElement('div');
+  grip.className='clock-resize';grip.title='Arrossega per fer el rellotge més gran o més petit';grip.hidden=true;header.append(grip);
+  const setScale=value=>{
+    const scale=Math.min(4,Math.max(.6,value));
+    header.style.setProperty('--clock-scale',scale);header.classList.toggle('clock-big',scale>=1.6);
+    return scale;
+  };
+  let clockScale=1;
+  try{clockScale=setScale(Number(localStorage.getItem('pissarra-clock-scale'))||1);}catch{}
+  const keepInside=()=>{
+    if(!header.style.left)return;
+    const r=header.getBoundingClientRect();
+    header.style.left=Math.max(0,Math.min(innerWidth-r.width,r.left))+'px';header.style.top=Math.max(0,Math.min(innerHeight-r.height,r.top))+'px';
+  };
+  const saveScale=()=>{try{localStorage.setItem('pissarra-clock-scale',String(clockScale));}catch{}};
+  const showGrip=()=>{grip.hidden=false;header.classList.add('clock-editing');};
+  const hideGrip=()=>{grip.hidden=true;header.classList.remove('clock-editing');};
+  document.addEventListener('pointerdown',event=>{if(!grip.hidden&&!header.contains(event.target))hideGrip();},true);
+  let sizing=null;
+  grip.addEventListener('pointerdown',event=>{
+    event.preventDefault();event.stopPropagation();
+    const r=header.getBoundingClientRect();
+    // el cantó contrari queda quiet: si la capçalera no s'havia mogut, es fixa on és ara
+    header.style.left=r.left+'px';header.style.top=r.top+'px';header.style.right='auto';header.style.bottom='auto';
+    sizing={id:event.pointerId,x:event.clientX,y:event.clientY,scale:clockScale,width:r.width};
+    grip.setPointerCapture(event.pointerId);
+  });
+  grip.addEventListener('pointermove',event=>{
+    if(!sizing||event.pointerId!==sizing.id)return;
+    const grow=((event.clientX-sizing.x)+(event.clientY-sizing.y)*1.6)/Math.max(160,sizing.width);
+    clockScale=setScale(sizing.scale*(1+grow));
+  });
+  const endSizing=event=>{
+    if(!sizing||event.pointerId!==sizing.id)return;
+    sizing=null;keepInside();saveScale();
+    try{localStorage.setItem('pissarra-pos-header',JSON.stringify({x:parseFloat(header.style.left),y:parseFloat(header.style.top)}));}catch{}
+  };
+  grip.addEventListener('pointerup',endSizing);grip.addEventListener('pointercancel',endSizing);
+  header.addEventListener('wheel',event=>{
+    if(grip.hidden)return;
+    event.preventDefault();clockScale=setScale(clockScale*(event.deltaY<0?1.08:1/1.08));keepInside();saveScale();
+  },{passive:false});
+  const resetHeader=holdToMove(header,'pissarra-pos-header',{fixed:true,onHold:showGrip});
   holdToMove($('analogTimer'),'pissarra-pos-timer',{fixed:false});
-  $('header').addEventListener('dblclick',event=>{if(!event.target.closest('button,input,select,.header-popover'))resetHeader();});
+  header.addEventListener('dblclick',event=>{
+    if(event.target.closest('button,input,select,.header-popover,.clock-resize'))return;
+    resetHeader();clockScale=setScale(1);saveScale();hideGrip();
+  });
 })();
 </script>
 </body>
